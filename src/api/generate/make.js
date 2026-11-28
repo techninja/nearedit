@@ -50,11 +50,18 @@ function sweepWork(dir) {
 async function measure(file, kind, standIn) {
   const media = mediaOf(extOf(file));
   const wanted = KINDS[kind].media;
-  if (!media || (!standIn && media !== wanted))
+  if (!media || (!standIn && media !== wanted)) {
+    const made = {
+      image: 'a picture',
+      video: 'a video',
+      audio: 'a sound file',
+      '': 'a file of no known kind',
+    };
     throw new HttpError(
       502,
-      `The generator made ${media ? `a ${media} file` : 'a file of no known kind'} where a ${KINDS[kind].label} was asked for`,
+      `The generator made ${made[media]} where ${KINDS[kind].label} was asked for`,
     );
+  }
   const found = await probe(file);
   const seen = media === 'audio' ? found?.hasAudio : found?.hasVideo && found.width > 0;
   const lasts = media === 'image' || found?.duration > 0;

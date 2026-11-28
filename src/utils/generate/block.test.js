@@ -9,6 +9,7 @@ import {
   cleanBasis,
   cleanGenerate,
   describe,
+  generateJobLabel,
   generateKey,
   generatedCredit,
   isGeneratedClip,
@@ -216,6 +217,25 @@ suite('generated clips and their credit', () => {
       ...{ title: 'AI-generated picture', provider: 'generated' },
     });
     assert.equal(generatedCredit({ kind: 'speech', model: 'Kokoro' }).title, 'AI-generated voice');
+  });
+
+  it('names the job of a description the same on both sides', () => {
+    const forest = {
+      prompt: 'a foggy pine forest at dawn, wide shot, long lens\nsecond line',
+      seed: 7,
+    };
+    assert.equal(
+      generateJobLabel(forest),
+      'Generate picture: a foggy pine forest at dawn, wide shot, (seed 7)',
+    );
+    assert.equal(
+      generateJobLabel({ kind: 'video', prompt: 'a fox' }),
+      'Generate video: a fox (seed 0)',
+    );
+    assert.equal(
+      generateJobLabel({ kind: 'speech', text: 'Hello there.' }),
+      'Generate speech: Hello there.',
+    );
   });
 
   it('draws seeds a generator takes', () => {

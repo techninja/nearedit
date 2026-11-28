@@ -11,6 +11,7 @@
  *   cleanGenerate(raw) → GenerateBlock | null      checkGenerate(…) for validators
  *   generateKey(description, basis) → 20 hex digits
  *   generateState(clip) → 'standin' | 'ready' | 'stale' | ''
+ *   generateJobLabel(generate) → what the job of a description is called
  *   cleanTake(made) → Take | null                   playingTake(generate)
  *   readPreset(json, id) → { preset, problems }
  *   presetKnobs(preset) → a parameter schema        resolveKnobs(preset, settings)
@@ -34,7 +35,13 @@
  * @typedef {import('./size.js').Limits} Limits
  */
 
-export { checkGenerate, cleanGenerate, describe, isGeneratedClip } from './block.js';
+export {
+  checkGenerate,
+  cleanGenerate,
+  describe,
+  generateJobLabel,
+  isGeneratedClip,
+} from './block.js';
 export { GENERATED_PROVIDER, generatedCredit, isGeneratedCredit } from './credit.js';
 export { importWorkflow } from './import.js';
 export {

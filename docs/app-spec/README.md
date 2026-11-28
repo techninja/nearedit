@@ -186,7 +186,9 @@ move to stills automatically, chosen for the adaptation's aspect ratio.
 | [CUTOUT-API.md](./CUTOUT-API.md) | The person cutout's routes in full |
 | [THEMES.md](./THEMES.md) | Colour themes for the editor: roles, the Design Tokens file, built-in themes, Base16 import, the library |
 | [STOCK.md](./STOCK.md) | Found pictures: stock stills from open collections, licences, credits that write themselves |
+| [STOCK-SETUP.md](./STOCK-SETUP.md) | Found pictures on a real machine: keys for Unsplash and Pexels, and what to check |
 | [GENERATE.md](./GENERATE.md) | Generated clips: a prompt on the timeline, presets as workflow files, takes, the generators NearEdit talks to |
+| [GENERATE-SETUP.md](./GENERATE-SETUP.md) | Generated clips on a real machine: connecting ComfyUI, Ollama or a program of your own, and what this build could not check |
 | [SPEECH.md](./SPEECH.md) | Generated speech: narration from text, with every word timed for captions and text-based editing |
 | [VEGAS.md](./VEGAS.md) | The Vegas keymap preset and what differs from Vegas |
 | [API.md](./API.md) | HTTP + WebSocket API |

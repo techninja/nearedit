@@ -32,7 +32,10 @@ nothing worth looking at in the pictures.
 ## Connecting ComfyUI
 
 1. Start ComfyUI. On another machine than NearEdit's, start it with
-   `--listen` so it answers on the network.
+   `--listen` so it answers on the network. For a NearEdit in Docker, a
+   ComfyUI on the host counts as another machine: its address is
+   `http://host.docker.internal:8188` (on Linux, run the container with
+   `--add-host=host.docker.internal:host-gateway`).
 2. Tell NearEdit where it is, in the server's environment (with
    `npm start`, a `.env` file beside `package.json` is read):
    `COMFYUI_URL=http://127.0.0.1:8188`

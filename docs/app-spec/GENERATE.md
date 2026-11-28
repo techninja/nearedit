@@ -218,7 +218,9 @@ object on its standard input:
 | POST | `/generate/standin` | The same body → the stand-in card of the description, at once: the same result, `standIn: true` |
 | GET | `/generate/meta?projectId=&key=` | What a generated file was made from |
 
-The result of a job — and what `attachTake` takes — is all plain values:
+A job is called `generateJobLabel(description)` — *Generate picture: a
+foggy pine forest (seed 7)* — so an editor finds the job of a clip again
+after a reload. Its result — and what `attachTake` takes — is all plain values:
 `{ file, key, kind, width, height, duration, seed, backend, preset,
 cached, standIn, basis, model, license, note, clipId }`. `cached` is true
 when the description was already made and nothing ran; `note` says what

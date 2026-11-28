@@ -82,7 +82,13 @@ describe('generate routes', () => {
     const done = await finished(body.jobId);
     assert.deepEqual(
       [done.type, done.status, done.progress, done.projectId, done.label],
-      ['generate', 'complete', 100, 'p1', 'Generate picture: a foggy pine forest at dawn'],
+      [
+        'generate',
+        'complete',
+        100,
+        'p1',
+        `Generate picture: a foggy pine forest at dawn (seed ${generate.seed})`,
+      ],
     );
     const { file, basis, ...rest } = done.result;
     assert.deepEqual(rest, {

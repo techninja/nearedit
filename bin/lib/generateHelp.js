@@ -31,7 +31,8 @@ nearedit generate import <workflow_api.json> [--id name] [--name "…"] [--to di
 
   --id <name>           The preset's id and folder (default: the file's name)
   --name <text>         What it is called in the editor
-  --to <dir>            The preset store to write into (default: the data folder's workflows/)
+  --to <dir>            The preset store to write into (default: workflows/ in the data
+                        folder — NEAREDIT_DATA_DIR, or NearEdit's own data/)
   --force               Replace a preset of that id
 
 nearedit generate check [preset] [--run] [--url http://host:port]

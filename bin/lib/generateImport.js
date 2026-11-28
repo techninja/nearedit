@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { PRESET_ID, importWorkflow, readPreset, workflowProblems } from '#utils/generate/index.js';
-import { HEADER_FILE, presetDirs } from '../../src/api/generate/presets.js';
+import { HEADER_FILE, ownPresetDir } from '../../src/api/generate/presets.js';
 import { UsageError } from './args.js';
 import { DocumentError, parseFile } from './document.js';
 
@@ -45,7 +45,7 @@ export async function importCommand(path, values, io) {
     for (const line of missing) io.err(line);
     return 1;
   }
-  const folder = join(values.to ? resolve(values.to) : presetDirs()[0].dir, id);
+  const folder = join(values.to ? resolve(values.to) : ownPresetDir(), id);
   if (existsSync(join(folder, HEADER_FILE)) && !values.force)
     throw new DocumentError(
       `There is a preset “${id}” already in ${folder} — use --force to replace it`,

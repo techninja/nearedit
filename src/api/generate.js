@@ -6,7 +6,7 @@
  */
 
 import { Router } from 'express';
-import { KEY_PATTERN, KINDS } from '#utils/generate/index.js';
+import { KEY_PATTERN, generateJobLabel } from '#utils/generate/index.js';
 import { readMeta } from './generate/files.js';
 import { runGenerate } from './generate/job.js';
 import { makeGenerated } from './generate/make.js';
@@ -42,11 +42,10 @@ generateRouter.post('/generate', async (req, res) => {
     const planned = await parseGenerateRequest(req.body);
     const { projectId, request, clipId } = planned;
     const { key, kind, preset, backend, seed } = request;
-    const words = String(request.description[KINDS[kind].words]).split('\n')[0].slice(0, 40);
     const job = runJob(
       'generate',
       { projectId, key, kind, preset, backend, seed, clipId },
-      { projectId, label: `Generate ${KINDS[kind].label}: ${words}`, lane: 'generate' },
+      { projectId, label: generateJobLabel(request.description), lane: 'generate' },
       (ctx) => runGenerate(planned, ctx),
     );
     res.status(202).json({ jobId: job.id, key, preset, backend });

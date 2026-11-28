@@ -85,3 +85,18 @@ export function checkGenerate(generate, path, report) {
 export function isGeneratedClip(clip) {
   return isPlainObject(clip?.generate) && GENERATE_KINDS.includes(clip.generate.kind);
 }
+
+/**
+ * What the job that generates a description is called — the same for the
+ * server, which names the job, and for an editor that looks for the job of
+ * a clip after a reload: `Generate picture: a foggy pine forest (seed 7)`.
+ * @param {any} generate - A block or a description
+ * @returns {string}
+ */
+export function generateJobLabel(generate) {
+  const description = describe(generate);
+  const kind = KINDS[description.kind];
+  const words = String(description[kind.words]).split('\n')[0].slice(0, 40).trim();
+  const seed = Object.hasOwn(description, 'seed') ? ` (seed ${description.seed})` : '';
+  return `Generate ${kind.label}: ${words}${seed}`;
+}

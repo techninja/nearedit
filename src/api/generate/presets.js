@@ -49,6 +49,16 @@ export function presetDirs() {
 }
 
 /**
+ * @returns {string} Where a preset somebody makes is written: the data
+ *   folder that is set — or, with none set, NearEdit's own, wherever the
+ *   command line is run from
+ */
+export function ownPresetDir() {
+  const set = process.env.NEAREDIT_WORKFLOWS_DIR || process.env.NEAREDIT_DATA_DIR;
+  return set ? getConfig().generate.workflowsDir : OWN_DIR;
+}
+
+/**
  * @param {string} file
  * @returns {{ text: string, json: any, error: string }}
  */
