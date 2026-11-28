@@ -260,4 +260,20 @@ describe('credits as text', () => {
     assert.match(nc[1], /^Non-commercial \(X\)/);
     assert.match(nc[2], /^No derivatives \(X\)/);
   });
+
+  it('says what a model made apart from the found sources', () => {
+    const made = { title: 'AI-generated picture', creator: 'A Model 1.0', provider: 'generated' };
+    const lines = creditsStatement(
+      credits(doc([clip('c1', 0, MAP), clip('c2', 2, { ...made, license: 'Some Model Licence' })])),
+    );
+    assert.equal(lines[0], '1 source can be credited; none of the licences demands it.');
+    assert.match(
+      lines[1],
+      /^Made by a model \(AI-generated picture — A Model 1\.0\): the credits say so\./,
+    );
+    assert.equal(lines.length, 2);
+    const only = creditsStatement(credits(doc([clip('c1', 0, made)])));
+    assert.equal(only.length, 1);
+    assert.match(only[0], /^Made by a model/);
+  });
 });

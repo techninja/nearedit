@@ -66,27 +66,36 @@ export function credits(edl, options = {}) {
   return [...found.values()];
 }
 
+/** The `provider` of a credit for something a model made (docs/app-spec/GENERATE.md). */
+const MODEL_MADE = 'generated';
+
+/** @param {CreditEntry} entry - @returns {string} `AI-generated picture — the model's name` */
+const byModel = (entry) => [entry.title || 'generated', entry.creator].filter(Boolean).join(' — ');
+
 /**
  * What to tell a person who is about to export, in plain sentences: how
  * many credits are owed and how they are given, and what the licences ask
  * for beyond a credit. NearEdit never refuses an export over a licence.
- * @param {CreditEntry[]} list - `credits(edl)`
+ * @param {CreditEntry[]} all - `credits(edl)`
  * @returns {string[]} Empty when the timeline owes nothing
  */
-export function creditsStatement(list) {
+export function creditsStatement(all) {
   const count = (/** @type {number} */ n, /** @type {string} */ one) =>
     `${n} ${one}${n === 1 ? '' : 's'}`;
   const named = (/** @type {CreditEntry[]} */ some) =>
     some.map((entry) => entry.title || entry.creator || entry.url || 'untitled').join(', ');
+  // What a model made is no found source: its credit is a disclosure, said apart below.
+  const made = all.filter((entry) => entry.provider === MODEL_MADE);
+  const list = all.filter((entry) => entry.provider !== MODEL_MADE);
   const required = list.filter((entry) => entry.required);
   /** @type {string[]} */
   const lines = [];
-  if (!list.length) return lines;
-  lines.push(
-    required.length
-      ? `${count(required.length, 'source')} must be credited: ${named(required)}. The credits file or the credits card gives the credit.`
-      : `${count(list.length, 'source')} can be credited; none of the licences demands it.`,
-  );
+  if (list.length)
+    lines.push(
+      required.length
+        ? `${count(required.length, 'source')} must be credited: ${named(required)}. The credits file or the credits card gives the credit.`
+        : `${count(list.length, 'source')} can be credited; none of the licences demands it.`,
+    );
   const alike = list.filter((entry) => entry.known && entry.shareAlike);
   if (alike.length)
     lines.push(
@@ -101,5 +110,9 @@ export function creditsStatement(list) {
   const unread = list.filter((entry) => entry.license && !entry.known);
   if (unread.length)
     lines.push(`NearEdit cannot read the licence of: ${named(unread)}. Check what it asks for.`);
+  if (made.length)
+    lines.push(
+      `Made by a model (${made.map(byModel).join(', ')}): the credits say so. Many platforms ask you to label such a video, and the model's own licence says what its output may be used for.`,
+    );
   return lines;
 }
