@@ -21,6 +21,11 @@ import '#atoms/app-icon/app-icon.js';
  * @property {import('#utils/generateUi/state.js').GenerateUi} ui
  */
 
+const GROUPS = /** @type {const} */ ([
+  { group: 'picture', title: 'Pictures and video' },
+  { group: 'speech', title: 'Narration' },
+]);
+
 /** Have the server ask every generator again. */
 const handleCheck = () => void checkConnected(true);
 
@@ -41,15 +46,21 @@ export default define({
       return html`
         <div class="field-group-title">What is connected</div>
         <p class="generate-connected-summary" role="status">${connectedSummary(connected)}</p>
-        <ul class="generate-connected-list">
-          ${rows.map((row) =>
-            html`<li data-id="${row.id}" data-on="${String(row.on)}">
-              <app-icon name="${row.on ? 'check' : 'x'}" size="sm"></app-icon>
-              <span class="generate-connected-name">${row.name}</span>
-              <span class="generate-connected-text">${row.text}</span>
-            </li>`.key(row.id),
-          )}
-        </ul>
+        ${GROUPS.map(({ group, title }) => {
+          const mine = rows.filter((row) => row.group === group);
+          return mine.length
+            ? html`<ul class="generate-connected-list" aria-label="${title}">
+                <li class="generate-connected-group">${title}</li>
+                ${mine.map((row) =>
+                  html`<li data-id="${row.id}" data-on="${String(row.on)}">
+                    <app-icon name="${row.on ? 'check' : 'x'}" size="sm"></app-icon>
+                    <span class="generate-connected-name">${row.name}</span>
+                    <span class="generate-connected-text">${row.text}</span>
+                  </li>`.key(row.id),
+                )}
+              </ul>`
+            : html``;
+        })}
         <p class="generate-connected-guide">
           How to connect a generator: <code>${SETUP_GUIDE}</code>. For narration, run
           <code>npm run install-speech</code> on the machine NearEdit runs on.

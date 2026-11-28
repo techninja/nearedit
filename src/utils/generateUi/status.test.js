@@ -13,7 +13,14 @@ import { aheadOf } from './queue.js';
 import { NO_SPEECH, UNKNOWN } from './state.js';
 import { NO_COMFY, VOICES, madeFor, statusAnswer } from './testkit.js';
 
-const speech = { available: true, engine: 'kokoro', reason: '', voices: VOICES };
+const kokoro = { id: 'kokoro', name: 'Kokoro (built in)', available: true, reason: '', detail: '' };
+const speech = {
+  ...{ available: true, engine: 'kokoro', reason: '', voice: 'af_heart', voices: VOICES },
+  engines: [
+    kokoro,
+    { ...kokoro, id: 'system', name: 'The voice of this computer', available: false },
+  ],
+};
 /** @param {boolean} on @param {any} [voice] */
 const connected = (on, voice = NO_SPEECH) => ({
   ...{ known: true, checking: false, error: '', ...statusAnswer(on), speech: voice },
@@ -62,8 +69,35 @@ describe('what can be made', () => {
     assert.match(connectedSummary(OFF), /Nothing that generates is connected/);
     const on = connectedRows(connected(true, speech));
     assert.equal(on[0].text, 'makes pictures and video — ComfyUI 0.3 — a test card');
-    assert.equal(on[2].text, 'Kokoro, on this machine — 2 voices');
-    assert.equal(connectedSummary(connected(true, speech)), 'Connected: ComfyUI, Narration.');
+    assert.deepEqual(
+      [on[2].id, on[2].group, on[2].name, on[2].text],
+      ['kokoro', 'speech', 'Kokoro (built in)', '2 voices'],
+    );
+    assert.equal(on.length, 3, 'with an engine in use the others are not listed');
+    const none = {
+      ...speech,
+      available: false,
+      engine: '',
+      voices: [],
+      engines: speech.engines.map((engine) => ({
+        ...engine,
+        available: false,
+        reason: 'npm run install-speech',
+      })),
+    };
+    assert.deepEqual(
+      connectedRows(connected(false, none))
+        .slice(2)
+        .map((row) => [row.id, row.on, row.text]),
+      [
+        ['speech-kokoro', false, 'npm run install-speech'],
+        ['speech-system', false, 'npm run install-speech'],
+      ],
+    );
+    assert.equal(
+      connectedSummary(connected(true, speech)),
+      'Connected: ComfyUI, Kokoro (built in).',
+    );
     assert.deepEqual(connectedRows(UNKNOWN), []);
     assert.match(
       connectedSummary({ ...UNKNOWN, error: 'Failed to fetch' }),

@@ -44,6 +44,24 @@ function creditFor(clip, take) {
 }
 
 /**
+ * How long the source a clip was cut from is, as a clip can show it. A clip
+ * lasts whole frames, so one that shows all of a take 1.863 s long stops at
+ * 1.833 s (30 frames a second): that, not the take's own length, is what
+ * "the whole of it" is judged against. Narration nothing was made for yet
+ * is as long as a guess — it counts as whole, and its first take decides.
+ * @param {Clip} clip - With the block it is about to play
+ * @param {import('#utils/generate/takes.js').Take|null} before - The take it played
+ * @param {number} fps
+ * @returns {number} Seconds; NaN when there was no source to be the whole of
+ */
+function shownLength(clip, before, fps) {
+  if (before && before.duration > 0)
+    return Math.max(1, Math.floor(before.duration * fps + 1e-6)) / fps;
+  const guessed = !before && /** @type {any} */ (clip.generate).kind === 'speech';
+  return guessed ? clip.sourceOut : NaN;
+}
+
+/**
  * Give a generated clip a new block: the file, the placeholder flag and the
  * credit follow the take that plays now. A take with a length (a video,
  * narration) bounds the clip — a clip that showed the whole of the take it
@@ -68,9 +86,8 @@ export function playGenerated(clip, block, fps) {
   if (credit) next.credit = sameJson(credit, clip.credit) ? clip.credit : credit;
   else delete next.credit;
   if (take && take.duration > 0) {
-    const from = before && before.duration > 0 ? before.duration : NaN;
     const held = { ...next, sourceIn: Math.max(0, next.sourceIn) };
-    Object.assign(next, refitWindow(held, from, take.duration, fps));
+    Object.assign(next, refitWindow(held, shownLength(held, before, fps), take.duration, fps));
   }
   const keys = Object.keys(next);
   const same =

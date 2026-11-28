@@ -43,9 +43,17 @@ async function readSpeech(fresh) {
     const status = await api(`/speech/status${fresh ? '?fresh' : ''}`);
     const available = status?.available === true;
     const listed = available ? await api('/speech/voices') : null;
+    const engines = (Array.isArray(status?.engines) ? status.engines : []).map(
+      (/** @type {any} */ engine) => ({
+        ...{ id: String(engine.id || ''), name: String(engine.name || engine.id || '') },
+        ...{ available: engine.available === true, reason: String(engine.reason || '') },
+        detail: String(engine.detail || ''),
+      }),
+    );
     return {
-      ...{ available, engine: String(status?.engine || '') },
+      ...{ available, engine: String(status?.engine || ''), engines },
       ...{ reason: String(status?.reason || ''), voices: voicesOf(listed?.voices) },
+      voice: String(listed?.default || status?.voice || ''),
     };
   } catch (err) {
     const missing = /** @type {any} */ (err)?.status === 404;

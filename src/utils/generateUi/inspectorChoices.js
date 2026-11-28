@@ -61,6 +61,8 @@ export function voiceRows(view) {
         name="generate.voice"
         value="${voice}"
         voices="${view.speech.voices}"
+        fallback="${view.speech.voice}"
+        free="${view.speech.available && !view.speech.voices.length}"
         disabled="${view.locked}"
       ></speech-voice>
     </div>

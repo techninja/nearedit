@@ -28,7 +28,11 @@ import { createObservable } from '#utils/ui/observable.js';
  * @property {boolean} available
  * @property {string} engine - `kokoro`, `openai`, `system`, `command`; '' for none
  * @property {string} reason - What is missing, in the server's words
- * @property {{ id: string, name: string, language: string }[]} voices
+ * @property {string} voice - The voice a clip that names none gets
+ * @property {{ id: string, name: string, language: string }[]} voices - Of the
+ *   engine in use; may be empty for an engine that lists none
+ * @property {{ id: string, name: string, available: boolean, reason: string,
+ *   detail: string }[]} engines - Every engine the server knows, ready or not
  */
 
 /**
@@ -50,7 +54,9 @@ import { createObservable } from '#utils/ui/observable.js';
  */
 
 /** @type {SpeechStatus} */
-export const NO_SPEECH = Object.freeze({ available: false, engine: '', reason: '', voices: [] });
+export const NO_SPEECH = Object.freeze({
+  ...{ available: false, engine: '', reason: '', voice: '', voices: [], engines: [] },
+});
 
 /** @type {Connected} */
 export const UNKNOWN = Object.freeze({

@@ -10,22 +10,17 @@
 /**
  * @typedef {Object} ConnectedRow
  * @property {string} id
- * @property {string} name - "ComfyUI", "Narration"
+ * @property {'picture'|'speech'} group - What it makes: pictures and video, or narration
+ * @property {string} name - "ComfyUI", "Kokoro (built in)"
  * @property {boolean} on - It is there and can be used
  * @property {string} text - What it makes, or why it is not there
  */
 
 const MAKES = { image: 'pictures', video: 'video' };
-const ENGINES = {
-  kokoro: 'Kokoro, on this machine',
-  openai: 'a speech server',
-  system: 'the voice of the operating system',
-  command: 'a program of your own',
-};
 
 /**
  * @param {string[]} makes - Kinds, as the server names them
- * @returns {string} "pictures and video"
+ * @returns {string} "makes pictures and video"
  */
 function makesText(makes) {
   const named = (makes || []).map((kind) => MAKES[kind]).filter(Boolean);
@@ -33,31 +28,58 @@ function makesText(makes) {
 }
 
 /**
+ * What can narrate: the engine in use with its voices; while there is
+ * none, every engine with what it lacks.
+ * @param {import('./state.js').SpeechStatus} speech
+ * @returns {ConnectedRow[]}
+ */
+function speechRows(speech) {
+  /** @type {'speech'} */
+  const group = 'speech';
+  const count = speech.voices.length;
+  const voices = count === 1 ? '1 voice' : count ? `${count} voices` : 'ready';
+  const used = speech.engines.find((engine) => engine.id === speech.engine);
+  if (speech.available) {
+    const text = [voices, used?.detail].filter(Boolean).join(' — ');
+    return [
+      { id: speech.engine || 'speech', group, name: used?.name || 'Narration', on: true, text },
+    ];
+  }
+  if (!speech.engines.length)
+    return [
+      {
+        id: 'speech',
+        group,
+        name: 'Narration',
+        on: false,
+        text: speech.reason || 'No speech engine',
+      },
+    ];
+  return speech.engines.map((engine) => ({
+    ...{ id: `speech-${engine.id}`, group, name: engine.name, on: false },
+    text: engine.reason || 'Not set up',
+  }));
+}
+
+/**
  * @param {Connected} connected
  * @returns {ConnectedRow[]} The generators (the stand-in card is not one),
- *   then narration; empty until the server has answered
+ *   then what narrates; empty until the server has answered
  */
 export function connectedRows(connected) {
   if (!connected?.known) return [];
+  /** @type {ConnectedRow[]} */
   const rows = connected.backends
     .filter((backend) => backend.id !== 'standin')
     .map((backend) => {
       const there = [makesText(backend.makes), backend.detail].filter(Boolean).join(' — ');
       return {
-        ...{ id: backend.id, name: backend.name, on: backend.available === true },
+        ...{ id: backend.id, group: 'picture', name: backend.name },
+        ...{ on: backend.available === true },
         text: backend.available ? there : backend.reason || 'Not connected',
       };
     });
-  const { speech } = connected;
-  const voices = speech.voices.length === 1 ? '1 voice' : `${speech.voices.length} voices`;
-  const engine = ENGINES[speech.engine] || speech.engine || 'ready';
-  return [
-    ...rows,
-    {
-      ...{ id: 'speech', name: 'Narration', on: speech.available },
-      text: speech.available ? `${engine} — ${voices}` : speech.reason || 'No speech engine',
-    },
-  ];
+  return [...rows, ...speechRows(connected.speech)];
 }
 
 /**

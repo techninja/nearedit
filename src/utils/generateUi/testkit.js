@@ -89,10 +89,20 @@ export function serverRoutes({ comfy = false, speech = false } = {}) {
   return {
     'GET /api/generate/status': () => statusAnswer(comfy),
     ...(speech !== 'missing' && {
-      'GET /api/speech/status': speech
-        ? { available: true, engine: 'kokoro', reason: '' }
-        : { available: false, engine: '', reason },
-      'GET /api/speech/voices': { voices: speech ? VOICES : [] },
+      'GET /api/speech/status': {
+        ...{ available: Boolean(speech), engine: speech ? 'kokoro' : '', voice: 'af_heart' },
+        reason: speech ? '' : `No speech engine is ready. ${reason}`,
+        engines: [
+          {
+            ...{ id: 'kokoro', name: 'Kokoro (built in)', available: Boolean(speech) },
+            ...{
+              reason: speech ? '' : reason,
+              detail: speech ? 'Kokoro v1.0 on the processor' : '',
+            },
+          },
+        ],
+      },
+      'GET /api/speech/voices': { voices: speech ? VOICES : [], default: speech ? 'af_heart' : '' },
     }),
     'GET /api/jobs': { data: [] },
     'POST /api/generate/standin': (/** @type {any} */ body) =>

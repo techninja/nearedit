@@ -33,6 +33,13 @@ generate-connected {
     align-items: start;
   }
 
+  /* What a list is of: one quiet line over its rows. */
+  & .generate-connected-list .generate-connected-group {
+    display: block;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
   & .generate-connected-list app-icon {
     grid-row: span 2;
     margin-top: 1px;

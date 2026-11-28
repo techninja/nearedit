@@ -75,13 +75,19 @@ export function pictureChoices(view, host) {
  * @returns {Template}
  */
 export function speechChoices(view, host) {
-  const { voices } = host.ui.connected.speech;
+  const { voices, voice, available } = host.ui.connected.speech;
   return html`
     ${view.scriptNote && html`<p class="generate-create-note">${view.scriptNote}</p>`}
-    ${voices.length
+    ${available
       ? html`<div class="field-row generate-create-voice">
           <span class="field-label">Voice</span>
-          <speech-voice name="voice" value="${host.voice}" voices="${voices}"></speech-voice>
+          <speech-voice
+            name="voice"
+            value="${host.voice}"
+            voices="${voices}"
+            fallback="${voice}"
+            free="${!voices.length}"
+          ></speech-voice>
         </div>`
       : html``}
     <label class="switch generate-create-captions">
