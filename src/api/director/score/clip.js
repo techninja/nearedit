@@ -82,7 +82,9 @@ export function placeScore(tracks, clip) {
   const beside = audio
     .flatMap((track) => track.clips)
     .filter((other) => other.timelineEnd > start && other.timelineStart < end)
-    .filter((other) => isMusicClip(other) || other.intent === 'music').length;
+    .filter(
+      (other) => other.intent !== 'sfx' && (isMusicClip(other) || other.intent === 'music'),
+    ).length;
   const free = audio.find(
     (track) => /music|score/i.test(track.name) && !track.locked && isFree(track, start, end),
   );

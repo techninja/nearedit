@@ -130,7 +130,7 @@ test('the score and the brand pass over HTTP: the kit’s sound, its elements, a
   const passed = await direct(directive, edl);
   assert.match(
     passed.summary,
-    /^Brand “Acme”: placed intro, outro, logo bug, lower third and sting; caption style Boxed$/,
+    /^Brand “Acme”: placed intro, outro, logo bug and lower third; caption style Boxed$/,
   );
   assert.match(passed.notes.join('\n'), /Placed: Sting under the intro at 0:00\./);
   assert.equal(passed.plan.title, 'Director test');
@@ -163,4 +163,22 @@ test('an adaptation that chose another kit works in that one', async () => {
   const result = await direct({ action: 'motion_piece', prompt: 'Hello there\nGoodbye' });
   assert.match(result.summary, /^Motion piece “Bold”/);
   assert.equal(result.document, undefined);
+});
+
+test('the summary counts a sound only where it comes without its element', async () => {
+  const edl = talk();
+  const quiet = await direct({ action: 'brand', params: { sound: false } }, edl);
+  assert.doesNotMatch(quiet.notes.join('\n'), /Sting/);
+  const dressed = applyDirected(edl, quiet);
+  assert.equal(
+    dressed.tracks.some((track) => track.name === 'Brand sound'),
+    false,
+  );
+  // The switch is turned on for a timeline that was dressed before: only the sting is new.
+  const loud = await direct({ action: 'brand', params: {} }, dressed);
+  assert.match(loud.summary, /^Brand “[^”]+”: placed sting$/);
+  assert.match(loud.notes.join('\n'), /Placed: Sting under the intro at 0:00\./);
+  const out = applyDirected(dressed, loud);
+  assert.deepEqual(validateEdl(out).problems, []);
+  assert.match((await direct({ action: 'brand', params: {} }, out)).summary, /nothing to change/);
 });

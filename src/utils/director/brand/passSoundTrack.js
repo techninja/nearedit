@@ -42,7 +42,8 @@ export function markedSound(edl, mark) {
 
 /**
  * The pass's audio track: the one that holds its sounds, else an unlocked,
- * empty audio track of that name, else a new one at the bottom.
+ * empty audio track of that name, else a new one — the first of the audio
+ * tracks, right under the picture; the tracks that were there keep their order.
  * @param {Edl} edl
  * @returns {{ edl: Edl, trackId: string }}
  */
@@ -53,8 +54,8 @@ export function soundTrack(edl) {
   const used = audio.find((track) => track.clips.some((clip) => marks.includes(clip.intent)));
   const spare = audio.find((track) => track.name === TRACKS.sound && !track.clips.length);
   if (used || spare) return { edl, trackId: (used || spare).trackId };
-  const added = addTrack(edl, 'audio', { position: 'bottom', name: TRACKS.sound });
-  return { edl: added, trackId: tracksOfType(added, 'audio').at(-1).trackId };
+  const added = addTrack(edl, 'audio', { position: 'top', name: TRACKS.sound });
+  return { edl: added, trackId: tracksOfType(added, 'audio')[0].trackId };
 }
 
 /** Shortest stretch of a sound worth keeping, and the longest fade it is let go with, seconds. */

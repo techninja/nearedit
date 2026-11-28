@@ -41,6 +41,7 @@ describe('music-drum-grid', () => {
   before(() =>
     loadStyles([
       'styles/tokens.css',
+      'styles/themes.css',
       'styles/fields.css',
       'styles/buttons.css',
       'styles/components-create.css',

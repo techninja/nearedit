@@ -70,7 +70,8 @@ test('a sting under the intro and a whoosh under each stinger, on a track of the
   ]);
   const track = out.edl.tracks.find((one) => one.name === TRACKS.sound);
   assert.deepEqual([track.type, track.clips.length], ['audio', 3]);
-  assert.equal(out.edl.tracks.at(-1), track, 'at the bottom');
+  const audio = out.edl.tracks.filter((one) => one.type === 'audio');
+  assert.deepEqual([audio[0], audio[1].trackId], [track, 'a1'], 'the first of the audio tracks');
   assert.ok(
     track.clips.every((clip) => clip.placeholder && isStaleMusic(clip) && !clip.sourceFile),
   );

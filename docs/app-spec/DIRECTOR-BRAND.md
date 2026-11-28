@@ -216,8 +216,8 @@ The pass is `brandPass(edl, kit, plan)` (`src/utils/director/brand/pass.js`)
 | Restyle | Every element clip that is out of date with the kit (`restyle`), the editor's own too. Switched off, the pass still brings its own clips up to date |
 
 The sounds are music clips — songs for NearEdit's own synth, rendered like
-every music clip — on an audio track of the pass's own, `Brand sound`, at
-the bottom. They never overlap there either: a sting that still rings
+every music clip — on an audio track of the pass's own, `Brand sound`, the
+first of the audio tracks. They never overlap there either: a sting that still rings
 where a whoosh starts ends there.
 
 The overlays go on a track `Brand`, in front of everything, and never
@@ -280,10 +280,14 @@ is not silence. Files are taken in the order they first speak.
 
 ### What it says
 
-`summary`: `Brand “Orbit”: placed intro, outro, logo bug, lower third,
-stinger, sting and whoosh; caption style Boxed` — or `nothing to change — the timeline
+`summary`: `Brand “Orbit”: placed intro, outro, logo bug, lower third and
+stinger; caption style Boxed` — or `nothing to change — the timeline
 already carries it (…)`. `notes`: a line for everything placed, updated or
-removed, with its time and, for a name, what it was put over; what was
+removed, with its time and, for a name, what it was put over — the
+sounds too (`Placed: Sting under the intro at 0:00.`), which the summary
+counts only where they come without their element (`placed sting and
+whoosh`, when the switch is turned on for a timeline that was dressed
+before); what was
 kept; the time the intro opened; the caption style; what was restyled;
 what was assumed. `plan`: the title, the parts, the speakers with their
 times, and `done` — every element with `placed`, `kept`, `updated` or

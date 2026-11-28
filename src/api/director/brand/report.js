@@ -29,12 +29,24 @@ const KINDS = [
   ['Whoosh', 'whoosh', 'whooshes'],
 ];
 
+/** A sound of the pass, and the element it goes with. */
+const SOUNDS = [
+  ['Sting under', 'Intro'],
+  ['Whoosh', 'Stinger'],
+];
+
 /**
- * "intro, outro, 2 lower thirds and 1 stinger".
- * @param {{ what: string }[]} done
+ * "intro, outro, 2 lower thirds and 1 stinger". A sound is counted only
+ * where it comes without the element it goes with: an intro that was
+ * placed has its sting, a stinger its whoosh — the notes name each.
+ * @param {{ what: string }[]} all
  * @returns {string}
  */
-function counted(done) {
+function counted(all) {
+  const has = (/** @type {string} */ starts) => all.some((entry) => entry.what.startsWith(starts));
+  const done = all.filter(
+    (entry) => !SOUNDS.some(([sound, of]) => entry.what.startsWith(sound) && has(of)),
+  );
   const parts = [];
   let rest = done.length;
   for (const [starts, one, many] of KINDS) {
