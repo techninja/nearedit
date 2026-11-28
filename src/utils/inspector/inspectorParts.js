@@ -76,6 +76,7 @@ export function clipsView(model) {
     )}
     <div class="panel-body">
       <inspector-clip model="${model}"></inspector-clip>
+      <generate-inspector model="${model}"></generate-inspector>
       <web-inspector model="${model}"></web-inspector>
       <music-inspector model="${model}"></music-inspector>
       <element-inspector model="${model}"></element-inspector>

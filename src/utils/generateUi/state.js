@@ -85,3 +85,19 @@ export function noteClip(clipId, job) {
 export function resetGenerateJobs() {
   generateUi.set({ byClip: {} });
 }
+
+/**
+ * What is going on, in a sentence for people who cannot see the progress
+ * bar. It changes when a generation starts, ends or fails, not with every
+ * step.
+ * @param {GenerateUi} ui
+ * @returns {string} '' when nothing is being generated and nothing failed
+ */
+export function describeJobs(ui) {
+  const jobs = Object.values(ui.byClip);
+  const making = jobs.filter((job) => isMaking(job)).length;
+  const failed = jobs.filter((job) => job.status === 'error').length;
+  const clips = (/** @type {number} */ n) => (n === 1 ? '1 clip' : `${n} clips`);
+  if (making) return `Generating ${clips(making)}`;
+  return failed ? `Generating failed for ${clips(failed)}` : '';
+}

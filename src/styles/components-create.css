@@ -53,3 +53,12 @@
 @import '../components/atoms/cutout-place/cutout-place.css';
 @import '../components/molecules/cutout-inspector/cutout-inspector.css';
 @import '../components/organisms/cutout-watch/cutout-watch.css';
+
+/* Generated clips and narration: the Create tab's section, the inspector
+   group with its takes, the voice picker and the watcher. */
+@import '../components/molecules/speech-voice/speech-voice.css';
+@import '../components/molecules/generate-takes/generate-takes.css';
+@import '../components/molecules/generate-inspector/generate-inspector.css';
+@import '../components/molecules/generate-connected/generate-connected.css';
+@import '../components/molecules/generate-create/generate-create.css';
+@import '../components/organisms/generate-watch/generate-watch.css';

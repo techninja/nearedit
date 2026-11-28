@@ -49,6 +49,7 @@ function pathList(raw) {
  *     proxy: string, noProxy: string },
  *   generate: { comfyuiUrl: string, ollamaUrl: string, ollamaModel: string, command: string,
  *     workflowsDir: string },
+ *   speech: ProviderConfig & { python: string, command: string },
  * }}
  */
 export function getConfig() {
@@ -135,6 +136,15 @@ export function getConfig() {
       ollamaModel: env.OLLAMA_IMAGE_MODEL || '',
       command: env.GENERATE_COMMAND || '',
       workflowsDir: resolve(env.NEAREDIT_WORKFLOWS_DIR || resolve(dataDir, 'workflows')),
+    },
+    // Narration from text: the engine, and what each one needs (SPEECH.md § Engines)
+    speech: {
+      provider: env.SPEECH_PROVIDER || 'auto', // auto | kokoro | openai | system | command | none
+      python: env.SPEECH_PYTHON || env.CUTOUT_PYTHON || env.FASTER_WHISPER_PYTHON || 'python3',
+      model: env.SPEECH_MODEL || '', // kokoro: the .onnx file; openai: the model's name
+      url: env.SPEECH_URL || '',
+      apiKey: env.SPEECH_API_KEY || '',
+      command: env.SPEECH_COMMAND || '',
     },
   };
 }

@@ -28,6 +28,7 @@ import '#molecules/credit-inspector/credit-inspector.js';
 import '#molecules/cutout-inspector/cutout-inspector.js';
 import '#molecules/inspector-clip/inspector-clip.js';
 import '#molecules/element-inspector/element-inspector.js';
+import '#molecules/generate-inspector/generate-inspector.js';
 import '#molecules/inspector-crop/inspector-crop.js';
 import '#molecules/inspector-document/inspector-document.js';
 import '#molecules/inspector-effects/inspector-effects.js';

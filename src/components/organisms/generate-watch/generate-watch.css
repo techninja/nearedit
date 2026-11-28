@@ -1,0 +1,4 @@
+/* Draws nothing: it only speaks to screen readers. */
+generate-watch {
+  display: contents;
+}

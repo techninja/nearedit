@@ -38,6 +38,8 @@ import { statusOf } from './clipStatus.js';
  *   knobs of the preset in use
  * @property {boolean} start - The preset in use begins from a picture
  * @property {any} animate - The preset that can animate this picture; null for none
+ * @property {boolean} another - A further take can be asked for: something
+ *   was generated, and what made it is connected
  */
 
 /**
@@ -102,5 +104,6 @@ export function generateView(model, ui, from = null) {
     controls: paramControls(knobs, block.settings, 'generate.settings'),
     start: takesStart(maker.preset),
     animate: picture && state === 'ready' ? animator(connected) : null,
+    another: block.kind !== 'speech' && Boolean(made) && !made.standIn && maker.available,
   };
 }

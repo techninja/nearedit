@@ -39,6 +39,41 @@ function askOnce(_host, model) {
   if (generatedOf(model).length) ensureConnected();
 }
 
+/**
+ * What else can be made of a clip that has a take: another one with a new
+ * seed, and — where a connected preset can — a clip that begins from it.
+ * @param {import('#utils/generateUi/inspectorView.js').GenerateView} view
+ */
+function actions(view) {
+  if (!view.another && !view.animate) return html``;
+  const busy = view.locked || view.status.stage === 'making';
+  return html`<div class="generate-inspector-actions">
+    ${view.another
+      ? html`<button
+          type="button"
+          class="btn btn-secondary generate-inspector-another"
+          title="Generate once more with a new seed; this take is kept"
+          disabled="${busy}"
+          onclick="${on.handleAnother}"
+        >
+          <app-icon name="dice" size="sm"></app-icon> Another take
+        </button>`
+      : html``}
+    ${view.animate
+      ? html`<button
+          type="button"
+          class="btn btn-secondary generate-inspector-animate"
+          data-preset="${view.animate.id}"
+          title="${`Make a clip that begins from this picture, with “${view.animate.name}”`}"
+          disabled="${busy}"
+          onclick="${on.handleAnimate}"
+        >
+          <app-icon name="film" size="sm"></app-icon> Animate this picture
+        </button>`
+      : html``}
+  </div>`;
+}
+
 /** @type {import('hybrids').Component<GenerateInspectorHost>} */
 export default define({
   tag: 'generate-inspector',
@@ -68,20 +103,7 @@ export default define({
                 see its takes.
               </p>`
             : html`<generate-takes clip="${view.clip}" locked="${view.locked}"></generate-takes>`}
-          ${view.animate && !view.several
-            ? html`<div class="generate-inspector-actions">
-                <button
-                  type="button"
-                  class="btn btn-secondary generate-inspector-animate"
-                  data-preset="${view.animate.id}"
-                  title="${`Make a clip that begins from this picture, with “${view.animate.name}”`}"
-                  disabled="${view.locked}"
-                  onclick="${on.handleAnimate}"
-                >
-                  <app-icon name="film" size="sm"></app-icon> Animate this picture
-                </button>
-              </div>`
-            : html``}
+          ${view.several ? html`` : actions(view)}
           ${settingsFold(view)}
         </div>
       `;

@@ -1,0 +1,170 @@
+generate-inspector {
+  display: block;
+
+  & .generate-inspector-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  /* Where the clip stands: a dot in the colour of its state, a line, a button. */
+  & .generate-inspector-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--control-h);
+    padding: 2px var(--space-sm);
+    font-size: var(--text-xs);
+  }
+
+  & .generate-inspector-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    &::before {
+      display: inline-block;
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-right: var(--space-xs);
+      border-radius: 50%;
+      background: var(--color-warning);
+      content: '';
+    }
+  }
+
+  & [data-stage='ready'] .generate-inspector-text::before {
+    background: var(--color-success);
+  }
+
+  /* A stand-in is nothing wrong: a ring, not a filled warning. */
+  & [data-stage='standin'] .generate-inspector-text::before,
+  & [data-stage='cancelled'] .generate-inspector-text::before {
+    border: 2px solid var(--color-text-muted);
+    background: transparent;
+  }
+
+  & [data-stage='making'] .generate-inspector-text::before {
+    background: var(--color-info);
+    animation: generate-inspector-pulse 1.2s ease-in-out infinite;
+  }
+
+  & [data-stage='failed'] .generate-inspector-text {
+    color: var(--color-danger);
+
+    &::before {
+      background: var(--color-danger);
+    }
+  }
+
+  & .generate-inspector-progress {
+    margin: 0 var(--space-sm) var(--space-xs);
+  }
+
+  /* Before the generator says how far it is, the bar only shows that it works. */
+  & .generate-inspector-progress[data-counted='false'] .progress-bar {
+    width: 30% !important;
+    animation: generate-inspector-slide 1.4s ease-in-out infinite alternate;
+  }
+
+  /* Why nothing can make it, and what to do: the server's words, then ours. */
+  & .generate-inspector-why,
+  & .generate-inspector-hint {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0 var(--space-sm) var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  & .generate-inspector-reason {
+    color: var(--color-text);
+  }
+
+  & code {
+    padding: 0 0.25em;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-3);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+  }
+
+  & .generate-inspector-words {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px var(--space-sm);
+  }
+
+  & .generate-inspector-voice {
+    align-items: start;
+  }
+
+  & .generate-inspector-voice .field-label {
+    line-height: var(--control-h);
+  }
+
+  /* Buttons in the group are as small as its text. */
+  & .btn {
+    flex: none;
+    gap: var(--space-xs);
+    padding: 2px var(--space-sm);
+    font-size: var(--text-xs);
+  }
+
+  & .generate-inspector-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 2px var(--space-sm) var(--space-xs);
+  }
+
+  & .generate-inspector-more > summary {
+    padding: var(--space-xs) var(--space-sm);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  & .generate-inspector-more > summary:hover {
+    color: var(--color-text);
+  }
+
+  /* The seed's value box takes the row; the dice sits at its end. */
+  & .generate-inspector-seed {
+    grid-template-columns: 1fr auto;
+    padding: 0 var(--space-sm) 0 0;
+  }
+}
+
+@keyframes generate-inspector-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes generate-inspector-slide {
+  from {
+    margin-left: 0;
+  }
+
+  to {
+    margin-left: 70%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  generate-inspector [data-stage='making'] .generate-inspector-text::before,
+  generate-inspector .generate-inspector-progress[data-counted='false'] .progress-bar {
+    animation: none;
+  }
+}
+
+@media (pointer: coarse) {
+  generate-inspector .btn {
+    min-height: var(--control-h);
+  }
+}

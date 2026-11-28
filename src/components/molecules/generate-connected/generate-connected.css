@@ -1,0 +1,80 @@
+generate-connected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--text-xs);
+
+  & .field-group-title {
+    padding-inline: 0;
+  }
+
+  & .generate-connected-summary,
+  & .generate-connected-guide {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  & .generate-connected-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A mark, the name, then what it makes or why it is not there. */
+  & .generate-connected-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-xs);
+    align-items: start;
+  }
+
+  & .generate-connected-list app-icon {
+    grid-row: span 2;
+    margin-top: 1px;
+    color: var(--color-text-muted);
+  }
+
+  & [data-on='true'] app-icon {
+    color: var(--color-success);
+  }
+
+  & .generate-connected-name {
+    font-weight: 600;
+  }
+
+  & .generate-connected-text {
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  & [data-on='true'] .generate-connected-text {
+    color: var(--color-text);
+  }
+
+  & code {
+    padding: 0 0.25em;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-3);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  & .generate-connected-check {
+    align-self: flex-start;
+    gap: var(--space-xs);
+    padding: 2px var(--space-sm);
+    font-size: var(--text-xs);
+  }
+}
+
+@media (pointer: coarse) {
+  generate-connected .generate-connected-check {
+    min-height: var(--control-h);
+  }
+}
