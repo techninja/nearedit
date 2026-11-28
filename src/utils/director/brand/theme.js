@@ -12,6 +12,7 @@
  */
 
 import { contrast, luminance, mix } from '#utils/director/motion/color.js';
+import { kitSound } from './sound.js';
 
 /** @typedef {import('#utils/director/motion/themes.js').Theme} Theme */
 /** @typedef {import('#utils/brand/types.js').Kit} Kit */
@@ -128,6 +129,7 @@ export function brandTheme(kit) {
     transitions,
     look: 'none',
     stroke,
+    sound: kitSound(kit),
   };
   made.set(kit, theme);
   return theme;

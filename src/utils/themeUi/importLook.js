@@ -12,7 +12,7 @@ import * as on from './importEvents.js';
 import { fileInput, head, refusal } from './importParts.js';
 import { naming } from './naming.js';
 import { movedSummary, readNotes, readProblems } from './plainWords.js';
-import '#atoms/theme-swatch/index.js';
+import { swatch } from './swatch.js';
 
 /** @typedef {import('./importEvents.js').ThemeImportHost} ThemeImportHost */
 
@@ -88,7 +88,7 @@ export function lookView({ state, menu }) {
     ${head}
     <div class="theme-import-body">
       <div class="theme-import-what">
-        <theme-swatch size="lg" colors="${swatches}"></theme-swatch>
+        ${swatch(swatches, 'lg')}
         <p>
           <strong>${name.trim() || 'A theme without a name'}</strong>
           <span>${kind.filter(Boolean).join(' · ')}</span>

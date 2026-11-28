@@ -9,8 +9,8 @@ theme-swatch {
     display: grid;
     grid-template: 'surface accent' 1fr 'clips clips' auto / 1fr auto;
     gap: 2px;
-    width: 2.75rem;
-    height: 1.75rem;
+    width: 3rem;
+    height: 2rem;
     padding: 3px;
     border-radius: var(--radius-sm);
     background: var(--theme-swatch-bg, var(--color-surface-3));
@@ -27,7 +27,7 @@ theme-swatch {
     border-radius: 2px;
     background: var(--theme-swatch-surface, transparent);
     color: var(--theme-swatch-text, transparent);
-    font-size: 0.5625rem;
+    font-size: 0.625rem;
     font-weight: 700;
     line-height: 1;
   }
@@ -46,7 +46,7 @@ theme-swatch {
     display: flex;
     grid-area: clips;
     gap: 1px;
-    height: 0.3125rem;
+    height: 0.375rem;
   }
 
   & .theme-swatch-clips i {

@@ -1,11 +1,13 @@
 /**
  * Starting points of the Create tab's Music section: an empty song, every
- * named beat of the engine as a one-part song, and a handful of small
- * loops in different styles (`starterLoops.js`). Pure.
+ * named beat of the engine as a one-part song, a handful of small loops in
+ * different styles (`starterLoops.js`), and the sound effects — one-shots
+ * that are tiny songs (`#utils/music/sfx`). Pure.
  * @module utils/musicUi/starters
  */
 
 import { normalizeSong } from '#utils/music/normalize.js';
+import { SFX, sfxSong } from '#utils/music/sfx/index.js';
 import { BEATS, drumPart } from '#utils/music/theory/beats.js';
 import { BEAT_KITS, LOOPS, loopSong } from './starterLoops.js';
 
@@ -14,7 +16,8 @@ import { BEAT_KITS, LOOPS, loopSong } from './starterLoops.js';
  * @property {string} id
  * @property {string} label
  * @property {string} description
- * @property {'empty'|'beat'|'loop'} kind
+ * @property {'empty'|'beat'|'loop'|'sfx'} kind - `sfx`: a sound effect, played
+ *   once and named by what it is
  * @property {() => any} song - Builds the song (not normalised)
  */
 
@@ -50,6 +53,13 @@ export const STARTERS = [
     id: `loop:${loop.id}`,
     kind: /** @type {'loop'} */ ('loop'),
     song: () => loopSong(loop.id),
+  })),
+  ...SFX.map((effect) => ({
+    id: `sfx:${effect.id}`,
+    label: effect.label,
+    description: effect.description,
+    kind: /** @type {'sfx'} */ ('sfx'),
+    song: () => sfxSong(effect.id),
   })),
 ];
 

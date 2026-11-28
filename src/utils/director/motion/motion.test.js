@@ -164,8 +164,9 @@ test('the action schema offers the themes and the particle presets', () => {
   assert.deepEqual(MOTION_PIECE.modes, ['replace', 'append', 'prepend', 'insert', 'range']);
   assert.deepEqual(
     MOTION_PIECE.fields.map((f) => f.key),
-    ['theme', 'duration', 'pacing', 'seed', 'particles', 'bumpers', 'useLlm'],
+    ['theme', 'duration', 'pacing', 'seed', 'particles', 'bumpers', 'sound', 'useLlm'],
   );
+  assert.equal(field('sound').default, true, 'a piece has sound unless it is switched off');
   assert.deepEqual(
     field('theme').options.map((o) => o.value),
     [BRAND, AUTO, ...themeIds()],

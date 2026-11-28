@@ -9,8 +9,8 @@ import { html } from 'hybrids';
 import { tokensUrl } from './api.js';
 import { aboutTheme } from './entries.js';
 import * as on from './menuEvents.js';
+import { swatch } from './swatch.js';
 import '#atoms/app-icon/index.js';
-import '#atoms/theme-swatch/index.js';
 
 /** @typedef {import('./menuDom.js').ThemeMenuHost} ThemeMenuHost */
 /** @typedef {import('./entries.js').MenuRow} MenuRow */
@@ -36,8 +36,7 @@ export function option({ checked, stop, about }, shown, words) {
       onclick="${on.handleChoose}"
     >
       <span class="theme-menu-check">${checked ? CHECK : html``}</span>
-      <theme-swatch colors="${shown.swatches}"></theme-swatch>
-      ${words}
+      ${swatch(shown.swatches)} ${words}
     </button>
   `;
 }
@@ -62,29 +61,31 @@ export function themeRow(host, row, stop) {
   return html`
     <div class="theme-menu-row" data-entry="${row.id}">
       ${option({ ...state, about: aboutTheme(row) }, row, words)}
-      <a
-        class="icon-btn theme-menu-action"
-        href="${tokensUrl(row.id)}"
-        download="${`${row.id}.tokens.json`}"
-        tabindex="${active ? 0 : -1}"
-        aria-label="${`Download ${row.name} as a file`}"
-        title="Download as a Design Tokens file"
-      >
-        <app-icon name="file-down" size="sm"></app-icon>
-      </a>
-      ${row.source === 'library'
-        ? html`<button
-            type="button"
-            class="icon-btn theme-menu-action theme-menu-remove"
-            tabindex="${active ? 0 : -1}"
-            aria-label="${`Remove ${row.name} from the library`}"
-            title="Remove from the library (Delete)"
-            disabled="${host.menu.busy === row.id}"
-            onclick="${on.handleRemove}"
-          >
-            <app-icon name="trash" size="sm"></app-icon>
-          </button>`
-        : html``}
+      <span class="theme-menu-actions">
+        <a
+          class="icon-btn theme-menu-action"
+          href="${tokensUrl(row.id)}"
+          download="${`${row.id}.tokens.json`}"
+          tabindex="${active ? 0 : -1}"
+          aria-label="${`Download ${row.name} as a file`}"
+          title="Download as a Design Tokens file"
+        >
+          <app-icon name="file-down" size="sm"></app-icon>
+        </a>
+        ${row.source === 'library'
+          ? html`<button
+              type="button"
+              class="icon-btn theme-menu-action theme-menu-remove"
+              tabindex="${active ? 0 : -1}"
+              aria-label="${`Remove ${row.name} from the library`}"
+              title="Remove from the library (Delete)"
+              disabled="${host.menu.busy === row.id}"
+              onclick="${on.handleRemove}"
+            >
+              <app-icon name="trash" size="sm"></app-icon>
+            </button>`
+          : html``}
+      </span>
     </div>
   `.key(row.id);
 }

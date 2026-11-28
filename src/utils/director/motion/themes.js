@@ -50,6 +50,8 @@ import { NIGHT_THEMES } from './themesNight.js';
  * @property {string} look - Effect preset every scene gets, or `none`
  * @property {number} [stroke] - Thickness of a rule, as a share of the frame's
  *   shorter side (a brand theme takes it from the kit); 0 or absent: the usual
+ * @property {{ key: string, scale: string }} sound - The key the piece's
+ *   sound effects are tuned to (a brand theme takes it from the kit)
  */
 
 /** @type {Theme[]} In the order the form lists them. */

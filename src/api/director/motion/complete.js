@@ -27,7 +27,9 @@ import { CARD_KINDS, sceneKinds } from './kinds.js';
  * @property {string} [kind] - `intro`, `chapter` or `outro`: a card the brand
  *   kit draws; absent for an ordinary scene
  * @property {string} [number] - A chapter's number
- * @typedef {{ theme: string, align: 'center'|'left', scenes: Scene[] }} CompletePlan
+ * @typedef {{ theme: string, align: 'center'|'left', scenes: Scene[],
+ *   sound?: { key: string, scale: string } }} CompletePlan - `sound`: the key
+ *   the piece's sound effects are tuned to; absent for a silent piece
  */
 
 const ALIGNS = /** @type {const} */ (['center', 'center', 'left']);
@@ -35,10 +37,12 @@ const ALIGNS = /** @type {const} */ (['center', 'center', 'left']);
 /**
  * Complete a plan.
  * @param {{ theme?: string, align?: string, scenes: any[] }} plan - Valid against the plan schema
- * @param {{ theme?: string, seed?: number|string, particles?: string, bumpers?: boolean }} [params] -
+ * @param {{ theme?: string, seed?: number|string, particles?: string, bumpers?: boolean,
+ *   sound?: boolean }} [params] -
  *   The action's parameters: a theme, `brand` or `auto`, the seed, `auto`,
- *   `none` or a particle preset for every scene, and whether a branded
- *   piece opens and closes with the kit's intro and outro
+ *   `none` or a particle preset for every scene, whether a branded piece
+ *   opens and closes with the kit's intro and outro, and whether the piece
+ *   has sound (it has, unless this says `false`)
  * @param {import('#utils/director/motion/themes.js').Theme} [brand] - The
  *   brand theme (`brandTheme(kit)`): what `theme: brand` means. Without it
  *   `brand` is read as `auto`
@@ -130,5 +134,7 @@ export function completePlan(plan, params = {}, brand) {
   if (forced && forced !== NONE && plan.scenes.some((s) => s.particles && s.particles !== forced)) {
     notes.push(`Particles were set to ${forced} for every scene, as asked.`);
   }
-  return { plan: { theme: theme.id, align, scenes }, notes };
+  // The key of a piece's sound is the theme's: the brand kit's, for a branded piece.
+  const sound = params.sound === false ? {} : { sound: { ...theme.sound } };
+  return { plan: { theme: theme.id, align, scenes, ...sound }, notes };
 }

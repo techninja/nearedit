@@ -42,6 +42,11 @@ director-actions {
     cursor: default;
   }
 
+  /* Dimmed, the accent would not read: the quiet text colour does. */
+  & .director-actions-item:disabled > app-icon:first-child {
+    color: var(--color-text-muted);
+  }
+
   & .director-actions-item:disabled > app-icon:first-child,
   & .director-actions-item:disabled .director-actions-title,
   & .director-actions-item:disabled .director-actions-about {

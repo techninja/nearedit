@@ -27,6 +27,14 @@ import '#organisms/theme-menu/index.js';
 
 const SAVE_ICONS = { saved: 'check', saving: 'loader', error: 'alert' };
 
+/**
+ * The theme menu, with the shortcut that opens it. In a template of its
+ * own: an element whose tag starts like a table's (`<th…`) must not be
+ * followed by expressions in the same template (`#utils/themeUi/swatch.js`).
+ * @returns {import('hybrids').UpdateFunctionWithMethods<AppEditorBarHost>}
+ */
+const themeMenu = () => html`<theme-menu shortcut="${shortcutLabel('theme.switch')}"></theme-menu>`;
+
 /** Open the export dialog. */
 function handleExport() {
   setExportOpen(true);
@@ -116,7 +124,7 @@ export default define({
               <app-icon name="redo" size="sm"></app-icon>
             </button>
           </div>
-          <theme-menu shortcut="${shortcutLabel('theme.switch')}"></theme-menu>
+          ${themeMenu()}
           <job-tray></job-tray>
           <button
             type="button"

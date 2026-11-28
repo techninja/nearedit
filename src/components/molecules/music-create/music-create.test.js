@@ -1,7 +1,8 @@
 import { fixture, expect, waitUntil } from '@open-wc/testing';
-import { songToMidi, validateSong } from '#utils/music/index.js';
+import { SFX, renderSong, songToMidi, validateSong } from '#utils/music/index.js';
 import { loadStyles } from '#utils/media/testing/fakeServer.js';
 import { auditionState, stopAudition } from '#utils/musicUi/audition.js';
+import { forgetHits } from '#utils/musicUi/auditionHits.js';
 import { setAuditionHost } from '#utils/musicUi/auditionHost.js';
 import { interleaved } from '#utils/musicUi/auditionRender.js';
 import { STARTERS, starterSong } from '#utils/musicUi/starters.js';
@@ -36,6 +37,7 @@ describe('music-create', () => {
   });
   afterEach(() => {
     stopAudition();
+    forgetHits();
     setAuditionHost();
   });
 
@@ -44,7 +46,7 @@ describe('music-create', () => {
     expect(el.querySelectorAll('.music-create-tile').length).to.equal(STARTERS.length);
     expect(
       [...el.querySelectorAll('.field-group-title')].map((title) => title.textContent),
-    ).to.deep.equal(['Start from nothing', 'Beats', 'Loops', 'From a file']);
+    ).to.deep.equal(['Start from nothing', 'Beats', 'Loops', 'Sound effects', 'From a file']);
     expect(tile('loop:house').textContent).to.contain('House').and.to.contain('124 BPM · 4 bars');
     expect(tile('loop:house').querySelectorAll('svg rect').length).to.be.greaterThan(50);
     expect(play('beat:trap').getAttribute('aria-label')).to.equal('Play Trap');
@@ -82,12 +84,77 @@ describe('music-create', () => {
     expect(play('beat:trap').getAttribute('aria-pressed')).to.equal('false');
   });
 
+  it('offers every sound effect as a tile: its name, its length and its shape', async () => {
+    const { el, tile, play } = await mount();
+    const tiles = [...el.querySelectorAll('.music-create-tile[data-kind="sfx"]')];
+    expect(tiles.length).to.equal(SFX.length);
+    expect(tiles.map((one) => one.querySelector('.music-create-name').textContent)).to.deep.equal(
+      SFX.map((effect) => effect.label),
+    );
+    expect(tile('sfx:whoosh').textContent)
+      .to.contain('Whoosh')
+      .and.to.match(/1\.\d s/);
+    expect(tile('sfx:whoosh').title).to.contain('click to add at the edit cursor');
+    // The picture is the effect's own outline: a riser's grows, an impact's falls.
+    const shapes = ['riser', 'impact'].map((id) =>
+      tile(`sfx:${id}`).querySelector('svg path').getAttribute('d'),
+    );
+    expect(shapes[0]).to.not.equal(shapes[1]);
+    expect(play('sfx:riser').getAttribute('aria-label')).to.equal('Play Riser');
+  });
+
+  it('adds a sound effect named by what it is, in one action', async () => {
+    const { added, tile } = await mount();
+    tile('sfx:whoosh').click();
+    expect(added.length).to.equal(1);
+    expect(added[0].label).to.equal('Whoosh');
+    expect(added[0].open).to.equal(false);
+    expect(added[0].song).to.equal(starterSong('sfx:whoosh'));
+    expect(validateSong(added[0].song).problems).to.deep.equal([]);
+  });
+
+  it('plays a sound effect once when its button is pressed: the engine itself, in the page', async () => {
+    const { play } = await mount();
+    play('sfx:impact').click();
+    await waitUntil(() => ctx.sources.length === 1 && ctx.sources[0].started, 'rendered, started', {
+      timeout: 4000,
+    });
+    expect(ctx.state, 'the press started the context').to.equal('running');
+    // What sounds is the engine's rendering of the effect's song, sample for sample.
+    const heard = interleaved(ctx.sources[0].buffer);
+    const wanted = renderSong(starterSong('sfx:impact'));
+    expect(heard.length).to.equal(wanted.length);
+    expect(heard.every((sample, i) => sample === wanted[i])).to.equal(true);
+    expect(Math.max(...heard.subarray(0, 4800))).to.be.greaterThan(0.3);
+    // Once: nothing loops, nothing is left to stop.
+    await settle();
+    expect(auditionState.get().playing).to.equal(false);
+    expect(play('sfx:impact').getAttribute('aria-pressed')).to.equal('false');
+    // A loop that plays gives way to an effect.
+    play('beat:trap').click();
+    await waitUntil(() => ctx.sources.length === 2, 'the loop plays', { timeout: 4000 });
+    play('sfx:pop').click();
+    await waitUntil(() => ctx.sources.length === 3 && ctx.sources[2].started, 'the pop plays', {
+      timeout: 4000,
+    });
+    expect(ctx.sources[1].stopped).to.not.equal(null);
+    expect(auditionState.get().playing).to.equal(false);
+  });
+
   it('says so when the browser will not let sound start', async () => {
     const { el, play } = await mount();
     ctx.allowed = false;
     play('beat:trap').click();
     await waitUntil(() => el.querySelector('.error-message'));
     expect(el.querySelector('.error-message').textContent).to.contain('press Play again');
+    stopAudition();
+    await settle();
+    play('sfx:tick').click();
+    await waitUntil(() => el.querySelector('.error-message'), 'an effect says so too', {
+      timeout: 4000,
+    });
+    expect(el.querySelector('.error-message').textContent).to.contain('press Play again');
+    expect(ctx.sources.length).to.equal(0);
   });
 
   it('reads a MIDI file in the browser, adds its song and says what was left out', async () => {

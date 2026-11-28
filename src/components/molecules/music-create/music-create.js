@@ -1,8 +1,8 @@
 /**
  * Music section of the Create tab — starting points as tiles: an empty
- * song, the named beats and a few small loops. A tile's play button lets
- * it be heard first (the engine plays it right here); pressing the tile
- * adds it. "Import MIDI…" reads a `.mid` file in the browser and says what
+ * song, the named beats, a few small loops and the sound effects. A tile's
+ * play button lets it be heard first (the engine plays it right here — a
+ * loop until it is stopped, an effect once); pressing the tile adds it. "Import MIDI…" reads a `.mid` file in the browser and says what
  * it could not carry over. Asks to add with a bubbling `music-add` event
  * (`detail: { song, label?, open? }`).
  * @module components/molecules/music-create
@@ -11,6 +11,8 @@
 import { define, html } from 'hybrids';
 import { auditionState } from '#utils/musicUi/audition.js';
 import * as on from '#utils/musicUi/createEvents.js';
+import { songSeconds } from '#utils/music/timing.js';
+import { sfxSvg } from '#utils/musicUi/sfxSvg.js';
 import { songSvg } from '#utils/musicUi/songSvg.js';
 import { STARTERS, starterSong } from '#utils/musicUi/starters.js';
 import { watch } from '#utils/ui/observable.js';
@@ -22,6 +24,7 @@ const GROUPS = [
   { kind: 'empty', title: 'Start from nothing' },
   { kind: 'beat', title: 'Beats' },
   { kind: 'loop', title: 'Loops' },
+  { kind: 'sfx', title: 'Sound effects' },
 ];
 
 /**
@@ -32,7 +35,11 @@ const GROUPS = [
 function tile(starter, audition) {
   const song = starterSong(starter.id);
   const playing = audition.owner === `starter:${starter.id}` && audition.playing;
-  const detail = `${Math.round(song.bpm)} BPM · ${song.bars} bars`;
+  // An effect is a moment, not bars: it shows its shape and how long it lasts.
+  const effect = starter.kind === 'sfx';
+  const detail = effect
+    ? `${Math.round(songSeconds(song) * 10) / 10} s`
+    : `${Math.round(song.bpm)} BPM · ${song.bars} bars`;
   return html`<div class="music-create-tile" data-kind="${starter.kind}">
     <button
       type="button"
@@ -41,7 +48,10 @@ function tile(starter, audition) {
       title="${`${starter.description} — click to add at the edit cursor`}"
       onclick="${on.handleAdd}"
     >
-      <span class="music-create-picture" innerHTML="${songSvg(song)}"></span>
+      <span
+        class="music-create-picture"
+        innerHTML="${effect ? sfxSvg(song) : songSvg(song)}"
+      ></span>
       <span class="music-create-name">${starter.label}</span>
       <small>${detail}</small>
     </button>

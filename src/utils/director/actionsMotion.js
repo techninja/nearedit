@@ -17,7 +17,8 @@ export const MOTION_PIECE = {
   title: 'Motion piece',
   description:
     'A title sequence made only of generated layers — animated backgrounds, particles, ' +
-    'shapes and titles — from a few lines of text. No media files needed.',
+    'shapes and titles, with sound effects from the synth — from a few lines of text. ' +
+    'No media files needed.',
   brand: 'Follows the brand kit: its colours, fonts and motion, its intro, chapter and outro.',
   llm: 'optional',
   noLlmNote: 'Builds the scenes from the lines of the brief; the language model is not available.',
@@ -80,6 +81,14 @@ export const MOTION_PIECE = {
       true,
       'With the Brand theme, the first scene is the kit’s intro and the last its outro. A ' +
         'line that begins “Chapter:” is its chapter card.',
+    ),
+    toggle(
+      'sound',
+      'Sound: a whoosh on each transition, an accent as a title arrives',
+      true,
+      'Effects from NearEdit’s own synth, placed on the piece’s own frames in the key of ' +
+        'the theme (the brand kit’s, with the Brand theme), and a riser into the closing ' +
+        'scene. They are music clips: move, trim or open them like any other.',
     ),
     toggle(
       'useLlm',

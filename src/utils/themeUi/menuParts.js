@@ -67,6 +67,7 @@ export function listView(host, model) {
     >
       <div class="theme-menu-row" data-entry="${system.id}">
         ${option({ ...state, about }, system.now, follows)}
+        <span class="theme-menu-actions"></span>
       </div>
       <div class="menu-sep" role="presentation"></div>
       ${model.builtin.map((row) => themeRow(host, row, stop))} ${library(host, model, stop)}

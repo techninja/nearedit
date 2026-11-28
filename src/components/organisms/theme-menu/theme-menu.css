@@ -18,7 +18,7 @@ theme-menu {
     right: 0;
     display: flex;
     flex-direction: column;
-    width: min(22rem, calc(100vw - 1rem));
+    width: min(23rem, calc(100vw - 1rem));
     max-height: min(40rem, calc(100dvh - var(--header-h) - 1rem));
     padding: var(--space-xs) 0;
   }
@@ -41,8 +41,10 @@ theme-menu {
 
   /* The row one is on: its theme is the one the page shows. */
   & .theme-menu-row:hover,
-  & .theme-menu-row:focus-within {
-    background: var(--color-surface-2);
+  & .theme-menu-row:focus-within,
+  & .theme-menu-import:hover,
+  & .theme-menu-import:focus-visible {
+    background: var(--color-surface-3);
   }
 
   & .theme-menu-option {
@@ -51,7 +53,7 @@ theme-menu {
     align-items: center;
     gap: var(--space-sm);
     min-width: 0;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: var(--space-xs) var(--space-sm);
     border: 0;
     background: transparent;
@@ -95,9 +97,16 @@ theme-menu {
     font-size: var(--text-xs);
   }
 
-  /* Download and remove show for the row one is on. */
-  & .theme-menu-action {
+  /* Download and remove show for the row one is on. Every row keeps the
+     room of both, so that the names and schemes stand in columns. */
+  & .theme-menu-actions {
+    display: flex;
     flex: none;
+    justify-content: flex-end;
+    width: calc(2 * var(--control-h));
+  }
+
+  & .theme-menu-action {
     visibility: hidden;
   }
 
@@ -176,6 +185,6 @@ theme-menu {
   }
 
   theme-menu .theme-menu-option {
-    min-height: 2.75rem;
+    min-height: 3rem;
   }
 }

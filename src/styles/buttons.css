@@ -48,6 +48,11 @@
   &:hover:not(:disabled) {
     background: var(--color-bg);
   }
+
+  /* Dimmed, the accent would not read: the quiet text colour does. */
+  &:disabled {
+    color: var(--color-text-muted);
+  }
 }
 
 .btn-success {

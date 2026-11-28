@@ -31,6 +31,7 @@ export const NIGHT_THEMES = [
     accents: ['rule', 'ring', 'none'],
     transitions: ['fade', 'radial', 'wipe'],
     look: 'none',
+    sound: { key: 'D', scale: 'minor' },
   },
   {
     id: 'neon',
@@ -58,6 +59,7 @@ export const NIGHT_THEMES = [
     accents: ['frame', 'rule', 'ring'],
     transitions: ['iris', 'wipe', 'fade'],
     look: 'none',
+    sound: { key: 'E', scale: 'minor' },
   },
   {
     id: 'forest',
@@ -84,6 +86,7 @@ export const NIGHT_THEMES = [
     accents: ['none', 'rule', 'ring'],
     transitions: ['fade', 'radial'],
     look: 'none',
+    sound: { key: 'G', scale: 'major' },
   },
   {
     id: 'noir',
@@ -115,5 +118,6 @@ export const NIGHT_THEMES = [
     accents: ['rule', 'frame', 'none'],
     transitions: ['fade', 'iris', 'cut'],
     look: 'cinematic',
+    sound: { key: 'C', scale: 'minor' },
   },
 ];

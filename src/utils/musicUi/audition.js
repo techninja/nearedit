@@ -26,7 +26,7 @@ import { createLoopPlayer } from './loopPlayer.js';
 
 /** Milliseconds an edited song waits before it is rendered, so a drag renders once. */
 const SETTLE_MS = 60;
-const BLOCKED = 'The browser has not let sound start yet — press Play again';
+export const BLOCKED = 'The browser has not let sound start yet — press Play again';
 
 /** @type {import('#utils/ui/observable.js').Observable<AuditionState>} */
 export const auditionState = createObservable({

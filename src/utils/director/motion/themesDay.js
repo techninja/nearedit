@@ -38,6 +38,7 @@ export const DAY_THEMES = [
     accents: ['rule', 'none', 'ring'],
     transitions: ['fade', 'wipe', 'radial'],
     look: 'none',
+    sound: { key: 'A', scale: 'major' },
   },
   {
     id: 'paper',
@@ -69,6 +70,7 @@ export const DAY_THEMES = [
     accents: ['rule', 'frame', 'none'],
     transitions: ['wipe', 'fade', 'cut'],
     look: 'none',
+    sound: { key: 'C', scale: 'major' },
   },
   {
     id: 'blueprint',
@@ -100,6 +102,7 @@ export const DAY_THEMES = [
     accents: ['frame', 'rule', 'none'],
     transitions: ['wipe', 'iris', 'cut'],
     look: 'none',
+    sound: { key: 'A', scale: 'minor' },
   },
   {
     id: 'pop',
@@ -127,5 +130,6 @@ export const DAY_THEMES = [
     accents: ['burst', 'rule', 'none'],
     transitions: ['wipe', 'clock', 'iris'],
     look: 'none',
+    sound: { key: 'F', scale: 'major' },
   },
 ];

@@ -6,10 +6,13 @@ import { PARTICLE_PRESETS, TRANSITIONS, wipeShape } from '#utils/director/motion
 import { timelineDuration } from '#utils/edl/query.js';
 import { checkResult } from '../testing/invariants.js';
 import { ROWS } from './build.js';
+import { SOUND_ROWS } from './sound.js';
 import { scaledParams } from './particles.js';
 import { BRIEF, FORMATS, buildPiece, mergePiece, planFor, row, withoutIds } from './testkit.js';
 
-const clipsOf = (/** @type {any} */ built) => built.tracks.flatMap((track) => track.clips);
+/** The clips of the picture: what its video rows hold (its sound has tests of its own). */
+const clipsOf = (/** @type {any} */ built) =>
+  built.tracks.filter((track) => track.type === 'video').flatMap((track) => track.clips);
 const frames = (/** @type {number} */ seconds, /** @type {number} */ fps) => seconds * fps;
 const isWhole = (/** @type {number} */ value) => Math.abs(value - Math.round(value)) < 1e-6;
 
@@ -53,9 +56,13 @@ test('every theme at 16:9, 9:16 and 1:1 builds a valid, media-free fragment', ()
         assert.deepEqual(checkResult(result, { fps: format.fps }), [], where);
         assert.deepEqual(
           built.tracks.map((track) => [track.type, track.index, track.name]),
-          ROWS.map((name, index) => ['video', index, name]),
+          [
+            ...ROWS.map((name, index) => ['video', index, name]),
+            ...SOUND_ROWS.map((name, index) => ['audio', index, name]),
+          ],
         );
-        assert.deepEqual(built.notes, [], where);
+        const said = built.notes.filter((note) => !note.startsWith('Sound: '));
+        assert.deepEqual(said, [], where);
         for (const clip of clipsOf(built)) {
           assert.equal(clip.sourceFile, '', 'no media');
           assert.ok(clip.generator.type || clip.text.content, 'a generator or a title');

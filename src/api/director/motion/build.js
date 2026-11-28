@@ -13,8 +13,9 @@ import { serverMeasure } from './measure.js';
 import { particleClips } from './particles.js';
 import { sceneClips } from './scene.js';
 import { schedule } from './shots.js';
+import { soundTracks } from './sound.js';
 
-/** The rows of a motion fragment, front to back (video track 0 is in front). */
+/** The picture rows of a motion fragment, front to back (video track 0 is in front). */
 export const ROWS = ['Titles', 'Text', 'Particles', 'Accents', 'Background A', 'Background B'];
 
 /**
@@ -39,8 +40,10 @@ export const ROWS = ['Titles', 'Text', 'Particles', 'Accents', 'Background A', '
 
 /**
  * Build the fragment of a complete motion plan.
- * @param {{ theme: string, align: 'center'|'left', scenes: any[] }} plan - Every
- *   choice made (`completePlan`)
+ * @param {{ theme: string, align: 'center'|'left', scenes: any[],
+ *   sound?: { key: string, scale: string } }} plan - Every choice made
+ *   (`completePlan`). With `sound` — the key its effects are tuned to — the
+ *   fragment has two audio rows after its six picture rows; without it, none
  * @param {BuildOptions} options
  * @returns {Built}
  */
@@ -78,8 +81,16 @@ export function buildMotion(plan, options) {
     shots.map((shot) => ({ ...shot, particles: shot.scene.particles })),
     { fps, seed, frame: format },
   );
+  // What is heard: effects placed by rule on the schedule that was just built.
+  const sound = plan.sound
+    ? soundTracks(shots, { fps, seed: options.seed, totalF, ...plan.sound })
+    : { tracks: [], notes: [] };
+  notes.push(...sound.notes);
   return {
-    tracks: ROWS.map((name, index) => ({ type: 'video', index, name, clips: rows[name] })),
+    tracks: [
+      ...ROWS.map((name, index) => ({ type: 'video', index, name, clips: rows[name] })),
+      ...sound.tracks,
+    ],
     markers: shots.map((shot) => ({
       markerId: newId('m'),
       time: shot.startF / fps,
