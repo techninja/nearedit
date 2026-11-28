@@ -38,8 +38,9 @@ export function envelope(signal) {
  * @property {number} loudest - Seconds at which its level is highest
  * @property {number} begins - Seconds at which it comes within 20 dB of that
  * @property {number} over - Seconds after which it stays 40 dB below it
- * @property {number} strikes - Times its level jumps 9 dB within 10 ms
  * @property {number} centroid - Hz its energy is centred on, where it is loudest
+ * @property {number} sweep - Octaves that centre moves from early in the
+ *   sound (a sixth of the way through) to late in it (two thirds)
  * @property {number} width - How unlike its two channels are, 0 (mono) … 1
  */
 
@@ -64,23 +65,38 @@ export function shapeOf(song) {
     apart += (left[i] - right[i]) ** 2;
     power += left[i] ** 2 + right[i] ** 2;
   }
-  let strikes = 0;
-  for (let i = 2; i < levels.length; i++) {
-    const before = Math.max(levels[i - 2], top / 300);
-    if (levels[i] > before * 2.8 && levels[i] > top / 10) {
-      strikes++;
-      i += 6;
-    }
-  }
-  const size = 8192;
-  const from = Math.max(0, Math.min(frames - size, loudest * WINDOW - size / 2)) / RATE;
+  const over = ((last + 1) * WINDOW) / RATE;
+  /** @param {number} at - Seconds @param {number} size @returns {number} Hz */
+  const centre = (at, size) =>
+    centroid(spectrum(mono, Math.max(0, Math.min(frames - size, at * RATE - size / 2)) / RATE, size));
+  // A short sound is looked at through a short window, or it would all be one look.
+  const size = over < 0.1 ? 256 : over < 0.4 ? 1024 : 4096;
   return {
     ...{ mono, left, right, seconds: frames / RATE, peak, first, tail, mean: total / frames },
     loudest: (loudest * WINDOW) / RATE,
     begins: (levels.findIndex((value) => value >= top / 10) * WINDOW) / RATE,
-    over: ((last + 1) * WINDOW) / RATE,
-    strikes: strikes + (levels[0] > top / 10 || levels[1] > top / 10 ? 1 : 0),
-    centroid: centroid(spectrum(mono, from, size)),
+    over,
+    centroid: centre((loudest * WINDOW) / RATE, 8192),
+    sweep: Math.log2(centre((over * 2) / 3, size) / centre(over / 6, size)),
     width: power ? Math.sqrt(apart / power) : 0,
   };
+}
+
+/**
+ * How unlike two effects are, in the things one hears first: how long they
+ * are, where in them they are loudest, how bright they are and which way
+ * their brightness moves. 1 means clearly different in at least one: twice
+ * as long, the loudest point a third of the length away, an octave
+ * brighter, or a sweep an octave and a half apart.
+ * @param {Shape} a
+ * @param {Shape} b
+ * @returns {number}
+ */
+export function unlike(a, b) {
+  return Math.max(
+    Math.abs(Math.log2(a.over / b.over)),
+    Math.abs(a.loudest / a.over - b.loudest / b.over) * 3,
+    Math.abs(Math.log2(a.centroid / b.centroid)),
+    Math.abs(a.sweep - b.sweep) / 1.5,
+  );
 }
