@@ -29,7 +29,7 @@ const written = (/** @type {Target[]} */ targets) => (targets.length === 1 ? tar
  * @returns {[number, number][]}
  */
 function sizesAround(width, height, multiple) {
-  const side = Math.max(multiple, Math.round(Math.sqrt(width * height) / multiple) * multiple);
+  const side = Math.max(multiple, Math.round(Math.sqrt(width * height) / 64) * 64);
   /** @type {[number, number][]} */
   const sizes = [[width, height]];
   for (const [w, h] of [

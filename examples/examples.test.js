@@ -1,21 +1,26 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Every example is checked and drawn through the command line, as a reader would. */
+/**
+ * Every example is checked and drawn through the command line, as a reader
+ * would — on a copy: drawing a frame renders an example's music first, into
+ * `.nearedit/music/` beside the document, and that belongs in no repository.
+ */
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+/** `songs`: the music clips of an example — songs for the synth, rendered on demand. */
 const EXAMPLES = [
-  { file: 'examples/made-from-nothing/made-from-nothing.json', clips: 25, time: 12 },
-  { file: 'examples/falling-logos/falling-logos.json', clips: 3, time: 3 },
-  { file: 'examples/logo-sting/opening.json', clips: 14, time: 3 },
-  { file: 'examples/logo-sting/opening-tall.json', clips: 14, time: 3 },
-  { file: 'examples/logo-sting/wipe.json', clips: 8, time: 0.2 },
-  { file: 'examples/logo-sting/wipe-tall.json', clips: 8, time: 0.2 },
+  { file: 'made-from-nothing/made-from-nothing.json', clips: 36, time: 12, songs: 11 },
+  { file: 'falling-logos/falling-logos.json', clips: 3, time: 3, songs: 0 },
+  { file: 'logo-sting/opening.json', clips: 15, time: 3, songs: 1 },
+  { file: 'logo-sting/opening-tall.json', clips: 15, time: 3, songs: 1 },
+  { file: 'logo-sting/wipe.json', clips: 9, time: 0.2, songs: 1 },
+  { file: 'logo-sting/wipe-tall.json', clips: 9, time: 0.2, songs: 1 },
 ];
 
 /** Brand kits kept as folders: what `nearedit kit` must find in each. */
@@ -38,24 +43,49 @@ describe('examples through the command line', () => {
   let dir;
   before(() => {
     dir = mkdtempSync(join(tmpdir(), 'nearedit-examples-'));
+    for (const folder of new Set(EXAMPLES.map(({ file }) => dirname(file)))) {
+      // The documents and the pictures they draw; never a rendering somebody left beside them.
+      cpSync(join(ROOT, 'examples', folder), join(dir, folder), {
+        recursive: true,
+        filter: (from) => !from.includes('.nearedit'),
+      });
+    }
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  for (const { file, clips, time } of EXAMPLES) {
+  for (const { file, clips, time, songs } of EXAMPLES) {
+    const NOT_YET = /warning .*music clip not rendered yet: "nearedit render" and "frame"/g;
+
     it(`${file} is valid`, () => {
-      const { code, out, err } = nearedit('validate', file);
+      const { code, out, err } = nearedit('validate', join(dir, file));
       assert.equal(code, 0, err);
       assert.match(out, new RegExp(`valid — .*, ${clips} clips`));
-      assert.doesNotMatch(out + err, /warning/i);
+      // Its songs wait to be rendered — said once each — and nothing else is amiss.
+      const said = `${out}${err}`;
+      assert.equal((said.match(NOT_YET) || []).length, songs);
+      assert.equal((said.replace(NOT_YET, '').match(/warning /g) || []).length, 0, said);
     });
 
-    it(`${file} draws a frame`, () => {
+    it(`${file} draws a frame${songs ? ', rendering its music first' : ''}`, () => {
       const png = join(dir, `${basename(file, '.json')}.png`);
-      const { code, err } = nearedit('frame', file, '--time', String(time), '-o', png);
+      const { code, err } = nearedit('frame', join(dir, file), '--time', String(time), '-o', png);
       assert.equal(code, 0, err);
       assert.ok(statSync(png).size > 20000, 'the frame is not an empty picture');
+      const music = join(dir, dirname(file), '.nearedit', 'music');
+      if (!songs) return assert.equal(existsSync(music), false);
+      const renderings = readdirSync(music).filter((name) => name.endsWith('.wav'));
+      assert.ok(renderings.length >= 1 && renderings.length <= songs, `${renderings.length}`);
+      // With its music rendered the document has nothing left to say.
+      const { out, err: warned } = nearedit('validate', join(dir, file));
+      assert.doesNotMatch(out + warned, /warning/i);
     });
   }
+
+  it('leaves nothing beside the examples in the repository', () => {
+    for (const folder of new Set(EXAMPLES.map(({ file }) => dirname(file)))) {
+      assert.equal(existsSync(join(ROOT, 'examples', folder, '.nearedit')), false, folder);
+    }
+  });
 
   for (const { folder, files } of KITS) {
     it(`${folder} is a valid kit that brings its logo files`, () => {

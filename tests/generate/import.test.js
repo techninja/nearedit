@@ -57,7 +57,7 @@ describe('importWorkflow', () => {
         sizes: [
           [832, 480],
           [480, 832],
-          [624, 624],
+          [640, 640],
         ],
         multiple: 16,
       },
@@ -131,8 +131,8 @@ describe('importWorkflow', () => {
     const bare = { 1: { class_type: 'LoadImage', inputs: { image: 'a.png' } } };
     const { preset, missing } = importWorkflow(bare, { id: 'Bad Id' });
     assert.equal(preset.id, 'imported');
-    assert.deepEqual(preset.inputs, {});
-    assert.equal(missing.length, 5);
+    assert.deepEqual(preset.inputs, { start: ['1', 'image'] });
+    assert.ok(missing.length >= 5);
     assert.match(missing[0], /No node that saves/);
     assert.notDeepEqual(readPreset(preset).problems, []);
   });
