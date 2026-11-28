@@ -33,15 +33,19 @@ import { getConfig } from '../lib/config.js';
 export const SHIPPED_DIR = fileURLToPath(new URL('../../../workflows', import.meta.url));
 export const HEADER_FILE = 'preset.json';
 
+/** NearEdit's own data folder: the command line runs from anywhere and still finds what is there. */
+const OWN_DIR = fileURLToPath(new URL('../../../data/workflows', import.meta.url));
+
 /**
  * @returns {{ dir: string, origin: 'data'|'shipped' }[]} Where presets are
- *   looked for, the place that wins first
+ *   looked for, the place that wins first: the data folder in use, then
+ *   NearEdit's own data folder, then what ships with it
  */
 export function presetDirs() {
-  return [
-    { dir: getConfig().generate.workflowsDir, origin: 'data' },
-    { dir: SHIPPED_DIR, origin: 'shipped' },
-  ];
+  const dir = getConfig().generate.workflowsDir;
+  /** @type {{ dir: string, origin: 'data'|'shipped' }[]} */
+  const own = dir === OWN_DIR ? [] : [{ dir: OWN_DIR, origin: 'data' }];
+  return [{ dir, origin: 'data' }, ...own, { dir: SHIPPED_DIR, origin: 'shipped' }];
 }
 
 /**

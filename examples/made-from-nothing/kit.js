@@ -76,8 +76,15 @@ export function stage(start) {
     /**
      * A music clip — a song for NearEdit's own synth — on an audio track from
      * `from`: the whole song, or as much of it as fits before `until`.
+     * @param {string} trackId
+     * @param {number} from
+     * @param {any} song
+     * @param {{ label?: string, until?: number, volume?: number, intent?: string,
+     *   fadeIn?: number, fadeOut?: number }} [mix]
+     * @returns {string} The clip's id
      */
-    music(trackId, from, song, { label, until, volume = 1, intent, fadeIn = 0, fadeOut } = {}) {
+    music(trackId, from, song, mix = {}) {
+      const { label, until, volume = 1, intent, fadeIn = 0, fadeOut } = mix;
       const before = ids();
       doc = insertMusicClip(doc, song, { time: from, trackId, label, autoCrossfade: false });
       const id = added(before);

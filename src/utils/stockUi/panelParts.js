@@ -77,7 +77,7 @@ export function answer(state, with_) {
   const hidden = hiddenLine(state.hidden, state.asked);
   return html`
     <p class="stock-panel-found" role="status">
-      <strong>${provider?.name || state.asked?.provider}</strong> ·
+      <strong>${provider?.name || state.asked?.provider}</strong> · “${state.asked?.q}” ·
       ${state.items.length || state.pages > 1 ? foundLine(state) : 'nothing found'}
     </p>
     ${state.items.length

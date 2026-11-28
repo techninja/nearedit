@@ -8,6 +8,16 @@
 @import './states.css';
 @import './badges.css';
 
+/* --- Focus ---
+   What the keyboard is on carries one ring everywhere: the theme's. A
+   component may place its ring differently (inside a tight strip, around a
+   field); it does not leave the browser's own ring, which follows no theme. */
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 /* --- Error & Validation States --- */
 
 .error {

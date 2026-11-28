@@ -15,6 +15,7 @@ import { mapMediaPaths } from '../../src/api/render/mediaPaths.js';
 import { captionFindings, isCaptionsOwn } from './captionsCheck.js';
 import { catalogFindings } from './catalogCheck.js';
 import { attachCutouts, isCutoutFile, uncutFindings } from './cutoutClips.js';
+import { attachTakes, generatedFindings, isGeneratesOwn } from './generateClips.js';
 import { jsonErrorOffset, lineAndColumn } from './jsonError.js';
 import * as music from './musicClips.js';
 import { repairFindings } from './repairs.js';
@@ -34,6 +35,7 @@ export class DocumentError extends Error {}
  * @property {import('./webClips.js').Unrecorded[]} unrecorded - Web clips without a recording
  * @property {import('./musicClips.js').Unrendered[]} unrendered - Music clips without a rendering
  * @property {import('./cutoutClips.js').Uncut[]} uncut - Person cutouts that are not made
+ * @property {import('./generateClips.js').Ungenerated[]} ungenerated - Generated clips to make
  */
 
 /**
@@ -77,17 +79,18 @@ export function loadDocument(path, options = {}) {
       throw new DocumentError(`--media ${folder}: no such folder`);
     return realpathSync(folder);
   });
-  // A web clip's footage is its recording beside the document, when there is one;
-  // a music clip's sound the rendering of its song.
-  const recorded = attachRecordings(normalizeEdl(raw), dir, folders);
-  const { unrecorded } = recorded;
-  const { edl: normal, unrendered } = music.attachRenderings(recorded.edl, dir, folders);
-  const repaired = repairFindings(raw, normal);
+  // A web clip's footage is its recording beside the document, when there is one; a music
+  // clip's sound the rendering of its song; a generated clip's file what was made for it.
+  const { edl: recorded, unrecorded } = attachRecordings(normalizeEdl(raw), dir, folders);
+  const { edl: sung, unrendered } = music.attachRenderings(recorded, dir, folders);
+  const { edl: normal, ungenerated } = attachTakes(sung, dir, folders);
+  const repaired = repairFindings(raw, normal).filter((one) => !isGeneratesOwn(one, tracks));
   const repairs = repaired.filter((one) => !music.isSongsOwn(one, tracks) && !isCaptionsOwn(one));
   /** @type {Finding[]} */
   const findings = [...repairs, ...captionFindings(raw, repaired), ...catalogFindings(normal)];
   findings.push(...recipeFindings(tracks), ...unrecordedFindings(normal, unrecorded));
   findings.push(...music.songFindings(tracks), ...music.unrenderedFindings(tracks, unrendered));
+  findings.push(...generatedFindings(normal));
   const media = new Set();
   const edl = mapMediaPaths(normal, (name, where) => {
     // Relative to the document's folder; failing that, to a --media folder.
@@ -120,7 +123,7 @@ export function loadDocument(path, options = {}) {
   // A clip with cutout on is drawn through the cutout file found for it; without one, plain.
   const cut = attachCutouts(edl, [dir, ...folders]);
   findings.push(...uncutFindings(cut.edl, cut.uncut));
-  const made = { unrecorded, unrendered, uncut: cut.uncut };
+  const made = { unrecorded, unrendered, uncut: cut.uncut, ungenerated };
   return { file, dir, edl: cut.edl, findings, media: [...media], ...made };
 }
 

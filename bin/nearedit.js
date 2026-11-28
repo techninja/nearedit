@@ -14,6 +14,7 @@
  *   nearedit captions <edl.json> [--format srt|vtt] [-o file] [--as phrases|drawn]
  *   nearedit cutout <edl.json> [--media dir]
  *   nearedit credits <edl.json> [--format txt|md] [-o file]
+ *   nearedit generate <edl.json> | import <workflow_api.json> | check [preset]
  *   nearedit restyle <edl.json | folder> --kit <kit folder | builtin:name>
  *   nearedit kit <kit folder | builtin:name> [--json]
  *
@@ -64,6 +65,8 @@ async function main(argv) {
   if (command === 'cutout') return (await import('./lib/cutoutCommand.js')).cutoutCommand(rest, io);
   if (command === 'credits')
     return (await import('./lib/creditsCommand.js')).creditsCommand(rest, io);
+  if (command === 'generate')
+    return (await import('./lib/generateCommand.js')).generateCommand(rest, io);
   if (command === 'restyle')
     return (await import('./lib/restyleCommand.js')).restyleCommand(rest, io);
   if (command === 'kit') return (await import('./lib/kitCommand.js')).kitCommand(rest, io);

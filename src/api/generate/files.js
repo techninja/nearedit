@@ -6,9 +6,9 @@
  * @module api/generate/files
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { KEY_PATTERN } from '#utils/generate/index.js';
+import { KEY_PATTERN, takeIsFor } from '#utils/generate/index.js';
 import { readJson, writeJsonAtomic } from '../lib/registry.js';
 
 /** @typedef {import('#utils/generate/types.js').Made} Made */
@@ -108,4 +108,29 @@ export function extOf(file) {
 export function mediaOf(ext) {
   const found = Object.entries(EXTENSIONS).find(([, list]) => list.includes(ext));
   return /** @type {any} */ (found ? found[0] : '');
+}
+
+/**
+ * The takes on disk that were made from a description — whatever they were
+ * made on: by a job, from the command line, as a card. This is how a
+ * document that was written by hand finds what was generated for it.
+ * @param {string} folder
+ * @param {any} generate - A block or a description
+ * @returns {Made[]} Cards first, then results, each group oldest first
+ */
+export function findMade(folder, generate) {
+  let names;
+  try {
+    names = readdirSync(generateDir(folder));
+  } catch {
+    return []; // no folder yet: nothing was ever generated here
+  }
+  const metas = names
+    .map((name) => (name.endsWith('.json') ? name.slice(0, -5) : ''))
+    .filter((key) => KEY_PATTERN.test(key))
+    .map((key) => readMeta(folder, key))
+    .filter((meta) => meta && takeIsFor(generate, /** @type {any} */ (meta)));
+  const when = (/** @type {any} */ meta) => `${meta.standIn ? 0 : 1}${meta.madeAt || ''}`;
+  metas.sort((a, b) => when(a).localeCompare(when(b)));
+  return metas.map((meta) => readMade(folder, meta.key)).filter(Boolean);
 }

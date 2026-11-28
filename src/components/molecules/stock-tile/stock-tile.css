@@ -112,8 +112,8 @@ stock-tile {
 /* No pointer to hover with: the add button always shows, finger-sized. */
 @media (pointer: coarse) {
   stock-tile .stock-tile-add {
-    width: 2rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
     opacity: 1;
   }
 }

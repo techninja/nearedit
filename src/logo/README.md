@@ -87,6 +87,53 @@ Do not recolour the clips, reorder them, stretch the drawing, set the
 other letters in another typeface, or put the wordmark for dark grounds on
 a light one.
 
+## The audio logo
+
+What the logo sounds like when it builds itself — written, not recorded:
+a song for NearEdit's own synth
+([music clips](../../docs/app-spec/MUSIC.md)), so it is made of notes and
+settings anyone can open and change, and it renders to the same samples in
+the page and on the server. Its three notes are the mnemonic: **three
+clips, three notes**.
+
+| Frame of the opening | Picture | Sound |
+| -------------------- | ------- | ----- |
+| 6 – 21 | The playhead flies in from the left | A soft pass of air (a `whoosh` of half a second, quiet) |
+| 21 | It is all but at rest | A knock: a low sine that drops an octave in 30 ms (the `thud`) |
+| 24, 28, 32 | The blue, the amber and the green clip start to slide out | **G4, C5, E5** on the electric piano with a bell an octave above — each starts three semitones low and glides into its pitch in 140 ms, as its clip slides. A sixteenth note apart at 112.5 BPM: four frames |
+| 34 | The letters start to settle | The chord the notes spell — C3, C4, E4, G4 — on a pad that blooms over half a second |
+| 48 | The word is whole | A bell on C6 |
+| … 108 | The logo holds | It rings out |
+
+From the knock to the bell it is 0.9 seconds. It is in C major, the key of
+NearEdit's brand kit (`examples/kits/nearedit`). The song is
+`logoSong()` in `examples/logo-sting/sound.js`; it is the music clip
+"Audio logo" in `opening.json` and `opening-tall.json`, starting on
+frame 6, and — alone — the file
+**`examples/logo-sting/logo-sting.wav`** (3.4 s, 48 kHz, 16 bits, stereo;
+−17.7 LUFS, peak −6 dBFS), which `node examples/logo-sting/build.js`
+writes and the example's test holds to the engine's rendering of the song,
+byte for byte.
+
+The logo **wipe** has a sound of its own (`wipeSong()`): a whoosh that
+passes from left to right around the cut, a low knock as the three clips
+cover the frame, and the three notes, quick and quiet, as they land.
+
+**Three candidates** for the three notes are written in `sound.js`
+(`MNEMONICS`); `CHOSEN` — **Rising** — is the one in the documents and in
+the file. `node examples/logo-sting/build.js --candidates <folder>` writes
+each as a WAV file.
+
+| Candidate | Notes (top, middle, bottom clip) | The idea |
+| --------- | -------------------------------- | -------- |
+| **Rising** (chosen) | G4, C5, E5 | The C major chord from its fifth up, low to high: three clips, one chord |
+| Fifths | C4, G4, D5 | Fifth on fifth, neither major nor minor: open, wide, a little technical. It settles on C–G–D |
+| Lengths | E5, G5, C5 | Each clip's length is its pitch — the shortest clip the highest note — so the last, longest clip lands on the key note |
+
+They are equally loud (−17.7 LUFS each). Which of them sounds like
+NearEdit is a question for ears: the notes were chosen by reasoning, and
+their timing, level and spectrum were measured — nobody has heard them.
+
 ## How the files were made
 
 The letters are **outlines, not text**: no font is needed to show any of
@@ -122,6 +169,7 @@ SVG draws.
   text colour of the theme. With `animated` it builds itself once: the
   playhead arrives, the clips slide out of it, the letters settle.
 - **Video**: `examples/logo-sting/` — an opening and a logo wipe drawn by
-  NearEdit's own compositor from shapes, text and keyframes.
+  NearEdit's own compositor from shapes, text and keyframes, with the
+  audio logo under them; `examples/made-from-nothing/` ends on it.
 - **Brand kit**: `examples/kits/nearedit/` — NearEdit's colours and logo
   as a kit anyone can choose.

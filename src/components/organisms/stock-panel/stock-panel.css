@@ -3,7 +3,8 @@ stock-panel {
   display: flex;
   flex: 1;
   min-width: 0;
-  min-height: 0;
+  min-height: 10rem;
+  container: stock-panel / size;
 
   & .stock-panel {
     flex: 1;
@@ -83,7 +84,34 @@ stock-panel {
   }
 }
 
-/* A short panel gives the detail line less room; the results keep the rest. */
+/* A short panel (a phone's sheet, a low dock): the line about the chosen
+   picture is its title and the button; the rest shows under the pointer or
+   the keyboard — who made it and its licence are on the tile as well. */
+@container stock-panel (height < 24rem) {
+  stock-panel stock-detail {
+    position: relative;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* It opens above the line, so the button stays under the finger that pressed it. */
+  stock-panel .stock-detail-about {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    display: none;
+    padding: var(--space-xs) var(--space-sm);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+
+  stock-panel stock-detail:is(:hover, :focus-within) .stock-detail-about {
+    display: flex;
+  }
+}
+
 @media (pointer: coarse) {
   stock-panel {
     --control-h: 2.25rem;

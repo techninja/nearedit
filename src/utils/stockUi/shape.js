@@ -64,6 +64,6 @@ export function shapeChoices(resolution) {
   const own = timelineShape(resolution);
   return SHAPES.map(({ id, label }) => ({
     id,
-    label: id === own ? `${label} — like the timeline` : label,
+    label: id === own ? `${label} — timeline` : label,
   }));
 }

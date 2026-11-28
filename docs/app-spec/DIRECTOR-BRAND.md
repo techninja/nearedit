@@ -9,12 +9,12 @@ it makes is on brand without being asked, and one action — **Apply brand** —
 dresses a finished timeline.
 
 ```text
-project ─► effective kit ─┬─► motion piece   theme, intro / chapter / outro
+project ─► effective kit ─┬─► motion piece   theme, intro / chapter / outro, key of its sound
                           ├─► site demo      ground, captions, intro (+ outro, bug)
                           ├─► score          style, key
                           ├─► edit plans     titles and named elements
                           └─► brand pass     intro, outro, bug, names, stingers,
-                                             chapters, caption style, restyle
+                                             chapters, sound, caption style, restyle
 ```
 
 It follows the director's one design rule ([DIRECTOR.md](./DIRECTOR.md)): a
@@ -31,7 +31,7 @@ carry a line `brand` ("Follows the brand kit: …"), which the panel shows.
 
 | Action | Param | From the kit |
 | ------ | ----- | ------------ |
-| `motion_piece` | `theme: brand` | The [brand theme](#the-brand-theme); the opening, section cards and closing are its `intro`, `chapter` and `outro` elements (`bumpers`, default on) |
+| `motion_piece` | `theme: brand` | The [brand theme](#the-brand-theme); the opening, section cards and closing are its `intro`, `chapter` and `outro` elements (`bumpers`, default on); its [sound effects](./DIRECTOR-MOTION.md#sound) are in `tokens.sound.key` and `.scale`, and the intro card gets the sting |
 | `site_demo` | `theme: brand` | The ground in the brand theme's colours; captions are its `caption` element; a title card is its `intro`; `finished` adds its `outro` and `bug` |
 | `score` | `style: brand`, `key: brand` | `tokens.sound.style` and `.key`; `.scale` where the style is written in it |
 | `base_edit`, `generate_edit`, `execute_script` | — | What a plan puts on screen is drawn by elements: the opening title is `title`, a pick's title `lower-third`, and a plan may [name elements](#elements-in-a-plan) |
@@ -59,6 +59,7 @@ with id `brand` and the kit's name as its label.
 | `accents`, rule thickness | `shape.stroke` (0 = no accents); a ring instead of a frame from `shape.radius` 2 |
 | `backgrounds` | Dark kit: spotlight, gradient, noise. Light kit: dots (round corners) or solid first |
 | `particles`, `look` | None, unless the form or the plan asks |
+| `sound` | `sound.key` and `sound.scale` (`kitSound(kit)`): the key the piece's sound effects are tuned to |
 
 Every theme keeps `ink` and `sub` at a contrast of 4.5 on every backdrop
 colour; the brand theme is made to, whatever the kit (tested for the
@@ -185,14 +186,15 @@ modes), LLM optional. One undo step.
 | ----- | - | - |
 | `title`, `subtitle` | text | On the intro; the title on the outro too. No title: the project's name |
 | `speakers` | text | `Ada Lovelace — CEO; Grace Hopper — Rear Admiral`. Also `Name, Role`, `Name (Role)`, and `… at 0:12` for a time |
-| `intro`, `outro`, `bug`, `names`, `stingers`, `captions`, `restyle` | toggles, default on | The parts. `stingers` is the chapter cards' switch too |
+| `intro`, `outro`, `bug`, `names`, `stingers`, `sound`, `captions`, `restyle` | toggles, default on | The parts. `stingers` is the chapter cards' switch too |
 | `useLlm` | toggle, default off | Let the model read who speaks where |
 
 `prompt` (optional) adds, a line each: `speakers: …`, `chapters: Arrival;
 The river at 1:05; Home`, an element as a line (a lower third with a time,
 `outro: Thanks for watching | example.com`, `quote: … at 0:20`), and parts
 left out in plain words — `no bug`, `without the intro`, `skip stingers`,
-`no chapter cards`. A line that is not understood is said in `notes`.
+`no chapter cards`, `no sound`. A line that is not understood is said in
+`notes`.
 
 ### What it places
 
@@ -208,8 +210,15 @@ The pass is `brandPass(edl, kit, plan)` (`src/utils/director/brand/pass.js`)
 | Stingers | The kit's transition on the cut within 0.75 s of each **named marker**, the moment it covers the frame on the cut. A marker that is not on a cut gets none |
 | Chapter cards | One per chapter the request lists: at its time, else at the marker of that name, else at the named markers in order — on the cut there when one is near. Laid **over** the picture for the card's length; no stinger where a card is |
 | Single elements | Each line of the brief that names another element with a time |
+| Sting | A [`sting`](./MUSIC.md#sound-effects) in the kit's key and scale under the intro: it starts where the intro starts and ends before the intro does. Volume 0.6 |
+| Whooshes | A `whoosh` under each stinger: it starts with the stinger and is loudest where the stinger covers the frame — on the cut. Volume 0.63. A cut that already has a sound effect on it (a motion piece's own whoosh) gets no second one, and a note says so |
 | Caption style | `setCaptionStyle(edl, captionStyleOf(kit))` |
 | Restyle | Every element clip that is out of date with the kit (`restyle`), the editor's own too. Switched off, the pass still brings its own clips up to date |
+
+The sounds are music clips — songs for NearEdit's own synth, rendered like
+every music clip — on an audio track of the pass's own, `Brand sound`, at
+the bottom. They never overlap there either: a sting that still rings
+where a whoosh starts ends there.
 
 The overlays go on a track `Brand`, in front of everything, and never
 overlap there: a card comes first, a stinger gives way to it, a name ends
@@ -220,12 +229,19 @@ its speaker still speaks — and is left out, with a note, when neither fits.
 
 - **It is idempotent.** Every clip it places is marked in `intent`
   (`brand:intro`, `brand:outro`, `brand:bug`, `brand:name`,
-  `brand:stinger`, `brand:chapter`, `brand:item`). A later pass finds its
+  `brand:stinger`, `brand:chapter`, `brand:item`, and for its sounds
+  `brand:sting`, `brand:whoosh`). A later pass finds its
   clips by the mark and **keeps them where they are, as long as they are**
   — the editor may have moved or trimmed them — changing only what they
   say (and, for the bug, its span). A second pass with the same request
   returns the very document it was given: nothing is committed, no undo
   step is added.
+- **Its sounds follow the same rules.** A sting that was moved or trimmed
+  stays as it is; one that was deleted comes back; a kit that changed its
+  key has its sting rewritten where it stands (a sting keeps the notes
+  somebody edited as long as its key is the kit's). A whoosh whose stinger
+  is gone is taken away. Sounds on a locked track are left alone and not
+  placed again beside it.
 - **What is no longer asked for is taken away** — a speaker, a chapter, a
   marker that lost its name — but only overlays of the pass's own. The
   intro and the outro are never removed: delete the clip.
@@ -264,8 +280,8 @@ is not silence. Files are taken in the order they first speak.
 
 ### What it says
 
-`summary`: `Brand “Orbit”: placed intro, outro, logo bug, lower third and
-stinger; caption style Boxed` — or `nothing to change — the timeline
+`summary`: `Brand “Orbit”: placed intro, outro, logo bug, lower third,
+stinger, sting and whoosh; caption style Boxed` — or `nothing to change — the timeline
 already carries it (…)`. `notes`: a line for everything placed, updated or
 removed, with its time and, for a name, what it was put over; what was
 kept; the time the intro opened; the caption style; what was restyled;
@@ -368,6 +384,9 @@ title; a **segment** — intro, chapter, outro — is a shot of the cut.
   varies backgrounds, alignment and accents.
 - A style keeps its scale: `sound.scale` chooses among styles, it does not
   transpose one.
+- The sting is the same phrase for every kit, in the kit's key: a kit
+  cannot bring a sting of its own yet (the brand model has no place for
+  one). Its level and the whooshes' were set by measurement, not by ear.
 - A kit's own font draws in a title only in documents merged with
   `applyDirected`.
 
@@ -381,6 +400,7 @@ title; a **segment** — intro, chapter, outro — is a shot of the cut.
 | `src/utils/director/brand/items.js`, `line.js` | Element items: schema, normalising, resolving; the line grammar |
 | `src/utils/director/brand/request.js`, `people.js` | Reading a brand request |
 | `src/utils/director/brand/pass.js`, `passCards.js`, `passOverlays.js`, `passStingers.js`, `passNames.js`, `passDoc.js`, `marks.js` | The brand pass |
+| `src/utils/director/brand/passSound.js`, `passSoundTrack.js`, `sound.js` | Its sting and whooshes; their track; a kit's key |
 | `src/utils/director/applyResult.js` | `applyDirected` |
 | `src/utils/director/actionsBrand.js`, `score/brand.js` | The action schema; a kit's sound |
 | `src/api/director/brand/kit.js` | `kitOf(ctx)`; measuring with a kit's fonts |
@@ -395,7 +415,8 @@ title; a **segment** — intro, chapter, outro — is a shot of the cut.
 Tests sit beside the code (`node --test`): the theme for every built-in
 kit and for broken colours; items, lines and the request reader; the pass's
 rules (switches, locked tracks, an empty timeline, nobody speaking,
-chapters, idempotence, restyle); the caption tokens through `extends`; the
+chapters, idempotence, restyle); its sounds (placement, the key, a second
+pass, a changed kit, the editor's hand); the caption tokens through `extends`; the
 actions under a kit; plans with elements through the assembler and the
 fake LLM; the pass with and without a model and through the route with a
 library kit that has a font and a logo; the existing actions with element

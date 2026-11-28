@@ -59,6 +59,20 @@ export function handleOpened(host, open, was) {
 }
 
 /**
+ * Back from bringing a theme in (Cancel, Escape, the back button): the
+ * focus goes to "Import a theme…", where one left the list.
+ * @param {ThemeMenuHost} host
+ * @param {string} view
+ * @param {string|undefined} was
+ */
+export function handleView(host, view, was) {
+  if (view !== 'list' || was !== 'import') return;
+  requestAnimationFrame(() => {
+    if (host.menu.open) find(host, '.theme-menu-import')?.focus();
+  });
+}
+
+/**
  * After a render: the focus moves on to the chosen theme once its row is
  * there, and focus that fell out of the menu because its row went away (a
  * removed theme) comes back in. A frame later, not at once: a render may

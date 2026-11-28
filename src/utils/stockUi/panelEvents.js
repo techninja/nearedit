@@ -26,20 +26,43 @@ const SAME_SEARCH = ['shape', 'shareAlike', 'nonCommercial'];
  * ask the same provider the same words again, so the results follow at
  * once; new words, or another provider, wait for "Search" — nothing is
  * sent anywhere a person did not ask it to go.
- * @param {Host} _host
+ * @param {Host} host
  * @param {CustomEvent} event
  */
-export function handleChange(_host, event) {
+export function handleChange(host, event) {
   setFinder(event.detail);
   const { asked, query } = finderState.get();
   const again = Object.keys(event.detail).some((name) => SAME_SEARCH.includes(name));
   // A search still under way is overtaken: only the latest answer is kept.
-  if (again && asked && query.trim() === asked.q) runSearch(1);
+  if (again && asked && query.trim() === asked.q) runSearch(1).then(() => revealAnswer(host));
 }
 
-/** `stock-search`: go. */
-export function handleSearch() {
-  runSearch(1);
+/** Less of the results than this in view, and an answer is scrolled to: pixels. */
+const ROOM = 160;
+
+/**
+ * Bring an answer into view. In a short panel the form fills what there
+ * is: the pictures that were asked for come to the top, the form stays a
+ * scroll away.
+ * @param {Host} host
+ * @param {boolean} [always] - Also when enough of the answer shows (a new page)
+ */
+function revealAnswer(host, always = false) {
+  // Two frames: one for the answer to render, one for it to be laid out.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const body = /** @type {HTMLElement|null} */ (host.querySelector('.stock-panel-body'));
+      const found = /** @type {HTMLElement|null} */ (host.querySelector('.stock-panel-found'));
+      if (!body || !found) return;
+      const top = found.offsetTop - body.offsetTop;
+      if (always || body.clientHeight - (top - body.scrollTop) < ROOM) body.scrollTop = top;
+    }),
+  );
+}
+
+/** `stock-search`: go. @param {Host} host */
+export async function handleSearch(host) {
+  if (await runSearch(1)) revealAnswer(host);
 }
 
 /** @param {Host} _host @param {CustomEvent} event - `stock-choose` */
@@ -60,9 +83,7 @@ export function handlePick(_host, event) {
  */
 export async function handlePage(host, event) {
   const page = Number(/** @type {HTMLElement} */ (event.currentTarget).dataset.page) || 1;
-  await runSearch(page);
-  const body = host.querySelector('.stock-panel-body');
-  if (body) body.scrollTop = 0;
+  if (await runSearch(page)) revealAnswer(host, true);
 }
 
 /** The providers list could not be read: ask again. */

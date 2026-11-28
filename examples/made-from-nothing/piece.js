@@ -36,7 +36,10 @@ const SOUND = [
   ['accents', 'Sound accents'],
 ];
 
-/** The scenes: where each begins, and what it is called. */
+/**
+ * The scenes: where each begins, and what it is called.
+ * @type {[number, string, (s: ReturnType<typeof stage>, at: number) => void][]}
+ */
 const SCENES = [
   [0, 'Opening', opening],
   [5, 'Shapes', shapes],

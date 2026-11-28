@@ -6,6 +6,7 @@
 import { CAPTIONS_OVERVIEW, CAPTIONS_USAGE } from './captionsHelp.js';
 import { CREDITS_OVERVIEW, CREDITS_USAGE } from './creditsHelp.js';
 import { CUTOUT_OVERVIEW, CUTOUT_USAGE } from './cutoutHelp.js';
+import { GENERATE_OVERVIEW, GENERATE_USAGE } from './generateHelp.js';
 import { KIT_OVERVIEW, KIT_USAGE } from './kitHelp.js';
 
 export const COMMANDS = [
@@ -13,6 +14,7 @@ export const COMMANDS = [
   ...['captions'],
   ...['cutout'],
   ...['credits'],
+  ...['generate'],
   ...['restyle', 'kit', 'help'],
 ];
 
@@ -88,6 +90,7 @@ const USAGE = {
   ...CAPTIONS_USAGE,
   ...CUTOUT_USAGE,
   ...CREDITS_USAGE,
+  ...GENERATE_USAGE,
   ...KIT_USAGE,
   help: `nearedit help [command]
 
@@ -105,6 +108,7 @@ const OVERVIEW = `nearedit — author and render NearEdit timelines without the 
 ${CAPTIONS_OVERVIEW}
 ${CUTOUT_OVERVIEW}
 ${CREDITS_OVERVIEW}
+${GENERATE_OVERVIEW}
 ${KIT_OVERVIEW}
   nearedit help     [command]
 

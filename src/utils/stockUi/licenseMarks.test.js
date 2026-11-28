@@ -88,7 +88,7 @@ describe('the shape of a search', () => {
       choices.map((choice) => choice.id),
       SHAPES.map((shape) => shape.id),
     );
-    assert.equal(choices.find((choice) => choice.id === 'tall').label, 'Tall — like the timeline');
+    assert.equal(choices.find((choice) => choice.id === 'tall').label, 'Tall — timeline');
     assert.equal(choices.find((choice) => choice.id === 'wide').label, 'Wide');
   });
 });

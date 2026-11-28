@@ -11,6 +11,7 @@ import { renderMusicOf } from '../music/timeline.js';
 import { getCapabilities } from './capabilities.js';
 import { cutoutFiles, cutoutWarnings } from './cutouts.js';
 import { RenderError } from './errors.js';
+import { generatedWarnings } from './generated.js';
 import { probeSources } from './probe.js';
 import { renderableClips, renderSources } from './scope.js';
 import { loadWords } from './words.js';
@@ -23,7 +24,8 @@ import { loadWords } from './words.js';
  *   words: import('./words.js').WordTable, warnings: string[] }>} `words`:
  *   the transcripts of the captioned clips' files; `warnings`: what the
  *   render cannot honour — a captioned file without a transcript, a clip
- *   whose person cutout is not made
+ *   whose person cutout is not made, a generated clip that is still a
+ *   stand-in or out of date
  * @throws {RenderError} 422 for an unreadable source or a song too heavy to
  *   render, 503 when FFmpeg is missing or cannot encode H.264
  */
@@ -40,5 +42,6 @@ export async function prepareRender(edl, opts = {}) {
   ]);
   if (!capabilities.libx264) throw new RenderError(503, 'This FFmpeg build has no libx264 encoder');
   const { words, warnings } = loadWords(edl);
-  return { probes, capabilities, words, warnings: [...warnings, ...cutoutWarnings(edl)] };
+  const waiting = [...cutoutWarnings(edl), ...generatedWarnings(edl)];
+  return { probes, capabilities, words, warnings: [...warnings, ...waiting] };
 }

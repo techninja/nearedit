@@ -30,6 +30,10 @@ function flat(value) {
  * @returns {boolean}
  */
 function deep(value) {
+  // A list of one plain list — the one note of a part — stays on its line.
+  const plain = (/** @type {any} */ v) =>
+    Array.isArray(v) && !v.some(deep) && !v.some(Array.isArray);
+  if (Array.isArray(value) && value.length === 1 && plain(value[0])) return false;
   if (Array.isArray(value)) return value.some((v) => v && typeof v === 'object');
   if (value && typeof value === 'object') return Object.values(value).some(deep);
   return false;

@@ -15,6 +15,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { validateEdl } from '#utils/edl/index.js';
 import { buildPiece } from './piece.js';
+import { printDocument } from './print.js';
 
 const doc = buildPiece();
 const check = validateEdl(doc);
@@ -22,6 +23,6 @@ if (!check.valid) {
   throw new Error(`The document is not valid: ${JSON.stringify(check.problems.slice(0, 5))}`);
 }
 const out = process.argv[2] || fileURLToPath(new URL('./made-from-nothing.json', import.meta.url));
-writeFileSync(out, `${JSON.stringify(doc, null, 2)}\n`);
+writeFileSync(out, printDocument(doc));
 const clips = doc.tracks.reduce((n, track) => n + track.clips.length, 0);
 process.stdout.write(`${out}: ${clips} clips on ${doc.tracks.length} tracks\n`);

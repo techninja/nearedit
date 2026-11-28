@@ -90,7 +90,10 @@ One synth design plays every preset — two oscillators (sine, triangle,
 saw, pulse, noise) with detune, unison and a sub, optional FM between
 them, a resonant filter (12 or 24 dB low-pass, band- or high-pass) with
 its own envelope and key tracking, an amplitude envelope, an LFO for
-vibrato, filter movement or pulse width, glide, drive. Its parameters are a
+vibrato, filter movement or pulse width, glide, drive, and a pitch
+envelope (`pitchEnv`, `pitchTime`: a note starts that many semitones from
+its pitch and reaches it in a straight line; 0 — every preset — is off).
+Its parameters are a
 schema (`SYNTH_PARAMS`), like a generator's, so the editor's controls and
 the director's vocabulary come from one table. `PRESETS` name useful
 corners of it: `bass`, `sub`, `acid`, `pluck`, `keys`, `organ`, `pad`,
@@ -137,11 +140,85 @@ into parts — `bassLine`, `padNotes`, `arpeggio`, `melody` — all seeded;
 `BEATS` and `drumPart(name)` — named drum patterns with a fill (four on
 the floor, backbeat, boom-bap, half-time, breakbeat, trap, bossa).
 
+**Unchanged.** `tests/music/unchanged.test.js` pins the samples of every
+preset, every kit and five arrangements by fingerprint, with the key of
+their rendering: a change that makes the engine play an existing song
+differently fails there. When that is meant, `ENGINE_VERSION` is raised.
+
 **MIDI.** `parseMidi(bytes)` reads a Standard MIDI File; `songFromMidi`
 turns it into `{ song, warnings }` (channel 10 onto the kit by the General
 MIDI drum map, programs onto the nearest preset; tempo changes,
 controllers and pitch bend are ignored, and it says so); `songToMidi(song)`
 writes one.
+
+## Sound effects
+
+`src/utils/music/sfx/`. One-shots a video uses — a whoosh on a transition,
+a riser into a moment — are **tiny songs**: one bar, a few parts with a
+patch written for the purpose, the ring-out as the song's tail. So an
+effect is a music clip like any other: placed, trimmed, faded and opened in
+the music editor with what exists, rendered by the server and played in
+the page as the same samples, with nothing to install and no sample
+shipped.
+
+| Effect | Kind | Usual length | What it is | Settings |
+| ------ | ---- | ------------ | ---------- | -------- |
+| `whoosh` | move | 1.15 s | Two bands of noise, left then right, that sweep up four octaves and back while they swell and die | length 0.2–4 (0.8), pitch, brightness |
+| `riser` | build | 2.6 s | Noise whose band climbs and a saw tone that climbs an octave to the key note, both growing, with a flutter that grows too; cut at its end | length 0.5–8 (2), pitch, brightness, key |
+| `downer` | fall | 1.9 s | The opposite: noise that starts open and closes, a tone that drops two octaves | length 0.4–6 (1.5), pitch, brightness, key |
+| `impact` | hit | 1.9 s | A sine that drops into a low key note, a thump an octave above, a crack of noise, in a large room | length 0.5–4 (1.4, the ring), pitch, brightness, key |
+| `thud` | hit | 0.65 s | A low sine knock and a tap of dull noise, dry | pitch |
+| `pop` | accent | 0.6 s | A sine that jumps up sixteen semitones in 50 ms and is gone | pitch |
+| `tick` | accent | 0.5 s | 20 ms of narrow high noise and the click of a falling sine | pitch, brightness |
+| `chime` | accent | 2.5 s | The bell preset on the key note, its fifth a breath later | length 0.5–5 (2, the ring), pitch, brightness, key |
+| `shimmer` | accent | 2.5 s | Seven high bells running up the key's pentatonic scale, echoing | length 0.4–3 (0.9), pitch, brightness, key, scale |
+| `swell` | build | 2.6 s | A chord of the key (key note, fifth, octave, third) fading in as its filter opens, under a rising hiss; cut at its end | length 0.5–8 (1.6), pitch, brightness, key, scale |
+| `slide` | move | 0.9 s | One soft note that glides up a fifth into its pitch | length 0.15–1.5 (0.4), pitch, brightness, key |
+| `sting` | phrase | 3.6 s | The key's chord struck on the electric piano, a pad that blooms under it, three bells that climb to the key note | length 0.8–3 (1.4), pitch, brightness, key, scale |
+
+- **`SFX`** — the catalog: `id`, `label`, `kind`, `description`, `seconds`
+  (the usual length), `moment`, and `settings` — a parameter spec per
+  setting the effect honours, with its range and default, the shape the
+  synth's own parameters have. `SFX_KINDS` names the kinds.
+- **`sfxSong(id, settings)`** — the song, normalised; `null` for an unknown
+  effect. Settings: `length` (seconds: how long the effect takes to do
+  what it does), `pitch` (semitones, −24…24), `brightness` (0…1),
+  `key` and `scale` (tuned effects play the key note; major or minor
+  decides a chord's third). Anything unusable is the default; it never
+  throws.
+- **`sfxMoment(id, settings)`** — seconds into the song at which the effect
+  is at its point: 0 for a hit or an accent, half its length for a whoosh,
+  its length for a riser or a swell. Put the clip that long before the
+  frame the effect is for.
+- **`SFX_INTENT`** (`sfx`) — what a clip that is an effect carries as its
+  `intent`, so it is not taken for the music of a timeline.
+
+**Length and frames.** The song's one bar lasts as long as the effect's
+body (`length`; half a second at least — the shortest bar there is), so a
+whoosh of 0.6 s is a bar of 0.6 s at 200 BPM and its loudest moment is
+0.3 s after its clip starts, whatever the frame rate. A clip is as long as
+the song's whole frames; cut shorter it wants a short fade.
+
+**Level.** Every effect is set to a level of its own, measured (FFmpeg's
+EBU R 128 meter): the sustained ones to a loudest momentary loudness of
+about −18 LUFS (sting −17), the impact to a peak of −3.5 dBFS, the small
+hits to peaks of −8 to −10 dBFS. None reaches the limiter. How loud an
+effect is in a piece is its clip's volume: the director gives a whoosh
+0.63 and an accent 0.5, which in `examples/made-from-nothing` puts the
+whooshes 7–10 dB under the score over their length and the accents
+0–11 dB ([DIRECTOR-MOTION.md § Sound](./DIRECTOR-MOTION.md#sound)).
+
+**Measured, not heard.** `sfx/sfx.test.js` renders every effect and
+measures it: it sounds, peaks at least 3 dB under the limiter, starts from
+silence and is over before its song is; it is at its point where `moment`
+says; every pair differs clearly in length, in where it is loudest, in
+brightness, in the way its brightness moves or in being noise or tone;
+`length`, `pitch`, `brightness` and `key` do what they say (a chime in D
+rings at D within 6 cents); chunked rendering gives the same samples; each
+renders tens to hundreds of times faster than it plays (here: the sting
+about 80 times, the tick about 700). `tests/music/parity.test.js`
+writes and renders every effect in Node and in Chromium: the same song, the
+same samples.
 
 ## In the document
 
@@ -185,11 +262,14 @@ song's problems with their place.
 
 ## In the editor
 
-**Adding.** Create tab → **Music**: an empty song, every named beat and
-six small loops (drums, bass, chords and a line on top, written by the
-theory helpers from a row of a table), each a tile with a picture of the
-song and a play button. Pressing a tile adds the clip at the edit cursor on
-an audio track and selects it. "Import MIDI…" reads a `.mid` in the browser
+**Adding.** Create tab → **Music**: an empty song, every named beat, six
+small loops (drums, bass, chords and a line on top, written by the theory
+helpers from a row of a table) and the **sound effects**, each a tile with
+a picture and a play button. Pressing a tile adds the clip at the edit
+cursor on an audio track and selects it. An effect's tile shows its shape
+— its level over time, from the engine's own rendering — and its length;
+its play button plays it once; its clip is named by what it is (`Whoosh`)
+and marked `intent: sfx`. "Import MIDI…" reads a `.mid` in the browser
 (`songFromMidi`) and shows what it could not carry over.
 
 **The music editor** opens on a double click, from the clip's context menu,
@@ -253,7 +333,8 @@ pitch, drum hits as dots — with the waveform of the rendering below it
 where the lane is tall enough, and hatching before the first rendering.
 Its bars and beats are snap targets, like the beats of analysed music.
 
-Code: `src/utils/musicUi/` (controllers), `music-*` components,
+Code: `src/utils/music/sfx/` (the effects), `src/utils/musicUi/`
+(controllers), `music-*` components,
 `src/utils/timeline/` (`clipMarksMusic.js`, `draw/musicClip.js`,
 `musicSnap.js`, `menuMusic.js`).
 
@@ -265,5 +346,9 @@ Code: `src/utils/musicUi/` (controllers), `music-*` components,
 - No audio effects on tracks or on other clips; reverb and delay exist
   inside a song only.
 - No tempo changes inside a song, and no time signatures that change.
-- The sounds were tuned by measurement — loudness, spectra, envelopes —
-  and by looking at spectrograms.
+- The sounds — presets, kits and effects — were tuned by measurement
+  (loudness, spectra, envelopes) and by looking at spectrograms, never by
+  ear.
+- An effect's level is fixed in its song; how loud it should be under a
+  given piece is the clip's volume, and a matter of taste nobody here
+  could judge.

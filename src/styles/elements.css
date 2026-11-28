@@ -26,6 +26,11 @@
   color: var(--color-text);
 }
 
+/* Inside the strip, which cuts off what reaches over its edge. */
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
 .tab.active,
 .tab[aria-selected='true'] {
   border-bottom-color: var(--color-primary);

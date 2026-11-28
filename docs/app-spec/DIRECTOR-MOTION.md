@@ -1,7 +1,8 @@
 # The Director's Motion Piece
 
 `motion_piece` builds a title sequence out of nothing but generated layers:
-animated backgrounds, particles, shapes and titles. It needs no media file.
+animated backgrounds, particles, shapes and titles — and, unless it is
+switched off, their [sound](#sound). It needs no media file.
 From a few lines of text it returns an ordinary `DirectorResult` fragment
 ([API.md § Director](./API.md#director)) that merges with
 `applyDirectorResult` like every other director result — and every clip in
@@ -35,6 +36,7 @@ brief ─► motion plan ─► complete ─► build ─► DirectorResult
 | `pacing` | `slow`, `medium`, `fast` | Reading speed and length of transitions |
 | `seed` | 1–99, default 1 | The same brief, parameters and seed always give the same piece; another seed gives another take |
 | `particles` | `auto`, `none`, or a particle preset | Anything but `auto` is used for every scene |
+| `sound` | toggle, default on | [Sound effects](#sound) on the piece's own frames. Off leaves the piece exactly as it was before it had any: six picture rows, no audio |
 | `useLlm` | toggle, default off | Let the language model write the scenes |
 
 An empty brief is answered with `422` and `fields.prompt` before a job
@@ -83,6 +85,10 @@ reader produces. Schema: `src/utils/director/motion/planSchema.js`.
 | `duration` | Seconds the scene stays, up to 60. Left out, reading time decides |
 | `theme` (top level) | A theme id |
 | `align` (top level) | `center` or `left` |
+
+A **complete** plan — the result's `plan` — also has `sound`:
+`{ "key": "D", "scale": "minor" }`, the key its effects are tuned to; a
+silent piece has no such field.
 
 Only `title` is required. A plan never holds clips, times, sizes,
 positions, colours, fonts or keyframes. The schema checks the *shape*; names
@@ -158,6 +164,11 @@ scene makes, the options that suit it.
 | `blueprint` | JetBrains Mono | Navy | grid, dots, spotlight | none | none |
 | `pop` | Inter black | Flat saturated colour | stripes, solid, dots, checker | confetti, none | none |
 | `noir` | Playfair Display black + Inter | Greys | spotlight, noise, gradient | dust, none | cinematic |
+
+Each theme has a **key** for its sound (`sound`): midnight D minor,
+sunrise A major, paper C major, neon E minor, forest G major, blueprint
+A minor, pop F major, noir C minor. The brand theme takes the kit's
+(`tokens.sound`).
 
 A theme holds `ink`, `sub` and `accent` colours; `backdrops` (colour ways of
 three colours each, used scene after scene); `title` and `subtitle` fonts
@@ -251,7 +262,9 @@ A motion fragment always lists six video tracks, front to back:
 | video 5 | Background B | Backgrounds of the odd scenes |
 
 As with every result, names apply to tracks the merge creates (and to all
-rows in `replace` mode). There are no audio clips.
+rows in `replace` mode). With sound the fragment lists two audio rows
+after them — `Sound effects` and `Sound accents` — and merges onto the
+first two audio tracks.
 
 ### Timing
 
@@ -339,6 +352,46 @@ transition:
 Wipes have a feather of 12% of the shorter side; a straight wipe's direction
 and an iris's turn (box or diamond) come from the seed.
 
+### Sound
+
+`src/utils/director/motion/sound.js` (the rules, pure) and
+`motion/sound.js` (cues and clips). What happens in the picture is read
+from the schedule as **cues** — every change of scene with its first frame,
+its length and its kind; every title with the frame it starts to arrive on
+and its animation — and each cue gets a
+[sound effect](./MUSIC.md#sound-effects): a music clip carrying a tiny
+song. Nothing is chosen by ear or by chance:
+
+| Cue | Effect | Where, how |
+| --- | ------ | ---------- |
+| A transition that takes time (not the fade the piece opens with, not a cut) | `whoosh` | Its clip starts on the transition's **first frame**; its length is the transition's, so it is loudest half-way through. Brightness by kind: fade 0.32, wipe 0.62, iris 0.55, radial 0.5, clock 0.45. Pitch: the piece's whooshes take turns through 0, −3, +2, −5, +4 semitones, from where the seed says. Volume 0.63 |
+| A title starts to arrive | By its animation: a slide → `slide`, `scale` → `pop`, `typewriter` → `tick`, `fade` and `blur` → `chime`, `none` → `thud` | On the frame the title starts (`textF`). `slide`, `pop` and `chime` are put on a note of the key: scene after scene they walk its pentatonic scale, from where the seed says, so no two neighbours repeat and none is a wrong note. Volume 0.5 |
+| … of the kit's `intro` card | `sting` | In the kit's key and scale. Volume 0.6 |
+| … of the closing scene (the last of two or more) | `shimmer` | In the key |
+| The closing scene begins | `riser` | It grows through the end of the scene before — six tenths of it, 2.5 s at most, and not before that scene's own whoosh has passed — and its moment is the closing scene's first frame. Where a whoosh takes over there it is cut on that frame with one frame of fade; before a cut it rings out. Under 0.6 s of room: none. Volume 0.56 |
+
+Whooshes and the riser lie on `Sound effects`, accents on `Sound accents`,
+so a whoosh and the accent of the title that arrives under it never share
+a track. A sound ends with its song — or sooner: where the next on its row
+begins and where the piece ends, let go over a quarter of a second at
+most. Sound adds no time: the fragment is as long as its picture.
+
+The clips are **not rendered** by the job: each carries its song
+(`music.key` is empty), the editor renders what is missing the moment the
+result is merged, and a render renders it first
+([MUSIC.md](./MUSIC.md#in-the-editor)). They are marked
+`intent: sfx`, not `music`: Beat sync does not take them for the bed.
+
+The same request gives the same sounds. A note says what was placed:
+`Sound: 3 whooshes, 4 accents and a riser into the closing scene, written
+for NearEdit’s own synth in D minor — …`.
+
+Measured on a piece rendered with `nearedit render`: a whoosh's clip is
+silent before its transition's first frame and its air is loudest within
+a frame of the transition's middle; a slide or a pop is heard within 5 ms
+of the frame its title starts on. Effects alone, without a score, measure
+about −24 LUFS: they are set to sit under one.
+
 ### Cost
 
 Measured here at 1920×1080 (and at half size, a typical preview) over whole
@@ -360,11 +413,17 @@ A `DirectorResult` as in API.md, with:
 - `summary`: `Motion piece “Midnight”: 3 scenes, 11.1s — spotlight, gradient
   and noise backgrounds, dust`;
 - `notes`: where the scenes came from, the theme and why, the frame it was
-  laid out for, every replaced name, and anything about length or fit.
+  laid out for, every replaced name, anything about length or fit, and
+  the sound that was placed.
 
 ## Limits
 
-- No sound: the fragment has no audio clips. Lay music under it by hand.
+- Sound effects, no music: run [Score](./DIRECTOR-SCORE.md) for that. A
+  piece in a theme of the list sounds in that theme's key, a score made
+  with `key: brand` in the kit's — name the key in the score's form to
+  have them agree. With the Brand theme both follow the kit.
+- The effects were chosen, tuned and levelled by rule and by measurement;
+  nobody has heard them. Their level under a score is the clips' volume.
 - The job reads the project's media first, like every director job,
   although this action uses none of it.
 - Particle presets that add light (`dust`, `starfield`, `fireflies` …) do
@@ -386,11 +445,13 @@ A `DirectorResult` as in API.md, with:
 | `src/api/director/motion/measure.js`, `typeset.js`, `layout.js` | Text measurement, fitting, placement |
 | `src/api/director/motion/backgrounds.js`, `patterns.js`, `accents.js`, `ornaments.js`, `particles.js`, `transitions.js`, `titles.js` | The layers |
 | `src/api/director/motion/backdrop.js`, `words.js`, `scene.js`, `build.js` | Clips of a scene; the fragment |
+| `src/utils/director/motion/sound.js`, `soundParts.js`, `src/api/director/motion/sound.js` | The rules of the sound; cues and clips |
 
 Tests sit beside the code (`node --test`): the vocabularies against the
 catalog, every theme's contrast, the brief reader, completion by seed, reply
 parsing and salvage, timing, every theme at 16:9, 9:16 and 1:1 through the
 fragment checker and `validateEdl`, every generator, effect, parameter and
 keyframe path against the catalog, transitions, text measured inside the
-frame, the action in every merge mode, the LLM path against the fake server
-and the route over HTTP.
+frame, the sound (placement by rule, the key, determinism, off = unchanged),
+the action in every merge mode, the LLM path against the fake server and
+the route over HTTP.

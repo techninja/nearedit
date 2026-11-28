@@ -42,6 +42,12 @@ stock-detail {
     overflow-wrap: anywhere;
   }
 
+  & .stock-detail-about {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
   & .stock-detail-facts,
   & .stock-detail-terms {
     color: var(--color-text-muted);

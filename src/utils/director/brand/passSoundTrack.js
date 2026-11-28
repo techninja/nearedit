@@ -48,6 +48,7 @@ export function markedSound(edl, mark) {
  */
 export function soundTrack(edl) {
   const audio = tracksOfType(edl, 'audio').filter((track) => !track.locked);
+  /** @type {string[]} */
   const marks = [MARKS.sting, MARKS.whoosh];
   const used = audio.find((track) => track.clips.some((clip) => marks.includes(clip.intent)));
   const spare = audio.find((track) => track.name === TRACKS.sound && !track.clips.length);

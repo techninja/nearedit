@@ -98,6 +98,7 @@ export default define({
   file: watch(themeImport),
   system: watch({ get: systemLook, subscribe: onSystemThemeChange }),
   opened: { value: ({ menu }) => menu.open, observe: focus.handleOpened },
+  view: { value: ({ menu }) => menu.view, observe: focus.handleView },
   watching: { value: true, connect: connectMenu },
   render: {
     value: (host) => {

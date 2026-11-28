@@ -42,8 +42,9 @@ export async function validateCommand(argv, io) {
   const loaded = await checkDocument(rest[0], { media: values.media });
   // A web clip that is not recorded yet, or a music clip that is not rendered yet, is a
   // placeholder here; `render` makes it first, so a timeline holding nothing else is not
-  // the empty one it looks like.
-  const waiting = loaded.unrecorded.length > 0 || loaded.unrendered.length > 0;
+  // the empty one it looks like. Nor is one that holds a generated clip nothing was made for.
+  const made = loaded.unrecorded.length + loaded.unrendered.length + loaded.ungenerated.length;
+  const waiting = made > 0;
   const findings = loaded.findings.filter(
     (finding) => !(waiting && /nothing to render/.test(finding.message)),
   );

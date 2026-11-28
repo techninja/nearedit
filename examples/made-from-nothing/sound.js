@@ -95,7 +95,7 @@ export function sound(s) {
     });
   }
   // The audio logo: its first note on the frame the name starts to arrive.
-  const name = cues.findLast((cue) => cue.what === 'title');
+  const name = cues.filter((cue) => cue.what === 'title').pop();
   const lead = (LOGO_SOUND.clips[0] - LOGO_SOUND.from) / fps;
   s.music('accents', name.frame / fps - lead, logoSong(), {
     ...{ label: 'Audio logo', until: end, volume: LOGO_VOLUME, intent: 'sfx' },

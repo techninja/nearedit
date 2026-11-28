@@ -38,7 +38,7 @@ describe('stock-search', () => {
     expect(el.querySelector('select[name="provider"]').value).to.equal('openverse');
     const shape = el.querySelector('select[name="shape"]');
     expect(shape.value).to.equal('tall', 'the timeline’s own shape');
-    expect(shape.selectedOptions[0].textContent).to.equal('Tall — like the timeline');
+    expect(shape.selectedOptions[0].textContent).to.equal('Tall — timeline');
     expect([...shape.options].map((option) => option.value)).to.deep.equal([
       ...['', 'wide', 'tall', 'square'],
     ]);

@@ -28,9 +28,8 @@ export function handleToggle() {
  * @param {ThemeMenuHost} host
  */
 export function leave(host) {
-  if (host.menu.view !== 'import') return close();
-  cancelImport();
-  return requestAnimationFrame(() => find(host, '.theme-menu-import')?.focus());
+  if (host.menu.view === 'import') cancelImport();
+  else close();
 }
 
 /**

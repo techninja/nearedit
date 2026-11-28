@@ -20,7 +20,7 @@ export { availability } from './availability.js';
 export { BACKENDS, backendOf } from './backends/index.js';
 export { candidates, chooseGenerator } from './choose.js';
 export { aborted, isAborted } from './errors.js';
-export { META_VERSION, generateDir, metaPath, readMade, readMeta } from './files.js';
+export { META_VERSION, findMade, generateDir, metaPath, readMade, readMeta } from './files.js';
 export { runGenerate } from './job.js';
 export { makeGenerated } from './make.js';
 export { HEADER_FILE, SHIPPED_DIR, listPresets, loadPreset, presetDirs } from './presets.js';

@@ -98,30 +98,32 @@ export default define({
                   : 'Add'}
             </button>
           </div>
-          <p class="stock-detail-facts">
-            ${item.creator
-              ? html`by ${item.creatorUrl ? outside(item.creatorUrl, item.creator) : item.creator}`
-              : 'Creator not named'}
-            ${size ? html` · ${size}` : html``}
-            ${item.pageUrl
-              ? html` ·
-                ${outside(
-                  item.pageUrl,
-                  'Source page',
-                  'Where the picture is shown with its licence',
-                )}`
-              : html``}
-            ${present ? html` · <span class="stock-detail-here">in the project</span>` : html``}
-          </p>
-          <p class="stock-detail-terms">
-            <stock-mark license="${item.license}"></stock-mark>
-            <span>
-              ${mark.sentence}
-              ${item.licenseUrl || mark.url
-                ? outside(item.licenseUrl || mark.url, 'Terms')
+          <div class="stock-detail-about">
+            <p class="stock-detail-facts">
+              ${item.creator
+                ? html`by ${item.creatorUrl ? outside(item.creatorUrl, item.creator) : item.creator}`
+                : 'Creator not named'}
+              ${size ? html` · ${size}` : html``}
+              ${item.pageUrl
+                ? html` ·
+                  ${outside(
+                    item.pageUrl,
+                    'Source page',
+                    'Where the picture is shown with its licence',
+                  )}`
                 : html``}
-            </span>
-          </p>
+              ${present ? html` · <span class="stock-detail-here">in the project</span>` : html``}
+            </p>
+            <p class="stock-detail-terms">
+              <stock-mark license="${item.license}"></stock-mark>
+              <span>
+                ${mark.sentence}
+                ${item.licenseUrl || mark.url
+                  ? outside(item.licenseUrl || mark.url, 'Terms')
+                  : html``}
+              </span>
+            </p>
+          </div>
           ${standing(host)}
         </div>
       `;

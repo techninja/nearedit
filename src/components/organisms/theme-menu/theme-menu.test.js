@@ -166,6 +166,13 @@ describe('theme-menu', () => {
     await settled(40);
     expect(themeMenu.get().open).to.equal(true, 'one level back, not out');
     expect(focusIsOn(el, '.theme-menu-import')).to.equal(true);
+    // The back button does the same.
+    el.querySelector('.theme-menu-import').click();
+    await waitUntil(() => has(el, '[aria-label="Back to the themes"]'));
+    el.querySelector('[aria-label="Back to the themes"]').click();
+    await waitUntil(() => has(el, 'theme-list'));
+    await settled(60);
+    expect(focusIsOn(el, '.theme-menu-import')).to.equal(true);
   });
 
   it('closes on a click outside, and looks at a file dropped on the page behind it', async () => {

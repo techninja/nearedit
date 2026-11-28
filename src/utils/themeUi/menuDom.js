@@ -23,6 +23,7 @@ import { focusables } from '#utils/ui/focus.js';
  * @property {import('./importState.js').ThemeImportState} file - A theme being brought in
  * @property {import('#utils/theme/preference.js').SystemLook} system
  * @property {boolean} opened - Internal: follows `menu.open`
+ * @property {string} view - Internal: follows `menu.view`
  * @property {boolean} watching - Internal: looks for the chosen theme while connected
  * @typedef {ThemeMenuProps & HTMLElement} ThemeMenuHost
  */
