@@ -71,8 +71,10 @@ npm run install-speech
 
 Then: record a web clip of a public page; cut a person out of real
 camera footage (hair, hands and a second person are where the small
-model goes wrong — see how wrong); narrate a paragraph. On Windows and
-macOS none of the three has been run at all.
+model goes wrong — see how wrong); narrate a paragraph. Where this was
+built, the cutout's and the speech installer each ran once for real; the
+browser's ran once by accident, with no log kept. On Windows and macOS
+none of the three has been run at all.
 
 ## 5. A language model: the director's AI actions
 
@@ -105,5 +107,7 @@ or documented "run these on the host".
 
 The test project is made of test patterns. On a real shoot, watch:
 import of a folder with hundreds of files; phone footage (rotation,
-variable frame rate, HDR — see the 4K and HDR findings in this folder);
+variable frame rate, HDR — see [the 4K and HDR findings](./hdr/FINDINGS.md),
+whose test run had no real phone HDR footage at all: look at a few clips
+before the tone-mapping default of [brief 4](./briefs/04-hdr-and-4k.md) is fixed);
 an hour-long timeline; a render left overnight.

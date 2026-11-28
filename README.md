@@ -89,6 +89,19 @@ State (JSON EDL)  →  UI (canvas timeline + preview)  →  headless render (can
   or typed by hand. The export writes a credits file and says in plain
   words what the licences ask for; a credits card for the end of the
   video fills itself from the timeline.
+- **Narration from text** — type or paste a script and it is spoken, one
+  clip a paragraph, with every word timed: captions and cutting by words
+  work at once. A built-in voice runs on your own processor; any
+  OpenAI-compatible speech server, your system's voice or a program of
+  your own can stand in for it. Change a sentence and only its clip is
+  spoken again.
+- **Generated pictures and clips** — describe what the edit needs and it
+  is on the timeline at once, as a stand-in card you can place, time and
+  cut around. A generator you run yourself — ComfyUI, or a program of
+  your own — makes the real thing when you ask, and makes it again only
+  when the description changed; takes are kept side by side. A preset is
+  a ComfyUI workflow saved as a file: a prompt and a length are enough to
+  use one, and the tweaking stays in ComfyUI.
 - **Captions** — the few-words-at-a-time captions of social video, in step
   with the voice and marking the word being said. NearEdit already knows
   when every word is spoken, so captions are switched on, not built: they
@@ -169,8 +182,9 @@ State (JSON EDL)  →  UI (canvas timeline + preview)  →  headless render (can
   checks and renders a timeline from a shell — see
   [examples](examples/README.md) for a piece made of generators alone.
   `nearedit restyle` brings a folder of timelines up to date with a brand
-  kit, `nearedit captions` writes subtitles, `nearedit cutout` makes the
-  cutouts a timeline needs.
+  kit, `nearedit captions` writes subtitles, `nearedit credits` the
+  credits, `nearedit cutout` and `nearedit generate` make the cutouts and
+  the generated clips a timeline needs.
 
 ## Quick start
 
@@ -237,11 +251,16 @@ silences, the base edit and rendering.
 | Transcripts | `pip install faster-whisper`, or whisper.cpp | `TRANSCRIBE_PROVIDER` (auto-detected) |
 | AI director | [Ollama](https://ollama.com) with a model such as `qwen3:14b` | `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL` |
 | Visual tags | Ollama with a vision model such as `llava:7b` | `VISION_PROVIDER`, `VISION_MODEL` |
+| Narration | The built-in voice: `npm run install-speech` | `SPEECH_PROVIDER` (the first that is ready) |
+| Generated pictures and clips | [ComfyUI](https://github.com/comfyanonymous/ComfyUI) on a machine with a graphics card | `COMFYUI_URL` |
+| More places to find pictures | Your own key for Unsplash or Pexels | `UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY` |
 
-Any OpenAI-compatible server works for all three. The project page shows
-which providers NearEdit can actually reach. Step-by-step setup:
-[INTELLIGENCE.md](docs/app-spec/INTELLIGENCE.md) and
-[CONFIGURATION.md](docs/app-spec/CONFIGURATION.md).
+Any OpenAI-compatible server works for the first three, and for
+narration. The project page shows which providers NearEdit can actually
+reach. Step-by-step setup:
+[INTELLIGENCE.md](docs/app-spec/INTELLIGENCE.md),
+[CONFIGURATION.md](docs/app-spec/CONFIGURATION.md), and for a generator
+[GENERATE-SETUP.md](docs/app-spec/GENERATE-SETUP.md).
 
 ## Security
 
@@ -302,11 +321,25 @@ NearEdit is young. Things worth knowing before you rely on it:
   exercised for real in development; whisper.cpp, Ollama and
   OpenAI-compatible servers are tested against local fakes that speak
   their wire format. Reports from real setups are very welcome.
+- **Generated pictures and clips** have never met a real generator:
+  everything up to ComfyUI's door runs and is tested, the rest was built
+  to its published interface and proved against a stand-in. Expect to
+  adjust the shipped preset to your own model files
+  ([GENERATE-SETUP.md](docs/app-spec/GENERATE-SETUP.md)).
+- **Narration** was checked by transcribing what it said, not by
+  listening. Numbers and symbols are read literally ("$5" is "dollar
+  five"); languages other than English were barely tried. The built-in
+  voice's Python library installs GPL-licensed helpers (phonemizer,
+  espeak-ng) on your machine.
+- **Found pictures** were run live against NASA and Openverse only;
+  Unsplash and Pexels were written to their documentation
+  ([STOCK-SETUP.md](docs/app-spec/STOCK-SETUP.md)).
 - Effects are built in; there is no plugin interface for third-party
   ones, and no audio effects.
 - **Music** is one synth design and synthesised drums — basses, pads,
   plucks, leads, electronic kits — not pianos or orchestras (no sample
-  playback yet). Its sounds were tuned by measurement, not by ear.
+  playback yet). Its sounds, the sound effects and the audio logo were
+  tuned by measurement, not by ear.
 - **Web clips** need `chrome-headless-shell` and have been exercised on
   Linux against local pages; video and WebGL inside a page are not stepped
   with it, a link that opens a new tab is not followed, and a site
@@ -326,6 +359,10 @@ NearEdit is young. Things worth knowing before you rely on it:
 | [Brand kits](docs/app-spec/BRAND.md), [storing and serving them](docs/app-spec/BRAND-API.md) | Tokens, elements with slots, element clips that update to the brand; the kit library, a project's kit, `nearedit restyle` |
 | [Captions](docs/app-spec/CAPTIONS.md) | Words on screen as they are spoken: the style, the grouping, subtitle files |
 | [Person cutout](docs/app-spec/CUTOUT.md) | The matte job, the cutout file, drawing a clip through its matte, your own matte program |
+| [Found pictures](docs/app-spec/STOCK.md), [keys for more providers](docs/app-spec/STOCK-SETUP.md) | Open collections, licences, credits that write themselves |
+| [Generated clips](docs/app-spec/GENERATE.md), [connecting a generator](docs/app-spec/GENERATE-SETUP.md) | A prompt on the timeline, presets as workflow files, takes, stand-ins |
+| [Narration](docs/app-spec/SPEECH.md) | Speech from text: engines, voices, word timings |
+| [Themes](docs/app-spec/THEMES.md) | The editor's colours as files: roles, built-in themes, importing a scheme |
 | [Vegas parity](docs/app-spec/VEGAS.md) | Commands, the two keymaps, selection and ripple behaviour |
 | [API](docs/app-spec/API.md) | HTTP + WebSocket API |
 | [Configuration](docs/app-spec/CONFIGURATION.md) | Environment variables, access and security |
@@ -333,6 +370,7 @@ NearEdit is young. Things worth knowing before you rely on it:
 | [Director](docs/app-spec/DIRECTOR.md), [motion pieces](docs/app-spec/DIRECTOR-MOTION.md), [site demos](docs/app-spec/DIRECTOR-WEB.md), [scores](docs/app-spec/DIRECTOR-SCORE.md), [in the brand](docs/app-spec/DIRECTOR-BRAND.md) | Director actions, edit plans, base edit; generated sequences; demos of web pages; music for a timeline; the kit as the default look, the brand pass |
 | [Render](docs/app-spec/RENDER.md) | How a timeline becomes a file: filter graph, canvas path, segments |
 | [Clearstack](docs/clearstack/) | The no-build web-component conventions the code follows |
+| [Handoff](docs/handoff/README.md) | Where the project stands: what was checked and how, what is known to be wrong, what is planned next |
 
 ## Development
 
@@ -340,6 +378,8 @@ NearEdit is young. Things worth knowing before you rely on it:
 npm run dev        # server with reload
 npm test           # Node tests + browser component tests
 npm run spec all   # format, lint, types, size limits, markdown, audit
+node tests/journey/run.js             # the real editor in a browser, end to end
+npm run test-project -- some/folder   # a small project to try things on
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Built on the

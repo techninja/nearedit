@@ -11,11 +11,7 @@
             "date_created": "2021-06-01T00:00:00Z",
             "description": "An artist’s concept of the transonic truss-braced wing aircraft configuration in flight over a forest of trees.",
             "description_508": "An artist’s concept of the transonic truss-braced wing aircraft configuration in flight over a forest of trees.",
-            "keywords": [
-              "TTBW",
-              "sustainable aviation",
-              "truss-braced"
-            ],
+            "keywords": ["TTBW", "sustainable aviation", "truss-braced"],
             "media_type": "image",
             "nasa_id": "TTBW-90-aerial-forest-16x9-2-with-logo",
             "secondary_creator": "Vehicle image created by Scott Anders Rich Wahls Lillian Gipson Forest Imagery franckreporter E plus GettyImages",
@@ -65,10 +61,7 @@
             "date_created": "2014-04-07T15:52:12Z",
             "description": "Located in the fertile agricultural region of Argentina Pampas is a guitar-shaped forest made up of cypress and eucalyptus trees as seen by NASA Terra spacecraft.",
             "description_508": "Located in the fertile agricultural region of Argentina Pampas is a guitar-shaped forest made up of cypress and eucalyptus trees as seen by NASA Terra spacecraft.",
-            "keywords": [
-              "Earth",
-              "Terra"
-            ],
+            "keywords": ["Earth", "Terra"],
             "media_type": "image",
             "nasa_id": "PIA18207",
             "secondary_creator": "NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team",
@@ -113,9 +106,7 @@
             "media_type": "image",
             "nasa_id": "iss073e0420598",
             "title": "United States' Bighorn National Forest and Custer National Forest",
-            "album": [
-              "Expedition_73"
-            ],
+            "album": ["Expedition_73"],
             "keywords": []
           }
         ],
@@ -169,10 +160,7 @@
             "center": "MSFC",
             "date_created": "2013-03-07T00:00:00Z",
             "description": "POSSIBLE METEORITE SAMPLES COLLECTED ON RECENT FIELD TRIP TO BANKHEAD NATIONAL FOREST, ALABAMA",
-            "keywords": [
-              "METEORITE SAMPLES",
-              "BANKHEAD NATIONAL FOREST"
-            ],
+            "keywords": ["METEORITE SAMPLES", "BANKHEAD NATIONAL FOREST"],
             "media_type": "image",
             "nasa_id": "1300145",
             "photographer": "EMMETT GIVEN",
@@ -229,11 +217,7 @@
             "center": "AFRC",
             "date_created": "2004-03-04T00:00:00Z",
             "description": "A butterfly photographed in the La Selva region of the Costa Rican rain forest as part of NASA's AirSAR 2004 Mesoamerica campaign. AirSAR 2004 Mesoamerica is a three-week expedition by an international team of scientists that will use an all-weather imaging tool, called the Airborne Synthetic Apertu",
-            "keywords": [
-              "DC-8",
-              "Airborne Science",
-              "AirSAR"
-            ],
+            "keywords": ["DC-8", "Airborne Science", "AirSAR"],
             "location": "AFRC",
             "media_type": "image",
             "nasa_id": "ED04-0056-046",

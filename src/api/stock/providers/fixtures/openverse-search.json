@@ -33,11 +33,7 @@
         }
       ],
       "attribution": "\"Forest\" by Sean MacEntee is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
-      "fields_matched": [
-        "description",
-        "title",
-        "tags.name"
-      ],
+      "fields_matched": ["description", "title", "tags.name"],
       "mature": false,
       "height": 1024,
       "width": 765,
@@ -75,11 +71,7 @@
         }
       ],
       "attribution": "\"Fall-Forest\" by Chris Sorge is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
-      "fields_matched": [
-        "description",
-        "title",
-        "tags.name"
-      ],
+      "fields_matched": ["description", "title", "tags.name"],
       "mature": false,
       "height": 770,
       "width": 1024,
@@ -112,10 +104,7 @@
         }
       ],
       "attribution": "\"Forest\" by Nova Kennedy is licensed under CC BY-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nd/2.0/.",
-      "fields_matched": [
-        "title",
-        "tags.name"
-      ],
+      "fields_matched": ["title", "tags.name"],
       "mature": false,
       "height": 683,
       "width": 1024,
@@ -153,11 +142,7 @@
         }
       ],
       "attribution": "\"gloomy forest\" by gorchakov.artem is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
-      "fields_matched": [
-        "description",
-        "title",
-        "tags.name"
-      ],
+      "fields_matched": ["description", "title", "tags.name"],
       "mature": false,
       "height": 640,
       "width": 1024,
@@ -195,10 +180,7 @@
         }
       ],
       "attribution": "\"Forest\" by tim_gorman is licensed under CC BY-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nd/2.0/.",
-      "fields_matched": [
-        "title",
-        "tags.name"
-      ],
+      "fields_matched": ["title", "tags.name"],
       "mature": false,
       "height": 680,
       "width": 1024,
