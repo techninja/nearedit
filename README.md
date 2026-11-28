@@ -49,6 +49,10 @@ State (JSON EDL)  →  UI (canvas timeline + preview)  →  headless render (can
 - Undo for everything, including whatever the director did. Autosave.
 - Real-time preview in the browser with every audio track playing.
 - Mouse, keyboard and touch. Remappable shortcuts.
+- **Colour themes.** The editor follows your system's light or dark until
+  you choose otherwise. Five looks are built in — Studio, Daylight,
+  Midnight, Paper, High contrast — and any of the community's Base16
+  schemes, or a Design Tokens file of your own, imports as another.
 
 ### Create
 
@@ -65,13 +69,26 @@ State (JSON EDL)  →  UI (canvas timeline + preview)  →  headless render (can
   patterns, a piano roll, four drum kits and eleven synth sounds, helpers
   that write a bass line or an arpeggio over a chord progression, MIDI in
   and out. It plays in the page as you edit and renders identically on the
-  server, with nothing to install.
+  server, with nothing to install. **Sound effects** are music clips too:
+  twelve synthesised ones — whoosh, riser, impact, chime, sting… — one
+  click each, and every one still editable.
 - **Web clips** — footage of a real web page being used, without anyone
   recording a screen: give an address, click what should be clicked on a
   picture of the page, set how long things take, and NearEdit plays it in
   a headless browser frame by frame — smooth cursor, hovers, typing,
   scrolling — and records it. Change a step and record again. Zoom in on
   the clicks with ordinary keyframes.
+- **Found pictures** — for narration that outruns the footage: search open
+  collections from the Media tab (Openverse, Wikimedia Commons and NASA
+  as they are; Unsplash and Pexels with a key of your own). A picked
+  picture is copied into the project, lands above the footage with a slow
+  move over it, and **carries its credit** — who made it, where it is
+  from, under which licence. Nothing leaves your machine until you press
+  Search, and then only the words you typed.
+- **Credits that write themselves** — any clip can carry a credit, found
+  or typed by hand. The export writes a credits file and says in plain
+  words what the licences ask for; a credits card for the end of the
+  video fills itself from the timeline.
 - **Captions** — the few-words-at-a-time captions of social video, in step
   with the voice and marking the word being said. NearEdit already knows
   when every word is spoken, so captions are switched on, not built: they
@@ -122,7 +139,8 @@ State (JSON EDL)  →  UI (canvas timeline + preview)  →  headless render (can
   **Apply brand** dresses a finished edit in one step: intro, outro, the
   logo over the piece, a lower third for each speaker you name at their
   first word, logo wipes on the cuts at your markers, the brand's caption
-  style. Run it twice and nothing doubles.
+  style, a sting under the intro and a whoosh under each wipe. Run it
+  twice and nothing doubles.
 - **Site demo** — give an address and say what to show in plain lines
   (`click Pricing`, `type hello@example.com into Email | sign up in
   seconds`, or nothing at all for a tour): the director finds those things
@@ -135,8 +153,9 @@ State (JSON EDL)  →  UI (canvas timeline + preview)  →  headless render (can
   ordinary music clip: open it and change any note.
 - **Motion piece** — type a few lines and get a title sequence made only
   of generated layers (animated backgrounds, particles, shapes, titles) in
-  one of eight themes, fitted to 16:9, 9:16 or 1:1. No media, and no AI
-  unless you want it to write the plan.
+  one of eight themes, fitted to 16:9, 9:16 or 1:1, with sound: a whoosh
+  on each transition, an accent as each title arrives. No media, and no
+  AI unless you want it to write the plan.
 
 ### Deliver
 
@@ -144,7 +163,8 @@ State (JSON EDL)  →  UI (canvas timeline + preview)  →  headless render (can
   and 1:1 versions nested under it.
 - Headless rendering as a background job, with progress, cancel and a
   browser notification when it is done.
-- A subtitle file beside the video, if you ask for one.
+- A subtitle file and a credits file beside the video, if you ask for
+  them.
 - **No editor needed:** `nearedit render timeline.json` draws frames,
   checks and renders a timeline from a shell — see
   [examples](examples/README.md) for a piece made of generators alone.
