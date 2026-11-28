@@ -93,7 +93,9 @@ export default define({
         <div class="generate-inspector" data-kind="${view.kind}" onfield-change="${on.handleField}">
           <div class="field-group-title generate-inspector-head">
             <app-icon name="${view.words.icon}" size="sm"></app-icon>
-            <span>${view.several ? `${count} generated — ${view.words.noun}` : view.words.title}</span>
+            <span
+              >${view.several ? `${count} generated — ${view.words.noun}` : view.words.title}</span
+            >
           </div>
           ${statusRow(view)} ${view.several ? html`` : wordsBox(view)}
           ${view.kind === 'speech' ? voiceRows(view) : presetRow(view)}
@@ -103,8 +105,7 @@ export default define({
                 see its takes.
               </p>`
             : html`<generate-takes clip="${view.clip}" locked="${view.locked}"></generate-takes>`}
-          ${view.several ? html`` : actions(view)}
-          ${settingsFold(view)}
+          ${view.several ? html`` : actions(view)} ${settingsFold(view)}
         </div>
       `;
     },

@@ -98,7 +98,12 @@ export function generateView(model, ui, from = null) {
     several: subjects.length > 1,
     checking: connected.checking,
     speech: connected.speech,
-    status: statusOf(clip, byClip[clip.clipId], connected, from ? whatChanged(block, from, labels) : []),
+    status: statusOf(
+      clip,
+      byClip[clip.clipId],
+      connected,
+      from ? whatChanged(block, from, labels) : [],
+    ),
     maker,
     presets: block.kind === 'speech' ? [] : presetsOf(connected, block.kind),
     controls: paramControls(knobs, block.settings, 'generate.settings'),

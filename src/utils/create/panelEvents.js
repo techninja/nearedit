@@ -20,7 +20,7 @@ import { addWebClip } from '#utils/webUi/addClip.js';
 
 /**
  * @typedef {Object} CreatePanelHost
- * @property {'generators'|'text'|'effects'|'web'|'music'|'brand'} section
+ * @property {'generators'|'text'|'effects'|'web'|'music'|'brand'|'generate'} section
  * @property {string} query - Search in the generators section
  * @property {string} hovered - Key of the tile whose thumbnail plays
  * @property {string} status - What the last action did

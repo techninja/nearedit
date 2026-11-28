@@ -34,7 +34,8 @@ export async function voiceSample(voice) {
     return url;
   }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(reasonOf({ message: body.error || `No sample (${res.status})`, body }));
+  if (!res.ok)
+    throw new Error(reasonOf({ message: body.error || `No sample (${res.status})`, body }));
   const url = typeof body.url === 'string' ? body.url : body.file ? audioUrl(body.file) : '';
   if (!url) throw new Error('The server gave no sample of this voice');
   heard.set(voice, url);

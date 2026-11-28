@@ -26,7 +26,10 @@ import '#atoms/app-icon/app-icon.js';
 function picture(take) {
   if (take.picture) return html`<img src="${take.picture}" alt="" loading="lazy" />`;
   const wave = take.standIn ? null : getWave(take.file).wave;
-  return html`<span class="generate-takes-wave" innerHTML="${waveSvg(wave, take.duration)}"></span>`;
+  return html`<span
+    class="generate-takes-wave"
+    innerHTML="${waveSvg(wave, take.duration)}"
+  ></span>`;
 }
 
 /**

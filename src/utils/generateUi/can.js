@@ -59,8 +59,7 @@ export const presetOf = (connected, id) =>
  */
 export function makerFor(connected, generate) {
   const kind = generate?.kind || 'image';
-  if (!connected?.known)
-    return { available: false, reason: connected?.error || '', preset: null };
+  if (!connected?.known) return { available: false, reason: connected?.error || '', preset: null };
   if (kind === 'speech') {
     const { available, reason } = connected.speech;
     return { available, reason: available ? '' : reason, preset: null };
@@ -78,7 +77,9 @@ export function makerFor(connected, generate) {
   const first = presetOf(connected, connected.defaults[kind]);
   if (first) return { available: true, reason: '', preset: first };
   const [any] = presetsOf(connected, kind);
-  const reason = any?.reason || `No preset makes a ${wordsOf(kind).noun === 'clip' ? 'video' : 'picture'} — see GENERATE-SETUP.md`;
+  const reason =
+    any?.reason ||
+    `No preset makes a ${wordsOf(kind).noun === 'clip' ? 'video' : 'picture'} — see GENERATE-SETUP.md`;
   return { available: false, reason, preset: any || null };
 }
 

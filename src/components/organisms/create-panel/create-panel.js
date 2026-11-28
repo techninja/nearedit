@@ -20,12 +20,14 @@ import ViewState from '#store/ViewState.js';
 import * as on from '#utils/create/panelEvents.js';
 import { effectList, generatorTiles, textTiles } from '#utils/create/panelTemplates.js';
 import { getSelection } from '#utils/editor/view.js';
+import { handleGenerateStatus } from '#utils/generateUi/createEvents.js';
 import { containTyping } from '#utils/inspector/fieldEvents.js';
 import '#atoms/app-icon/app-icon.js';
 import '#atoms/create-thumb/create-thumb.js';
 import '#molecules/brand-create/brand-create.js';
 import '#molecules/captions-create/captions-create.js';
 import '#molecules/effect-catalog/effect-catalog.js';
+import '#molecules/generate-create/generate-create.js';
 import '#molecules/music-create/music-create.js';
 import '#molecules/web-create/web-create.js';
 
@@ -38,6 +40,7 @@ const SECTIONS = [
   { id: 'web', label: 'Web', icon: 'web' },
   { id: 'music', label: 'Music', icon: 'music' },
   { id: 'brand', label: 'Brand', icon: 'palette' },
+  { id: 'generate', label: 'Generate', icon: 'sparkle' },
 ];
 
 const HINTS = {
@@ -45,6 +48,7 @@ const HINTS = {
   effects: 'Effects apply to the selected clips',
   web: 'A web clip is added at the edit cursor and opens for its steps',
   music: 'Music is added at the edit cursor, on an audio track',
+  generate: 'A described clip is added at the edit cursor: a stand-in until it is generated',
 };
 
 /** What each section shows, as a template of the panel. */
@@ -55,6 +59,8 @@ const BODIES = {
   web: () => html`<web-create onweb-add="${on.handleWebAdd}"></web-create>`,
   music: () => html`<music-create onmusic-add="${on.handleMusicAdd}"></music-create>`,
   brand: () => html`<brand-create onbrand-add="${on.handleBrandAdd}"></brand-create>`,
+  generate: () =>
+    html`<generate-create ongenerate-status="${handleGenerateStatus}"></generate-create>`,
 };
 const ADD_HINT = 'Click to add at the edit cursor, or drag onto the timeline';
 

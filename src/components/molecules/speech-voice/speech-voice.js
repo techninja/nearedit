@@ -64,10 +64,14 @@ export default define({
             disabled="${disabled || !voices.length}"
             onchange="${handleChoice}"
           >
-            ${voices.length ? html`` : html`<option value="${value}">${value || 'No voices'}</option>`}
+            ${voices.length
+              ? html``
+              : html`<option value="${value}">${value || 'No voices'}</option>`}
             ${known || !voices.length
               ? html``
-              : html`<option value="${value}" selected>${value} — not a voice of this engine</option>`}
+              : html`<option value="${value}" selected>
+                  ${value} — not a voice of this engine
+                </option>`}
             ${voices.map(
               (voice) =>
                 html`<option value="${voice.id}" selected="${voice.id === value}">

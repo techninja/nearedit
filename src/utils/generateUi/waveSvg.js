@@ -18,8 +18,7 @@ const [WIDTH, HEIGHT] = [80, 24];
  */
 export function waveSvg(wave, duration) {
   const step = WIDTH / WAVE_BARS;
-  const columns =
-    wave && duration > 0 ? waveColumns(wave, 0, duration / WAVE_BARS, WAVE_BARS) : [];
+  const columns = wave && duration > 0 ? waveColumns(wave, 0, duration / WAVE_BARS, WAVE_BARS) : [];
   const bars = [...columns]
     .map((level, i) => {
       const tall = Math.max(1, Math.min(1, level) * (HEIGHT - 2));

@@ -94,9 +94,7 @@ function whyNote({ status, kind }) {
   return html`<p class="generate-inspector-why">
     <span class="generate-inspector-reason">${status.why}</span>
     ${kind === 'speech'
-      ? html`<span
-          >Run <code>npm run install-speech</code> on the machine NearEdit runs on.</span
-        >`
+      ? html`<span>Run <code>npm run install-speech</code> on the machine NearEdit runs on.</span>`
       : html`<span>How to connect a generator: <code>${SETUP_GUIDE}</code>.</span>`}
     <span>Until then the clip plays its stand-in: place it, time it, cut around it.</span>
   </p>`;
