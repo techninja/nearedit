@@ -43,8 +43,8 @@ function findings(answer) {
             ${moved.map(
               (move) =>
                 html`<li title="${`Moved to read at ${move.least}:1`}">
-                  <span>${move.what}</span> ${colour(move.from)}
-                  <span aria-hidden="true">→</span><span class="sr-only">became</span>
+                  <span>${move.what}</span> ${colour(move.from)} <span aria-hidden="true">→</span
+                  ><span class="sr-only">became</span>
                   ${colour(move.to)}
                 </li>`,
             )}

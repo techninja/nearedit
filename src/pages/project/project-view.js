@@ -12,7 +12,6 @@ import { watch } from '#utils/ui/observable.js';
 import { HOME_URL } from '#utils/ui/routes.js';
 import { setPageTitle } from '#utils/ui/title.js';
 import '#atoms/app-icon/index.js';
-import '#atoms/theme-toggle/index.js';
 import '#organisms/adaptation-dialog/index.js';
 import '#organisms/adaptation-tree/index.js';
 import '#organisms/job-tray/index.js';
@@ -20,6 +19,7 @@ import '#organisms/project-media/index.js';
 import '#organisms/project-providers/index.js';
 import '#organisms/project-renders/index.js';
 import '#organisms/project-settings/index.js';
+import '#organisms/theme-menu/index.js';
 
 /**
  * @typedef {Object} ProjectViewHost
@@ -101,7 +101,7 @@ export default define({
           </a>
           <h1 class="app-bar-title">${name}</h1>
           <job-tray project-id="${host.projectId}"></job-tray>
-          <theme-toggle></theme-toggle>
+          <theme-menu></theme-menu>
         </header>
         <main class="app-page">${content(host)}</main>
       `;

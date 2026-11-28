@@ -26,13 +26,18 @@ const clip = (i) => clipOf(made.doc, made.clipIds[i]);
 
 /** A canvas context that remembers the text and the fills it was given. */
 function recorder() {
-  const seen = { text: [], fills: [] };
+  const seen = { text: [], fills: [], inks: {} };
   const ctx = new Proxy(
     {},
     {
       get: (target, key) => {
         if (key === 'measureText') return (text) => ({ width: String(text).length * 6 });
-        if (key === 'fillText') return (text) => seen.text.push(text);
+        if (key === 'fillText') {
+          return (text) => {
+            seen.text.push(text);
+            seen.inks[text] = [seen.fills[seen.fills.length - 1], target.fillStyle];
+          };
+        }
         if (key === 'fill' || key === 'fillRect') return () => seen.fills.push(target.fillStyle);
         return key in target ? target[key] : () => {};
       },
@@ -50,6 +55,7 @@ function draw(doc, clipId) {
     element: '#65a30d',
     clipText: '#fff',
     warning: '#d97706',
+    onWarning: 'on-warning',
     selection: '#f59e0b',
     sans: 'sans',
   };
@@ -105,7 +111,9 @@ describe('what the timeline shows on an element clip', () => {
     assert.equal(elementMark(clipOf(made.doc, 'talk'), new Map([['talk', 'outdated']])), '');
     assert.equal(draw(made.doc, made.clipIds[0]).text.includes('out of date'), false);
     kitState.set({ ...standIn('p1', 'fallback'), effective: kitOf('bold') });
-    assert.equal(draw(made.doc, made.clipIds[0]).text.includes('out of date'), true);
+    const stale = draw(made.doc, made.clipIds[0]);
+    assert.equal(stale.text.includes('out of date'), true);
+    assert.deepEqual(stale.inks['out of date'], ['#d97706', 'on-warning'], 'ink for the warning');
     const { title: _title, ...elements } = clean.elements;
     kitState.set({ ...standIn('p1', 'fallback'), effective: { ...clean, elements } });
     assert.equal(draw(made.doc, made.clipIds[2]).text.includes('not in brand'), true);

@@ -9,7 +9,7 @@
  * @module components/molecules/theme-import
  */
 
-import { html, define } from 'hybrids';
+import { define } from 'hybrids';
 import * as on from '#utils/themeUi/importEvents.js';
 import { lookView } from '#utils/themeUi/importLook.js';
 import { pickView } from '#utils/themeUi/importParts.js';

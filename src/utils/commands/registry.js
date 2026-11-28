@@ -9,6 +9,7 @@
 import { BRAND_COMMANDS } from '#utils/brandUi/commands.js';
 import { CAPTION_COMMANDS } from '#utils/captionsUi/commands.js';
 import { CUTOUT_COMMANDS } from '#utils/cutoutUi/commands.js';
+import { THEME_COMMANDS } from '#utils/themeUi/commands.js';
 import { CLIP_COMMANDS } from './catalogClips.js';
 import { EDIT_COMMANDS } from './catalogEdit.js';
 import { EVENT_COMMANDS } from './catalogEvents.js';
@@ -52,6 +53,7 @@ export const COMMANDS = [
   ...INSERT_COMMANDS,
   ...FX_INSERT_COMMANDS,
   ...VIEW_COMMANDS,
+  ...THEME_COMMANDS,
 ];
 
 /** @type {Map<string, Command>} */

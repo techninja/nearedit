@@ -26,6 +26,9 @@ function fakeContext() {
     (...args) =>
       void calls.push([name, ...args]);
   const ctx = { calls, measureText: (text) => ({ width: text.length * 5 }) };
+  /** The colour each text was written in, and the last fill before it. */
+  const inks = (ctx.inks = {});
+  const fills = [];
   for (const name of [
     'fillRect',
     'fillText',
@@ -44,6 +47,11 @@ function fakeContext() {
     'drawImage',
   ])
     ctx[name] = record(name);
+  ctx.fill = () => void fills.push(ctx.fillStyle);
+  ctx.fillText = (text, ...at) => {
+    inks[text] = [fills[fills.length - 1], ctx.fillStyle];
+    calls.push(['fillText', text, ...at]);
+  };
   return ctx;
 }
 const PALETTE = {
@@ -51,7 +59,9 @@ const PALETTE = {
   video: '#3b82f6',
   placeholder: '#64748b',
   clipText: '#fff',
+  clipShade: 'shade',
   warning: '#d97706',
+  onWarning: 'on-warning',
   selection: '#f59e0b',
   sans: 'sans',
   mono: 'mono',
@@ -162,6 +172,7 @@ describe('drawing a web clip', () => {
     const drawn = texts(view.ctx);
     assert.ok(drawn.includes('example.com/'), 'the address in the body');
     assert.ok(drawn.includes('not recorded'), 'the mark');
+    assert.deepEqual(view.ctx.inks['not recorded'], ['shade', '#fff'], 'label colour on its shade');
     assert.ok(drawn.includes('1 Click: text=Go'), 'a tick label');
     assert.ok(drawn.includes('2 Wait'));
     assert.ok(
@@ -184,6 +195,7 @@ describe('drawing a web clip', () => {
     const stale = scene(changed);
     drawClip(stale, changed.tracks[0], 0, lane);
     assert.ok(texts(stale.ctx).includes('out of date'));
+    assert.deepEqual(stale.ctx.inks['out of date'], ['#d97706', 'on-warning']);
   });
 
   it('drops the labels, then the ticks, as the clip gets narrow', () => {

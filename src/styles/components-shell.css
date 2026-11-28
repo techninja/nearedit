@@ -20,6 +20,10 @@
 @import '../components/molecules/job-row/job-row.css';
 @import '../components/organisms/job-tray/job-tray.css';
 
+/* Themes */
+@import '../components/molecules/theme-import/theme-import.css';
+@import '../components/organisms/theme-menu/theme-menu.css';
+
 /* Projects and adaptations */
 @import '../components/molecules/project-card/project-card.css';
 @import '../components/molecules/project-coverage/project-coverage.css';

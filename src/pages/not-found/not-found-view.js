@@ -8,7 +8,7 @@ import { HOME_URL } from '#utils/ui/routes.js';
 import { setPageTitle } from '#utils/ui/title.js';
 import '#atoms/app-icon/index.js';
 import '#atoms/app-logo/index.js';
-import '#atoms/theme-toggle/index.js';
+import '#organisms/theme-menu/index.js';
 
 /**
  * @typedef {Object} NotFoundViewHost
@@ -26,7 +26,7 @@ export default define({
           <app-logo variant="wordmark"></app-logo>
         </a>
         <span class="app-bar-spacer"></span>
-        <theme-toggle></theme-toggle>
+        <theme-menu></theme-menu>
       </header>
       <main class="app-full-state">
         <app-icon name="search" size="lg"></app-icon>

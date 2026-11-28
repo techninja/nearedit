@@ -24,9 +24,20 @@ function fakeContext() {
   const names =
     'fillRect fillText beginPath rect roundRect fill stroke save restore clip moveTo lineTo';
   for (const name of names.split(' ')) ctx[name] = (...args) => void calls.push([name, ...args]);
+  /** The colour each text was written in, and the last pill filled before it. */
+  const inks = (ctx.inks = {});
+  const fills = [];
+  ctx.fill = () => void fills.push(ctx.fillStyle);
+  ctx.fillText = (text, ...at) => {
+    inks[text] = [fills[fills.length - 1], ctx.fillStyle];
+    calls.push(['fillText', text, ...at]);
+  };
   return ctx;
 }
-const PALETTE = { music: '#4f46e5', audio: '#10b981', clipText: '#fff', warning: '#d97706' };
+const PALETTE = {
+  ...{ music: '#4f46e5', audio: '#10b981', clipText: '#fff', warning: '#d97706' },
+  ...{ clipShade: 'shade', onWarning: 'on-warning' },
+};
 function scene(doc, pps = 100) {
   const vp = { pps, scrollX: 0, scrollY: 0, width: 1000, height: 300 };
   const overlay = { hoverClipId: '' };
@@ -134,6 +145,7 @@ describe('drawing a music clip', () => {
     drawClip(view, doc.tracks[1], 0, lane);
     assert.equal(clipColor(view, doc.tracks[1].clips[0], doc.tracks[1]), '#4f46e5');
     assert.deepEqual(texts(view.ctx), ['rendering…', '808 drums, Bass']);
+    assert.deepEqual(view.ctx.inks['rendering…'], ['shade', '#fff'], 'label colour on its shade');
     assert.ok(
       view.ctx.calls.some(([name]) => name === 'lineTo'),
       'hatching',
@@ -166,6 +178,7 @@ describe('drawing a music clip', () => {
     const failed = scene(doc);
     drawClip(failed, doc.tracks[1], 0, lane);
     assert.ok(texts(failed.ctx).includes('not rendered'));
+    assert.deepEqual(failed.ctx.inks['not rendered'], ['#d97706', 'on-warning']);
     const done = rendered(doc, clipId);
     const fine = scene(done);
     drawClip(fine, done.tracks[1], 0, lane);

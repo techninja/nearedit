@@ -10,10 +10,10 @@ import ProjectView from '#pages/project/index.js';
 import { HOME_URL } from '#utils/ui/routes.js';
 import { setPageTitle } from '#utils/ui/title.js';
 import '#atoms/app-logo/index.js';
-import '#atoms/theme-toggle/index.js';
 import '#organisms/job-tray/index.js';
 import '#organisms/project-create/index.js';
 import '#organisms/project-list/index.js';
+import '#organisms/theme-menu/index.js';
 
 /**
  * @typedef {Object} HomeViewHost
@@ -61,7 +61,7 @@ export default define({
         </a>
         <span class="app-bar-spacer"></span>
         <job-tray></job-tray>
-        <theme-toggle></theme-toggle>
+        <theme-menu></theme-menu>
       </header>
       <main class="app-page">
         <project-list></project-list>

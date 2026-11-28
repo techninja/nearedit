@@ -10,13 +10,14 @@ import { html, define, store } from 'hybrids';
 import ProjectState from '#store/ProjectState.js';
 import { saveNow } from '#utils/editor/project.js';
 import { redo, undo } from '#utils/editor/session.js';
+import { shortcutLabel } from '#utils/keyboard/index.js';
 import { editorPageState, setExportOpen } from '#utils/ui/editorPage.js';
 import { watch } from '#utils/ui/observable.js';
 import { HOME_URL, projectUrl } from '#utils/ui/routes.js';
 import { saveIndicator } from '#utils/ui/saveState.js';
 import '#atoms/app-icon/index.js';
-import '#atoms/theme-toggle/index.js';
 import '#organisms/job-tray/index.js';
+import '#organisms/theme-menu/index.js';
 
 /**
  * @typedef {Object} AppEditorBarHost
@@ -115,7 +116,7 @@ export default define({
               <app-icon name="redo" size="sm"></app-icon>
             </button>
           </div>
-          <theme-toggle></theme-toggle>
+          <theme-menu shortcut="${shortcutLabel('theme.switch')}"></theme-menu>
           <job-tray></job-tray>
           <button
             type="button"
