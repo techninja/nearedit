@@ -101,9 +101,10 @@ describe('render: the credits file', () => {
     const job = await rendered({ edl: credited(), filename: 'trip', credits: 'txt' });
     assert.equal(job.status, 'complete', job.error);
     const { credits, creditsUrl, file, warnings } = job.result;
-    assert.deepEqual([file, credits, creditsUrl], [
-      ...['trip.mp4', 'trip.credits.txt', '/api/render/file/trip.credits.txt'],
-    ]);
+    assert.deepEqual(
+      [file, credits, creditsUrl],
+      [...['trip.mp4', 'trip.credits.txt', '/api/render/file/trip.credits.txt']],
+    );
     assert.deepEqual(warnings, []);
     const text = readFileSync(join(renders, 'trip.credits.txt'), 'utf8');
     assert.equal(
@@ -140,7 +141,10 @@ describe('render: the credits file', () => {
       '## Credits\n\n- “[The Earth from orbit](https://images.nasa.gov/details/iss0001)” — Image: NASA/JSC\n',
     );
     // Deleted on its own, the file is no longer part of the render.
-    assert.equal((await fetch(`${base}/render/file/part.credits.md`, { method: 'DELETE' })).status, 204);
+    assert.equal(
+      (await fetch(`${base}/render/file/part.credits.md`, { method: 'DELETE' })).status,
+      204,
+    );
     const { data } = await (await fetch(`${base}/renders`)).json();
     const listed = data.find((one) => one.file === 'part.mp4');
     assert.deepEqual([listed.credits, listed.creditsUrl], [undefined, undefined]);

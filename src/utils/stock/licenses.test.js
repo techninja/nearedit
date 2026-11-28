@@ -17,7 +17,9 @@ const asks = (id) => {
 describe('licences: what each asks for', () => {
   it('reads every Creative Commons licence from its id', () => {
     assert.deepEqual(
-      ['by', 'by-sa', 'by-nc', 'by-nd', 'by-nc-sa', 'by-nc-nd'].map((kind) => asks(`cc-${kind}-4.0`)),
+      ['by', 'by-sa', 'by-nc', 'by-nd', 'by-nc-sa', 'by-nc-nd'].map((kind) =>
+        asks(`cc-${kind}-4.0`),
+      ),
       ['1000', '1100', '1010', '1001', '1110', '1011'],
     );
     assert.deepEqual(licenseFacts('cc-by-sa-3.0-de'), {
@@ -41,7 +43,17 @@ describe('licences: what each asks for', () => {
   });
 
   it('treats anything else as asking for everything', () => {
-    for (const id of ['gfdl', 'sampling+', 'cc-by-9.9', 'cc-sa-1.0', 'All rights reserved', '', null, 7, {}]) {
+    for (const id of [
+      'gfdl',
+      'sampling+',
+      'cc-by-9.9',
+      'cc-sa-1.0',
+      'All rights reserved',
+      '',
+      null,
+      7,
+      {},
+    ]) {
       const facts = licenseFacts(id);
       assert.equal(facts.known, false, String(id));
       assert.deepEqual(
@@ -61,9 +73,15 @@ describe('licences: what each asks for', () => {
     assert.equal(ccLicenseId('by-sa', '2.0'), 'cc-by-sa-2.0');
     assert.equal(ccLicenseId('BY', undefined), 'cc-by-4.0');
     assert.equal(ccLicenseId('by', '3.0', 'DE'), 'cc-by-3.0-de');
-    assert.equal(licenseFromUrl('https://creativecommons.org/licenses/by-sa/3.0/de/'), 'cc-by-sa-3.0-de');
+    assert.equal(
+      licenseFromUrl('https://creativecommons.org/licenses/by-sa/3.0/de/'),
+      'cc-by-sa-3.0-de',
+    );
     assert.equal(licenseFromUrl('http://creativecommons.org/licenses/by/4.0'), 'cc-by-4.0');
-    assert.equal(licenseFromUrl('http://creativecommons.org/publicdomain/zero/1.0/deed.en'), 'cc0-1.0');
+    assert.equal(
+      licenseFromUrl('http://creativecommons.org/publicdomain/zero/1.0/deed.en'),
+      'cc0-1.0',
+    );
     assert.equal(licenseFromUrl('https://creativecommons.org/publicdomain/mark/1.0/'), 'pdm-1.0');
     assert.equal(licenseFromUrl('https://creativecommons.org/licenses/sampling+/1.0/'), '');
     assert.equal(licenseFromUrl('https://example.org/licenses/by/4.0/'), '');
@@ -96,7 +114,10 @@ describe('licences: what a search offers', () => {
     assert.deepEqual(readOffer(undefined), { shareAlike: false, nonCommercial: false });
     assert.deepEqual(readOffer('sa'), { shareAlike: true, nonCommercial: false });
     assert.deepEqual(readOffer('NC, sa'), { shareAlike: true, nonCommercial: true });
-    assert.deepEqual(readOffer('share-alike non-commercial'), { shareAlike: true, nonCommercial: true });
+    assert.deepEqual(readOffer('share-alike non-commercial'), {
+      shareAlike: true,
+      nonCommercial: true,
+    });
     assert.deepEqual(readOffer(['sa']), { shareAlike: false, nonCommercial: false });
     assert.deepEqual(readOffer('nd,all'), { shareAlike: false, nonCommercial: false });
     assert.deepEqual(ccKindsOffered(), ['by']);

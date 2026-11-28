@@ -109,12 +109,9 @@ export function createOutbound(options = {}) {
     if (!URL.canParse(address)) throw new StockError(502, 'A provider gave an unusable address.');
     let url = new URL(address);
     const signal = AbortSignal.timeout(timeout);
-    let sent = {
-      'User-Agent': userAgent,
-      Accept: '*/*',
-      'Accept-Encoding': 'identity',
-      ...headers,
-    };
+    /** @type {Record<string, string>} */
+    let sent = { 'User-Agent': userAgent, Accept: '*/*', 'Accept-Encoding': 'identity' };
+    sent = { ...sent, ...headers };
     try {
       for (let hop = 0; ; hop++) {
         const addresses = await admit(url, hosts);

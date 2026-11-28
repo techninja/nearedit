@@ -90,6 +90,20 @@ otherwise. `GET /api/cutout/status` says what was found. Setting it up:
 | `CUTOUT_MODEL` | `<NEAREDIT_DATA_DIR>/models/modnet.onnx` | The ONNX matting model. When set, only this file is used; otherwise the installed one, then the one in NearEdit's own `data/` (for the command line) |
 | `CUTOUT_COMMAND` | empty | A matte program of your own, used instead of the built-in one: a command line, split into words without a shell (quote a path that has blanks), to which `--width W --height H --fps F` are added. It reads raw RGB frames on stdin and writes one 8-bit matte per frame on stdout |
 
+## Found pictures
+
+Searching open collections for stills ([STOCK.md](./STOCK.md)) needs
+nothing for Openverse, Wikimedia Commons and NASA. Unsplash and Pexels
+take a key of your own: [STOCK-SETUP.md](./STOCK-SETUP.md).
+
+| Variable | Default | Purpose |
+| -------- | ------- | ------- |
+| `STOCK_USER_AGENT` | `NearEdit/<version>` | How NearEdit names itself to the providers. Wikimedia asks for a contact in it (a web or e-mail address of yours) and allows far more requests with one |
+| `UNSPLASH_ACCESS_KEY` | empty | Your Unsplash access key. Without it the provider is listed as unavailable |
+| `UNSPLASH_APP_NAME` | `nearedit` | The name of your application at Unsplash: the `utm_source` of the links in its credits |
+| `PEXELS_API_KEY` | empty | Your Pexels key. Without it the provider is listed as unavailable |
+| `HTTPS_PROXY`, `NO_PROXY` | empty | A proxy the server reaches the internet through: requests to providers go through it |
+
 ## Director LLM
 
 | Variable | Default | Purpose |

@@ -29,6 +29,7 @@ then hand-tune.
 | `split.js` | `splitClips` |
 | `clipEdit.js` | `deleteClips`, `slipClip`, `setClipFades`, `updateClip` |
 | `cutout.js` | [Person cutout](#person-cutout): `setCutout`, `attachCutout`, `cutoutNeeds`, `canCutout`; `cutoutState` |
+| `credit.js`, `creditsCard.js` | [Credits](#credits): `setCredit`, `attachCredits`, `insertCredits`, `creditCards`; `credits`, `creditsText`, `creditsStatement` |
 | `crossfade.js` | `settle` — overlap resolution used by every operation above and below |
 | `ripple.js`, `gaps.js` | `rippleDelete`, `rippleDeleteRange`, `rippleInsert`, `closeGaps` |
 | `snap.js` | `snapTime`, `snapEdges`, `snapMove`, `snapCandidates` |
@@ -237,6 +238,27 @@ copy and paste carry the block, both halves of a split share it, and a
 clip trimmed or slipped beyond what was made is `stale` until
 `cutoutNeeds` has been answered again. Relinking a clip to another file
 (`updateClip` with `sourceFile`) leaves its cutout `missing`.
+
+## Credits
+
+A clip may carry `credit: { title, creator, creatorUrl, provider,
+license, licenseUrl, url }` — what the timeline owes for what the clip
+shows or plays. The field, the licences and the text are
+[STOCK.md](./STOCK.md); the model is `src/utils/stock/`.
+
+| Operation | What it does |
+| --------- | ------------ |
+| `setCredit(edl, clipIds, credit \| null)` | Write, replace or remove the credit of any number of clips in one step. The credit is read as `cleanCredit` reads it (text cut to its limit, web addresses only); `null`, or one that names no title, creator, licence or page, removes it. Clips on locked tracks are left alone |
+| `attachCredits(edl, items)` | Give every clip **without** a credit the one its file asks for: `items` are media items, or any `{ filePath, source }`. A credit that is there is never replaced; clips on locked tracks get theirs too |
+| `insertCredits(edl, kit, { title, note })` | Place the credits card — the kit's `credits` element, after everything else — or bring the cards that are there up to date: more credits than a card holds go on further cards, fewer take cards away, none owed takes the card away. Slots only: place, length and everything a person wrote in the heading stay |
+| `creditCards(edl)` | The credits cards of a timeline, in time order |
+| `credits(edl, { range })` | What the timeline owes: each source once, in the order of first appearance, with `clips`, `required`, `licenseName` and what else the licence asks for. Only clips that are seen or heard |
+| `creditsText(edl, { format, heading, range })` | The credits as `txt` or `md` |
+
+`insertMedia` gives the clips of an item that has a `source` their credit.
+`updateClip` cannot write `credit`; a clip it relinks to another file
+(`sourceFile`) loses the credit, which was for the file it played. Every
+other edit keeps it: split, trim, slip, move, copy and paste.
 
 ## Editing rules
 

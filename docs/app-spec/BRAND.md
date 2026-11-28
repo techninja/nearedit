@@ -87,7 +87,8 @@ stings). It can be zipped, shared, kept in version control.
   a built-in kit, so an effective kit is always complete.
 
 **Built-in kits** ship with NearEdit and are ordinary kits: `clean`,
-`bold`, `documentary`, `playful`. Each defines every standard element.
+`bold`, `documentary`, `playful`. Each defines every standard element —
+ten of them, the credits card being the tenth.
 
 ## Elements
 
@@ -104,6 +105,7 @@ A design with blanks. The standard set every complete kit has:
 | `outro` | segment | `title`, `text` | The end card: thanks, where to go next |
 | `bug` | overlay | — | The logo in a corner for the whole piece |
 | `stinger` | transition | — | Covers the frame for a moment so a cut can hide under it: the logo wipe |
+| `credits` | segment | `title`, `c1` … `c6`, `note` | The end card that lists what the timeline owes: a heading, one slot a credit. `insertCredits` fills it ([STOCK.md](./STOCK.md#where-the-credits-go)) |
 
 `overlay` sits over other pictures; `segment` fills the frame and takes its
 own time; `transition` is centred on a cut and says when the frame is

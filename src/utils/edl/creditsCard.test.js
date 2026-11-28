@@ -25,7 +25,10 @@ const doc = (count) =>
   deepFreeze(
     testEdl({
       v1: Array.from({ length: count }, (_, i) =>
-        testClip(`p${i + 1}`, i * 2, i * 2 + 2, { sourceFile: `/m/p${i + 1}.jpg`, credit: credit(i + 1) }),
+        testClip(`p${i + 1}`, i * 2, i * 2 + 2, {
+          sourceFile: `/m/p${i + 1}.jpg`,
+          credit: credit(i + 1),
+        }),
       ),
     }),
   );
@@ -63,15 +66,25 @@ describe('insertCredits', () => {
     const carded = insertCredits(doc(15), kit);
     assertValid(carded);
     const cards = creditCards(carded).map(({ clip }) => clip);
-    assert.deepEqual(cards.map((clip) => rows(clip).length), [5, 5, 5]);
+    assert.deepEqual(
+      cards.map((clip) => rows(clip).length),
+      [5, 5, 5],
+    );
     assert.deepEqual(
       cards.map((clip) => [clip.timelineStart, clip.timelineEnd]),
-      [[30, 38.5], [38.5, 47], [47, 55.5]],
+      [
+        [30, 38.5],
+        [38.5, 47],
+        [47, 55.5],
+      ],
     );
     assert.match(rows(cards[2])[4], /^“Picture 15”/);
     assert.ok(cards.every((clip) => clip.element.slots.title === 'Credits'));
     assert.equal(CREDITS_PER_CARD, 6);
-    assert.deepEqual(creditPages(['a', 'b', 'c', 'd', 'e', 'f', 'g'], 6).map((page) => page.length), [4, 3]);
+    assert.deepEqual(
+      creditPages(['a', 'b', 'c', 'd', 'e', 'f', 'g'], 6).map((page) => page.length),
+      [4, 3],
+    );
     assert.deepEqual(creditPages([], 6), []);
   });
 
@@ -81,17 +94,25 @@ describe('insertCredits', () => {
     const titled = updateElementSlots(first, card.clip.clipId, { title: 'Bildnachweise' });
     const moved = moveClips(titled, [card.clip.clipId], { delta: 10 });
     assert.equal(insertCredits(moved, kit), moved, 'nothing to bring up to date');
-    const changed = setCredit(moved, ['p2'], { ...credit(2), title: 'Renamed', creator: 'Someone else' });
+    const changed = setCredit(moved, ['p2'], {
+      ...credit(2),
+      title: 'Renamed',
+      creator: 'Someone else',
+    });
     const fresh = insertCredits(changed, kit);
     assertValid(fresh);
     const [again] = creditCards(fresh);
     assert.equal(again.clip.clipId, card.clip.clipId);
     assert.equal(again.clip.timelineStart, 16);
-    assert.deepEqual([again.clip.element.slots.title, again.clip.element.slots.note], [
-      ...['Bildnachweise', 'Links in the description'],
-    ]);
+    assert.deepEqual(
+      [again.clip.element.slots.title, again.clip.element.slots.note],
+      [...['Bildnachweise', 'Links in the description']],
+    );
     assert.match(rows(again.clip)[1], /^“Renamed” by Someone else/);
-    assert.equal(insertCredits(fresh, kit, { title: 'Credits' }).tracks[0].clips.at(-1).element.slots.title, 'Credits');
+    assert.equal(
+      insertCredits(fresh, kit, { title: 'Credits' }).tracks[0].clips.at(-1).element.slots.title,
+      'Credits',
+    );
   });
 
   it('adds cards when there are more credits and takes them away when there are fewer', () => {
@@ -100,17 +121,29 @@ describe('insertCredits', () => {
     let more = one;
     for (let n = 5; n <= 9; n++) {
       const start = 100 + n * 2;
-      const clip = testClip(`q${n}`, start, start + 2, { sourceFile: `/m/q${n}.jpg`, credit: credit(n) });
-      more = { ...more, tracks: more.tracks.map((t, i) => (i ? t : { ...t, clips: [...t.clips, clip] })) };
+      const clip = testClip(`q${n}`, start, start + 2, {
+        sourceFile: `/m/q${n}.jpg`,
+        credit: credit(n),
+      });
+      more = {
+        ...more,
+        tracks: more.tracks.map((t, i) => (i ? t : { ...t, clips: [...t.clips, clip] })),
+      };
     }
     const two = insertCredits(more, kit);
     assertValid(two);
     const cards = creditCards(two).map(({ clip }) => clip);
-    assert.deepEqual(cards.map((clip) => rows(clip).length), [5, 4]);
+    assert.deepEqual(
+      cards.map((clip) => rows(clip).length),
+      [5, 4],
+    );
     assert.equal(cards[1].timelineStart, cards[0].timelineEnd);
     const fewer = insertCredits(setCredit(two, ['q5', 'q6', 'q7', 'q8', 'q9'], null), kit);
     assertValid(fewer);
-    assert.deepEqual(creditCards(fewer).map(({ clip }) => rows(clip).length), [4]);
+    assert.deepEqual(
+      creditCards(fewer).map(({ clip }) => rows(clip).length),
+      [4],
+    );
     assert.deepEqual(rows(creditCards(fewer)[0].clip).length, 4);
   });
 
@@ -129,7 +162,10 @@ describe('insertCredits', () => {
       const carded = insertCredits(doc(2), resolveKit(builtinKit(id)));
       assert.equal(creditCards(carded)[0].clip.element.kit.id, id);
     }
-    const own = resolveKit([{ id: 'acme', extends: 'builtin:bold', tokens: { color: { primary: '#00aa88' } } }, builtinKit('bold')]);
+    const own = resolveKit([
+      { id: 'acme', extends: 'builtin:bold', tokens: { color: { primary: '#00aa88' } } },
+      builtinKit('bold'),
+    ]);
     assert.equal(creditCards(insertCredits(doc(2), own))[0].clip.element.kit.id, 'acme');
     const without = { ...kit, elements: { ...kit.elements } };
     delete without.elements.credits;

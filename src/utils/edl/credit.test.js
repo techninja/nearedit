@@ -46,7 +46,10 @@ const doc = () =>
   );
 const clipOf = (edl, id) => edl.tracks.flatMap((track) => track.clips).find((c) => c.clipId === id);
 const credited = (edl) =>
-  edl.tracks.flatMap((track) => track.clips).filter((clip) => clip.credit).map((clip) => clip.clipId);
+  edl.tracks
+    .flatMap((track) => track.clips)
+    .filter((clip) => clip.credit)
+    .map((clip) => clip.clipId);
 
 describe('clip.credit in the document', () => {
   it('is kept clean by loading, and saved as it is', () => {
@@ -114,7 +117,10 @@ describe('clip.credit in the document', () => {
     const edl = doc();
     assert.equal(updateClip(edl, 'p2', { credit: FOREST }), edl);
     assert.equal(updateClip(edl, 'p1', { credit: null }), edl);
-    assert.deepEqual(clipOf(updateClip(edl, 'p1', { credit: { title: 'X' }, label: 'L' }), 'p1').credit, FOREST);
+    assert.deepEqual(
+      clipOf(updateClip(edl, 'p1', { credit: { title: 'X' }, label: 'L' }), 'p1').credit,
+      FOREST,
+    );
     const replaced = updateClip(edl, 'p1', { sourceFile: '/media/other.jpg' });
     assert.equal(clipOf(replaced, 'p1').sourceFile, '/media/other.jpg');
     assert.equal('credit' in clipOf(replaced, 'p1'), false);
@@ -135,7 +141,10 @@ describe('setCredit', () => {
     assert.deepEqual(clipOf(replaced, 'p1').credit, { title: 'Renamed' });
     const removed = setCredit(replaced, ['p1', 'p2', 'm1'], null);
     assert.deepEqual(credited(removed), []);
-    assert.deepEqual(credited(setCredit(written, ['p2'], { provider: 'nothing said' })), ['p1', 'm1']);
+    assert.deepEqual(credited(setCredit(written, ['p2'], { provider: 'nothing said' })), [
+      'p1',
+      'm1',
+    ]);
   });
 
   it('returns the same document when nothing changes', () => {
@@ -152,7 +161,11 @@ describe('setCredit', () => {
 
 describe('placing a file that has a source', () => {
   const item = (more = {}) => ({
-    ...{ filePath: '/project/stock/openverse-abc.jpg', filename: 'openverse-abc.jpg', type: 'image' },
+    ...{
+      filePath: '/project/stock/openverse-abc.jpg',
+      filename: 'openverse-abc.jpg',
+      type: 'image',
+    },
     ...{ source: SOURCE, ...more },
   });
 
@@ -170,7 +183,12 @@ describe('placing a file that has a source', () => {
 
   it('gives it to the picture and the sound of a video', () => {
     const edl = doc();
-    const video = item({ filePath: '/project/gen/clip.mp4', type: 'video', duration: 3, hasAudio: true });
+    const video = item({
+      filePath: '/project/gen/clip.mp4',
+      type: 'video',
+      duration: 3,
+      hasAudio: true,
+    });
     const placed = insertMedia(edl, video, { time: 30 });
     const ids = newClipIds(edl, placed);
     assert.equal(ids.length, 2);
@@ -188,7 +206,11 @@ describe('placing a file that has a source', () => {
     ];
     const given = attachCredits(edl, items);
     assertValid(given);
-    assert.deepEqual(clipOf(given, 'p2').credit, { title: 'Second', creator: 'B', license: 'cc0-1.0' });
+    assert.deepEqual(clipOf(given, 'p2').credit, {
+      title: 'Second',
+      creator: 'B',
+      license: 'cc0-1.0',
+    });
     assert.deepEqual(clipOf(given, 'p1').credit, FOREST);
     assert.deepEqual(credited(given), ['p1', 'p2']);
     assert.equal(attachCredits(given, items), given);

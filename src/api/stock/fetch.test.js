@@ -8,7 +8,7 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { MAX_BYTES } from './pick.js';
+import { MAX_BYTES } from './download.js';
 import { fixture, makePicture, standIn, stockServer } from './testkit.js';
 
 const ID = '49dec960-1cc7-4738-afc6-793315cd51e9';

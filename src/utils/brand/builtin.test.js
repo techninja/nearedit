@@ -135,7 +135,8 @@ describe('the built-in kits', () => {
 
       it('lists six credits on its credits card without a warning, in every format', () => {
         const design = resolveElement(kit, 'credits');
-        const row = '“A picture with quite a long title” by A. Person\nCC BY-SA 4.0 — commons.wikimedia.org';
+        const row =
+          '“A picture with quite a long title” by A. Person\nCC BY-SA 4.0 — commons.wikimedia.org';
         const slots = { title: 'Credits', note: 'Links in the description' };
         for (let n = 1; n <= 6; n++) slots[`c${n}`] = row;
         for (const [format, [width, height]] of Object.entries(FRAMES)) {
@@ -151,7 +152,10 @@ describe('the built-in kits', () => {
           for (const clip of shown.slice(1, 7)) {
             assert.doesNotMatch(clip.text.content, /…/, format);
             assert.match(clip.text.content.replace(/\n/g, ' '), /commons\.wikimedia\.org$/, format);
-            assert.ok(clip.text.fontSize >= 0.024 * Math.min(width, height), `${format}: ${clip.text.fontSize}px`);
+            assert.ok(
+              clip.text.fontSize >= 0.024 * Math.min(width, height),
+              `${format}: ${clip.text.fontSize}px`,
+            );
           }
         }
       });

@@ -102,6 +102,7 @@ export function createStockRouter(options = {}) {
       const request = { provider, id: id.trim(), folder, ctx };
       const picked = await lanes.get(provider.id)(() => pickPicture(request));
       const stat = statSync(picked.file);
+      /** @type {{ width?: number, height?: number }} */
       const facts = (await cachedProbe(picked.file, stat)) || {};
       // Enough of a media item to put the picture on the timeline at once (`insertMedia`).
       const media = {
