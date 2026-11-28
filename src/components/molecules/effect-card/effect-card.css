@@ -77,6 +77,6 @@ effect-card {
   }
 
   & .effect-card[data-enabled='false'] .effect-card-body {
-    opacity: 0.55;
+    opacity: var(--opacity-dim);
   }
 }

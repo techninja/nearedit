@@ -34,15 +34,15 @@ export function chime(s) {
 }
 
 /**
- * A shimmer: seven small bells running up the key's pentatonic scale, each
- * a little louder, echoing in a wide room.
+ * A shimmer: seven small, high bells running up the key's pentatonic scale,
+ * each a little louder, echoing in a wide room.
  * @param {SfxSettings} s
  * @returns {Built}
  */
 export function shimmer(s) {
   const frame = frameOf(s.length);
   const { pentatonic } = colourOf(s);
-  const root = rootOf(s, 5);
+  const root = rootOf(s, 6);
   const count = 7;
   const notes = Array.from({ length: count }, (_, i) => [
     frame.beat((s.length * i) / (count + 1)),
@@ -57,7 +57,7 @@ export function shimmer(s) {
   };
   return {
     moment: 0,
-    song: songOf(frame, s, 1.6, { volume: 0.85, reverb: { size: 0.8, decay: 0.6 }, delay: echo }, [
+    song: songOf(frame, s, 1.6, { volume: 1.03, reverb: { size: 0.8, decay: 0.6 }, delay: echo }, [
       presetPart('Bells', 'bell', glass, notes, { volume: 0.8, reverb: 0.5, delay: 0.35 }),
     ]),
   };
@@ -65,22 +65,22 @@ export function shimmer(s) {
 
 /**
  * A slide: one soft note that glides up a fifth into its pitch and dies
- * away. `length` is the time the glide takes.
+ * away. The glide takes a good quarter of `length`, the note rings for it.
  * @param {SfxSettings} s
  * @returns {Built}
  */
 export function slide(s) {
   const frame = frameOf(0.5);
   const tone = {
-    ...{ osc1Wave: 'triangle', osc1Level: 0.9, osc2Wave: 'sine', osc2Level: 0.4, osc2Pitch: 12 },
-    ...{ cutoff: 1500 * brighter(s), resonance: 0.15, keyTrack: 0.5, velocity: 0, voices: 1 },
+    ...{ osc1Wave: 'saw', osc1Level: 0.7, osc2Wave: 'sine', osc2Level: 0.5 },
+    ...{ cutoff: 650 * brighter(s), resonance: 0.15, keyTrack: 0.5, velocity: 0, voices: 1 },
     ...{ filterEnv: 1.6, filterAttack: 0.004, filterDecay: 0.25, filterSustain: 0.2 },
-    ...{ attack: 0.006, decay: 0.45, sustain: 0, release: 0.25 },
-    ...{ pitchEnv: -7, pitchTime: s.length },
+    ...{ attack: 0.006, decay: 1.1 * s.length, sustain: 0, release: 0.6 * s.length },
+    ...{ pitchEnv: -7, pitchTime: 0.28 * s.length },
   };
   return {
     moment: 0,
-    song: songOf(frame, s, 0.4, { volume: 1.2, reverb: { size: 0.5, decay: 0.4 } }, [
+    song: songOf(frame, s, s.length, { volume: 1.09, reverb: { size: 0.5, decay: 0.4 } }, [
       partOf('Slide', tone, [[0, frame.beat(0.4), rootOf(s, 4) + colourOf(s).fifth, 1]], {
         ...{ volume: 1, reverb: 0.25 },
       }),

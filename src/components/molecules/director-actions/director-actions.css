@@ -45,7 +45,7 @@ director-actions {
   & .director-actions-item:disabled > app-icon:first-child,
   & .director-actions-item:disabled .director-actions-title,
   & .director-actions-item:disabled .director-actions-about {
-    opacity: 0.55;
+    opacity: var(--opacity-dim);
   }
 
   & .director-actions-text {

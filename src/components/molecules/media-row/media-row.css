@@ -93,12 +93,12 @@ media-row {
 
   & .media-row-badge-missing {
     color: var(--color-text-muted);
-    opacity: 0.35;
+    opacity: var(--opacity-dim);
   }
 
   & .media-row-badge-unavailable {
     color: var(--color-warning);
-    opacity: 0.6;
+    opacity: var(--opacity-dim);
   }
 
   & .media-row-add {

@@ -1,7 +1,7 @@
 /**
  * Cross-runtime parity — what music clips rest on: the same song rendered
  * by the engine in Node and in real Chromium comes out as the same samples,
- * bit for bit. So the audition in the editor and the file the server writes
+ * bit for bit — the songs of the sound effects among them. So the audition in the editor and the file the server writes
  * are one sound, and a rendering's key means the same everywhere.
  *
  * Chromium is launched through the project's Playwright (`CHROMIUM_PATH`
@@ -12,7 +12,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { arithmeticPrint, eightParts } from '../../src/utils/music/engine/testSongs.js';
-import { createRenderer, renderSong, songKey } from '../../src/utils/music/index.js';
+import { SFX, createRenderer, renderSong, sfxSong, songKey } from '../../src/utils/music/index.js';
 import { sha256 } from '../../src/utils/web/sha256.js';
 import { openBrowser } from './browser.js';
 import { SONGS } from './songs.js';
@@ -50,7 +50,39 @@ describe('music parity: Node vs Chromium', () => {
     assert.equal(await browser.arithmetic(), arithmeticPrint(), 'sin, exp, 2^x, tan, clip, random');
   });
 
-  for (const [name, song] of [...Object.entries(SONGS), ['eight parts', eightParts(2)]]) {
+  /** A mono lead whose every note slides into place: the pitch envelope, legato and all. */
+  const sliding = {
+    ...{ bpm: 132, bars: 2, tail: 1 },
+    parts: [
+      {
+        ...{ kind: 'synth', preset: 'lead', bars: 2, delay: 0.3 },
+        params: { pitchEnv: -7, pitchTime: 0.12, lfoPitch: 0.2 },
+        notes: [0, 1, 1.5, 3, 4, 4.75, 6, 7].map((beat, i) => [
+          beat,
+          0.7,
+          57 + ((i * 5) % 12),
+          0.8,
+        ]),
+      },
+    ],
+  };
+  const effects = SFX.map(({ id, label }) => [`effect: ${label}`, sfxSong(id)]);
+  const songs = [
+    ...Object.entries(SONGS),
+    ['eight parts', eightParts(2)],
+    ['a sliding lead (pitch envelope)', sliding],
+    ...effects,
+  ];
+
+  it('writes every sound effect the same in both runtimes', async (t) => {
+    if (skipped) return t.skip(skipped);
+    const there = await browser.effects();
+    for (const { id } of SFX) {
+      assert.deepEqual(there[id], sfxSong(id, { key: 'Eb', length: 0.7 }), id);
+    }
+  });
+
+  for (const [name, song] of songs) {
     it(`renders "${name}" to the same samples`, async (t) => {
       if (skipped) return t.skip(skipped);
       const here = nodeRender(song);

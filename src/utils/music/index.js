@@ -2,8 +2,8 @@
  * Music clips, the pure half — everything about a song that needs no file
  * system and no audio hardware: the song and its parts, drum kits and synth
  * presets as data, the engine that turns a song into samples, WAV encoding,
- * the key of a rendering, music theory helpers that write notes, and MIDI
- * in and out. Isomorphic: runs in the browser and in Node, with no DOM, no
+ * the key of a rendering, sound effects as tiny songs, music theory helpers
+ * that write notes, and MIDI in and out. Isomorphic: runs in the browser and in Node, with no DOM, no
  * Web Audio and no Node-only API — and gives the same samples in both.
  * Contract: docs/app-spec/MUSIC.md.
  *
@@ -80,6 +80,9 @@ export { ENGINE_VERSION, KEY_LENGTH, KEY_PATTERN, canonicalSong, songKey } from 
 // A clip's `music` block
 export { isMusicClip, isStaleMusic, musicDuration } from './clip.js';
 export { checkMusic, cleanMusic, refitSong } from './field.js';
+
+// Sound effects: one-shots as tiny songs
+export { SFX, SFX_KINDS, SFX_SETTINGS, sfxMoment, sfxOf, sfxSong } from './sfx/index.js';
 
 // Theory helpers that write notes, and MIDI
 export * from './theory/index.js';

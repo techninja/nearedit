@@ -1,8 +1,10 @@
 /* Shared styles — error states, loading, icons, utilities, transitions.
    Loaded globally in index.html. All light DOM components inherit these. */
 
-/* The few colours no theme changes: what is painted on the picture. */
+/* The few colours no theme changes — what is painted on the picture — and
+   how strongly a dimmed control is drawn. */
 @import './picture.css';
+@import './states.css';
 
 /* --- Error & Validation States --- */
 
@@ -31,7 +33,7 @@
 /* --- Loading States --- */
 
 .loading {
-  opacity: 0.6;
+  opacity: var(--opacity-dim);
   pointer-events: none;
   position: relative;
 }

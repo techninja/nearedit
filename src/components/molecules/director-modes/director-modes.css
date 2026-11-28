@@ -46,7 +46,7 @@ director-modes {
   }
 
   & .director-modes-off .director-modes-label {
-    opacity: 0.55;
+    opacity: var(--opacity-dim);
   }
 
   & .director-modes-hint {

@@ -64,7 +64,7 @@ effect-catalog {
   }
 
   & .effect-catalog-item:disabled {
-    opacity: 0.5;
+    opacity: var(--opacity-dim);
     cursor: default;
   }
 

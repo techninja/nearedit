@@ -33,7 +33,7 @@ keyframe-control {
     border-color: transparent;
     background: transparent;
     color: var(--color-text-muted);
-    opacity: 0.55;
+    opacity: var(--opacity-dim);
   }
 
   & .keyframe-control-key:hover:not(:disabled),

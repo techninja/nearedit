@@ -61,7 +61,7 @@ folder-list {
 
   & .folder-list-enter {
     color: var(--color-text-muted);
-    opacity: 0.5;
+    opacity: var(--opacity-dim);
   }
 
   & .folder-list-empty {

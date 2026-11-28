@@ -17,4 +17,11 @@ textarea {
     border-color: var(--color-primary);
     box-shadow: 0 0 0 2px var(--color-focus-halo);
   }
+
+  /* The quiet text colour reads on every ground a field has; the browser's
+     own grey for a placeholder does not. */
+  &::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
 }

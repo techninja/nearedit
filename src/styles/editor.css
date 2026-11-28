@@ -82,14 +82,18 @@
   outline-offset: 1px;
 }
 
+/* Chosen: the icon takes the accent, which a theme makes stand out at 3:1
+   on the strong fill — enough for an icon, not for a word. A word on the
+   button is therefore filled with the text colour, which reads there. */
 .icon-btn.active,
 .icon-btn[aria-pressed='true'] {
   background: var(--color-surface-3);
   border-color: var(--color-border);
   color: var(--color-primary);
+  -webkit-text-fill-color: var(--color-text);
 }
 
 .icon-btn:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-dim);
   cursor: default;
 }

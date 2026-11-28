@@ -6,8 +6,8 @@
  * @module utils/timeline/palette
  */
 
-/** Palette key → CSS custom property. */
-const TOKENS = {
+/** Palette key → CSS custom property: all the canvas may paint with. */
+export const TOKENS = {
   bg: '--color-timeline-bg',
   ruler: '--color-timeline-ruler',
   lane: '--color-timeline-lane',

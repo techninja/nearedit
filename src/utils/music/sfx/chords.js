@@ -5,7 +5,7 @@
  */
 
 import { frameOf, partOf, presetPart, songOf } from './frame.js';
-import { brighter, colourOf, rootOf } from './settings.js';
+import { brighter, colourOf, rootOf, shifted } from './settings.js';
 
 /** @typedef {import('./settings.js').SfxSettings} SfxSettings */
 /** @typedef {import('./air.js').Built} Built */
@@ -25,13 +25,13 @@ export function swell(s) {
   const chord = {
     ...{ osc1Wave: 'saw', osc1Level: 0.8, osc2Wave: 'saw', osc2Level: 0.5, osc2Detune: 7 },
     ...{ unison: 3, detune: 16, spread: 0.9, velocity: 0, voices: 6 },
-    ...{ filterType: 'lowpass24', cutoff: 260 * brighter(s), resonance: 0.15, keyTrack: 0.4 },
+    ...{ filterType: 'lowpass24', cutoff: 260 * brighter(s, 3), resonance: 0.15, keyTrack: 1 },
     ...{ filterEnv: 3.6, filterAttack: L, filterDecay: 0.2, filterSustain: 1, filterRelease: 0.1 },
     ...grow,
   };
   const hiss = {
     ...{ osc1Wave: 'noise', osc1Level: 1, keyTrack: 0, velocity: 0, voices: 1 },
-    ...{ filterType: 'highpass', cutoff: 2400 * brighter(s), resonance: 0.1, filterEnv: 1.5 },
+    ...{ filterType: 'highpass', cutoff: 2400 * shifted(s), resonance: 0.1, filterEnv: 1.5 },
     ...{ filterAttack: L, filterDecay: 0.2, filterSustain: 1, filterRelease: 0.1 },
     ...grow,
   };
@@ -39,9 +39,9 @@ export function swell(s) {
   const notes = [0, fifth, 12, 12 + third].map((up) => [0, length, root + up, 1]);
   return {
     moment: L,
-    song: songOf(frame, s, 0.6, { volume: 0.42, reverb: { size: 0.7, decay: 0.5 } }, [
+    song: songOf(frame, s, 1, { volume: 0.42, reverb: { size: 0.7, decay: 0.5 } }, [
       partOf('Chord', chord, notes, { volume: 0.7, reverb: 0.4 }),
-      partOf('Hiss', hiss, [[0, length, 60, 1]], { volume: 0.35, reverb: 0.4 }),
+      partOf('Hiss', hiss, [[0, length, 60, 1]], { volume: 0.3 * brighter(s, 1.6), reverb: 0.4 }),
     ]),
   };
 }
@@ -69,8 +69,9 @@ export function sting(s) {
     root + 24 + up,
     0.55 + 0.15 * i,
   ]);
-  const open = { cutoff: 5000 * brighter(s) };
-  const bloom = { attack: 0.3 * L, release: 1.4, cutoff: 700 * brighter(s) };
+  // The electric piano's bite is its FM: a brighter sting bites harder.
+  const open = { cutoff: 5000 * brighter(s), fm: 0.3 * brighter(s, 1.5) };
+  const bloom = { attack: 0.3 * L, release: 1.4, cutoff: 700 * brighter(s, 3) };
   return {
     moment: 0,
     song: songOf(frame, s, 2.2, { volume: 0.75, reverb: { size: 0.75, decay: 0.6 } }, [

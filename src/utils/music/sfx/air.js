@@ -55,17 +55,22 @@ export function riser(s) {
   const L = s.length;
   const bright = brighter(s);
   const grow = { attack: L, decay: 0.2, sustain: 1, release: 0.05 };
-  const flutter = { lfoWave: 'triangle', lfoRate: 11, lfoFade: Math.min(5, L), lfoAmp: 0.55 };
+  const flutter = { lfoWave: 'triangle', lfoRate: 11, lfoFade: Math.min(5, L), lfoAmp: 0.4 };
   const air = {
     ...NOISE,
-    ...{ filterType: 'bandpass', cutoff: 320 * bright, resonance: 0.4, filterEnv: 4.6 },
+    ...{
+      filterType: 'bandpass',
+      cutoff: 320 * bright * shifted(s),
+      resonance: 0.4,
+      filterEnv: 4.6,
+    },
     ...{ filterAttack: L, filterDecay: 0.2, filterSustain: 1, filterRelease: 0.05 },
     ...grow,
     ...flutter,
   };
   const tone = {
-    ...{ osc1Wave: 'saw', osc1Level: 0.7, osc2Wave: 'saw', osc2Level: 0.6, osc2Detune: 9 },
-    ...{ unison: 3, detune: 22, spread: 0.8, velocity: 0, voices: 1 },
+    ...{ osc1Wave: 'saw', osc1Level: 0.7, osc2Wave: 'saw', osc2Level: 0.6, osc2Detune: 4 },
+    ...{ unison: 3, detune: 7, spread: 0.8, velocity: 0, voices: 1 },
     ...{ filterType: 'lowpass24', cutoff: 420 * bright, resonance: 0.25, keyTrack: 0.5 },
     ...{ filterEnv: 3.4, filterAttack: L, filterDecay: 0.2, filterSustain: 1, filterRelease: 0.05 },
     ...grow,
@@ -75,7 +80,7 @@ export function riser(s) {
   const length = frame.beat(L);
   return {
     moment: L,
-    song: songOf(frame, s, 0.6, { volume: 1.03, reverb: { size: 0.6, decay: 0.4 } }, [
+    song: songOf(frame, s, 0.6, { volume: 0.98, reverb: { size: 0.6, decay: 0.4 } }, [
       partOf('Air', air, [[0, length, 60, 1]], { volume: 1, reverb: 0.3 }),
       partOf('Tone', tone, [[0, length, rootOf(s, 5), 1]], { volume: 0.5, reverb: 0.3 }),
     ]),

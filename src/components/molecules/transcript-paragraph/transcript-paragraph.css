@@ -45,7 +45,7 @@ transcript-paragraph {
   & .transcript-paragraph-off {
     color: var(--color-text-muted);
     text-decoration: line-through;
-    opacity: 0.6;
+    opacity: var(--opacity-dim);
   }
 
   & .transcript-paragraph-hit {

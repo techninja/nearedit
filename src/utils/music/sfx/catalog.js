@@ -94,7 +94,7 @@ export const ENTRIES = Object.freeze([
     { ...length(1.4, 0.5, 4), ...TUNED },
     'A low boom with a crack, in a large room: the moment itself',
   ),
-  entry('thud', 'Thud', 'hit', thud, TONE, 'A small, dry, low knock: something lands'),
+  entry('thud', 'Thud', 'hit', thud, PLAIN, 'A small, dry, low knock: something lands'),
   entry('pop', 'Pop', 'accent', pop, PLAIN, 'A bubble: a clean tone that jumps up and is gone'),
   entry(
     'tick',
@@ -133,7 +133,7 @@ export const ENTRIES = Object.freeze([
     'Slide',
     'move',
     slide,
-    { ...length(0.11, 0.03, 0.4), ...TUNED },
+    { ...length(0.4, 0.15, 1.5), ...TUNED },
     'One soft note that glides up into its pitch: something slides out',
   ),
   entry(

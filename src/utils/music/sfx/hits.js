@@ -67,12 +67,19 @@ export function impact(s) {
 export function thud(s) {
   const frame = frameOf(0.5);
   const knock = {
-    ...{ osc1Wave: 'sine', osc1Level: 1, cutoff: 600, resonance: 0, keyTrack: 0, ...ONE },
+    ...{
+      osc1Wave: 'sine',
+      osc1Level: 1,
+      cutoff: 600 * brighter(s),
+      resonance: 0,
+      keyTrack: 0,
+      ...ONE,
+    },
     ...{ drive: 0.3, pitchEnv: 12, pitchTime: 0.03, ...struck(0.16) },
   };
   const tap = {
     ...NOISE,
-    ...{ filterType: 'lowpass24', cutoff: 650 * brighter(s), resonance: 0, ...struck(0.035) },
+    ...{ filterType: 'lowpass24', cutoff: 650, resonance: 0, ...struck(0.035) },
   };
   const held = frame.beat(0.2);
   return {

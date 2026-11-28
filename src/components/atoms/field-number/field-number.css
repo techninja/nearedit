@@ -63,7 +63,7 @@ field-number {
 
   & .field-input:disabled,
   & .field-range:disabled {
-    opacity: 0.55;
+    opacity: var(--opacity-dim);
   }
 }
 

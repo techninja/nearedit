@@ -78,7 +78,8 @@
 }
 
 .menu-item:disabled {
-  opacity: 0.4;
+  color: var(--color-text-muted);
+  opacity: var(--opacity-dim);
   cursor: default;
 }
 

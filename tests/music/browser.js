@@ -61,6 +61,15 @@ async function renderInPage({ song, chunk }) {
 }
 
 /**
+ * Runs in the page: every sound effect as the page itself writes it.
+ * @returns {Promise<Record<string, any>>} The song of each effect, by id
+ */
+async function effectsInPage() {
+  const { SFX, sfxSong } = await import('/utils/music/index.js');
+  return Object.fromEntries(SFX.map(({ id }) => [id, sfxSong(id, { key: 'Eb', length: 0.7 })]));
+}
+
+/**
  * Runs in the page: the fingerprint of the engine's arithmetic there.
  * @returns {Promise<string>}
  */
@@ -73,7 +82,8 @@ async function arithmeticInPage() {
  * Start Chromium on a blank page of the app. Uses the project's Playwright,
  * and `CHROMIUM_PATH` when it is set.
  * @returns {Promise<{ render: (song: any, chunk: number) => ReturnType<typeof renderInPage>,
- *   arithmetic: () => Promise<string>, version: string, close: () => Promise<void> }>}
+ *   arithmetic: () => Promise<string>, effects: () => Promise<Record<string, any>>,
+ *   version: string, close: () => Promise<void> }>}
  *   Rejects when no browser can be launched
  */
 export async function openBrowser() {
@@ -86,6 +96,7 @@ export async function openBrowser() {
     version: browser.version(),
     render: (song, chunk) => page.evaluate(renderInPage, { song, chunk }),
     arithmetic: () => page.evaluate(arithmeticInPage),
+    effects: () => page.evaluate(effectsInPage),
     close: async () => {
       await browser.close();
       server.close();
