@@ -16,7 +16,10 @@ import { openJourney } from './kit.js';
 import { openStage } from './stage.js';
 
 /** The chapters, in order. Later ones may build on what earlier ones left. */
-const CHAPTERS = ['made', 'animate', 'exported', 'pieces', 'webClip', 'music', 'brand'];
+const CHAPTERS = [
+  ...['made', 'animate', 'exported', 'pieces', 'webClip', 'music', 'brand'],
+  ...['themes', 'owed'],
+];
 
 const args = process.argv.slice(2);
 const keep = args.includes('--keep') ? args[args.indexOf('--keep') + 1] : '';

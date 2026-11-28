@@ -49,6 +49,8 @@ it), `j.startOver()` and `j.shot(name)`.
 | `webClip` | Aims at things on a page, records the real page, zooms on the click (skips itself without a recorder browser) |
 | `music` | A beat from the Create tab, changed in the music editor, heard on the beat in the exported file |
 | `brand` | A lower third from the kit, captions from the transcript, the person cutout explaining what it lacks |
+| `themes` | Follows the system's light or dark, chooses a theme, reloads, goes back |
+| `owed` | A sound effect, a credit written by hand in the inspector, the credits file of an export |
 
 To add one: write `chapters/<name>.js` like its neighbours, add the name
 to `CHAPTERS` in [`run.js`](./run.js), keep it under 150 lines, and make
