@@ -27,124 +27,14 @@ theme-menu {
     outline: none;
   }
 
-  & .theme-menu-list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
+  & .theme-menu-import {
+    min-height: 2.25rem;
   }
 
-  & .theme-menu-row {
-    display: flex;
-    align-items: center;
-    padding-right: var(--space-xs);
-  }
-
-  /* The row one is on: its theme is the one the page shows. */
-  & .theme-menu-row:hover,
-  & .theme-menu-row:focus-within,
+  /* As a row of the list: the same fill under the pointer. */
   & .theme-menu-import:hover,
   & .theme-menu-import:focus-visible {
     background: var(--color-surface-3);
-  }
-
-  & .theme-menu-option {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--space-sm);
-    min-width: 0;
-    min-height: 2.75rem;
-    padding: var(--space-xs) var(--space-sm);
-    border: 0;
-    background: transparent;
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    text-align: left;
-  }
-
-  & .theme-menu-option:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: -2px;
-  }
-
-  & .theme-menu-check {
-    display: inline-flex;
-    flex: none;
-    width: 1em;
-    color: var(--color-primary);
-  }
-
-  & .theme-menu-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  & [aria-checked='true'] .theme-menu-name {
-    font-weight: 600;
-  }
-
-  & .theme-menu-flaw {
-    flex: none;
-    color: var(--color-warning);
-  }
-
-  & .theme-menu-scheme {
-    flex: none;
-    margin-left: auto;
-    color: var(--color-text-muted);
-    font-size: var(--text-xs);
-  }
-
-  /* Download and remove show for the row one is on. Every row keeps the
-     room of both, so that the names and schemes stand in columns. */
-  & .theme-menu-actions {
-    display: flex;
-    flex: none;
-    justify-content: flex-end;
-    width: calc(2 * var(--control-h));
-  }
-
-  & .theme-menu-action {
-    visibility: hidden;
-  }
-
-  & .theme-menu-row:hover .theme-menu-action,
-  & .theme-menu-row:focus-within .theme-menu-action {
-    visibility: visible;
-  }
-
-  & .theme-menu-heading,
-  & .theme-menu-note {
-    margin: 0;
-    padding: var(--space-sm) var(--space-md) var(--space-xs);
-    color: var(--color-text-muted);
-    font-size: var(--text-xs);
-  }
-
-  & .theme-menu-heading {
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  & .theme-menu-note .spinner {
-    margin-right: var(--space-xs);
-    vertical-align: -0.125em;
-  }
-
-  & .theme-menu-retry {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-primary);
-    font-size: inherit;
-    text-decoration: underline;
-  }
-
-  & .theme-menu-import {
-    min-height: 2.25rem;
   }
 
   & .theme-menu-import small {
@@ -153,6 +43,7 @@ theme-menu {
     font-size: var(--text-xs);
   }
 
+  /* What the last action did. */
   & .theme-menu-said {
     margin: 0;
     padding: 0 var(--space-md);
@@ -175,16 +66,5 @@ theme-menu {
     right: var(--space-sm);
     left: var(--space-sm);
     width: auto;
-  }
-}
-
-/* Where nothing hovers, the buttons of a row are always there. */
-@media (hover: none) {
-  theme-menu .theme-menu-action {
-    visibility: visible;
-  }
-
-  theme-menu .theme-menu-option {
-    min-height: 3rem;
   }
 }

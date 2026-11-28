@@ -114,6 +114,13 @@ export function drawClip(frame, track, index, lane) {
     ctx.lineWidth = 2;
     boxPath(ctx, left + 1, y + 1, Math.max(0, right - left - 2), height - 2, width > 8 ? 2 : 0);
     ctx.stroke();
+    // The outline lies on the clip, and a clip may be nearly the selection's
+    // colour: a hairline in the label colour, which reads on every clip,
+    // sets it off.
+    ctx.strokeStyle = palette.clipText;
+    ctx.lineWidth = 1;
+    boxPath(ctx, left + 2.5, y + 2.5, Math.max(0, right - left - 5), height - 5, 0);
+    ctx.stroke();
   }
   const handles = selected || scene.overlay.hoverClipId === clip.clipId;
   if (handles && width >= hitSizes(scene.coarse).minFadeWidth) {

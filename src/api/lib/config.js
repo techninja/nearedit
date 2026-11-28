@@ -47,6 +47,8 @@ function pathList(raw) {
  *   cutout: { python: string, model: string, command: string },
  *   stock: { userAgent: string, unsplashKey: string, unsplashApp: string, pexelsKey: string,
  *     proxy: string, noProxy: string },
+ *   generate: { comfyuiUrl: string, ollamaUrl: string, ollamaModel: string, command: string,
+ *     workflowsDir: string },
  * }}
  */
 export function getConfig() {
@@ -125,6 +127,14 @@ export function getConfig() {
       pexelsKey: env.PEXELS_API_KEY || '',
       proxy: env.HTTPS_PROXY || env.https_proxy || '',
       noProxy: env.NO_PROXY || env.no_proxy || '',
+    },
+    // Generated clips: the generators the user runs themselves, and their presets (GENERATE.md)
+    generate: {
+      comfyuiUrl: env.COMFYUI_URL || '',
+      ollamaUrl,
+      ollamaModel: env.OLLAMA_IMAGE_MODEL || '',
+      command: env.GENERATE_COMMAND || '',
+      workflowsDir: resolve(env.NEAREDIT_WORKFLOWS_DIR || resolve(dataDir, 'workflows')),
     },
   };
 }

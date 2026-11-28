@@ -1,22 +1,19 @@
 /**
  * What the theme menu does when it is used (`<theme-menu>`): opening and
- * closing, the keyboard, choosing a theme, removing one. Trying a theme
- * while the pointer or the focus is on it is in `menuTrying.js`; where the
- * focus goes when the menu opens and closes, in `menuFocus.js`.
+ * closing, Escape and Tab, and the way to bringing a theme in. What the
+ * list of themes does is in `listEvents.js`; where the focus goes when the
+ * menu opens and closes, in `menuFocus.js`.
  * @module utils/themeUi/menuEvents
  */
 
 import { cancelImport, startImport } from './importRun.js';
-import { loadThemes, removeLibraryTheme } from './library.js';
+import { STEPS } from './listEvents.js';
 import { closeThemeMenu, toggleThemeMenu } from './menu.js';
-import { entryOf, find, keepTab, options, tabStop } from './menuDom.js';
-import { chooseTheme } from './tryOn.js';
+import { find, keepTab, tabStop } from './menuDom.js';
 
 /** @typedef {import('./menuDom.js').ThemeMenuHost} ThemeMenuHost */
 
-const STEPS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
-
-/** Close the menu (the focus goes back to where it was: `menuFocus.js`). */
+/** Close the menu: a theme was chosen, or the page behind it was pressed. */
 export function close() {
   closeThemeMenu();
 }
@@ -37,59 +34,25 @@ export function leave(host) {
 }
 
 /**
- * Move to the next or previous theme, the first or the last.
- * @param {ThemeMenuHost} host
- * @param {KeyboardEvent} event
- */
-function step(host, event) {
-  const all = options(host);
-  const row = /** @type {Element} */ (event.target).closest?.('.theme-menu-row');
-  const at = all.indexOf(/** @type {HTMLElement} */ (row?.querySelector('[role="radio"]')));
-  event.preventDefault();
-  // From outside the list an arrow goes to the chosen theme first.
-  if (at < 0 && event.key.startsWith('Arrow')) return void tabStop(host)?.focus();
-  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[event.key];
-  return void all[(to + all.length) % all.length]?.focus();
-}
-
-/**
- * Keys in the open menu: Escape leaves, Tab stays inside, the arrows walk
- * the themes, Delete removes a theme of the library.
+ * Keys in the open menu: Escape leaves, Tab stays inside, and an arrow
+ * pressed outside the themes goes to the chosen one. Nothing typed here is
+ * an editor shortcut.
  * @param {ThemeMenuHost} host
  * @param {KeyboardEvent} event
  */
 export function handleKeydown(host, event) {
   if (!host.menu.open) return;
-  event.stopPropagation(); // keys in the open menu are not editor shortcuts
+  event.stopPropagation();
   const panel = find(host, '.theme-menu-panel');
   if (event.key === 'Escape') {
     event.preventDefault();
     leave(host);
   } else if (!panel || keepTab(panel, event) || host.menu.view !== 'list') {
     return;
-  } else if (STEPS.includes(event.key)) step(host, event);
-  else if (event.key === 'Delete') {
-    const entry = entryOf(event.target);
-    if (entry && find(host, `[data-entry="${entry}"] .theme-menu-remove`)) {
-      removeLibraryTheme(entry);
-    }
+  } else if (STEPS.includes(event.key) && !event.defaultPrevented) {
+    event.preventDefault();
+    tabStop(host)?.focus();
   }
-}
-
-/**
- * Choose the theme of the row; the menu closes. A theme that is gone
- * leaves the menu open, on the list as it is now.
- * @param {ThemeMenuHost} host
- * @param {Event} event
- */
-export async function handleChoose(host, event) {
-  if (await chooseTheme(entryOf(event.currentTarget))) close();
-  else loadThemes();
-}
-
-/** @param {ThemeMenuHost} _host @param {Event} event */
-export function handleRemove(_host, event) {
-  removeLibraryTheme(entryOf(event.currentTarget));
 }
 
 /** "Import a theme…": show where a file is given. */

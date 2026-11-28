@@ -1,8 +1,8 @@
 /**
- * Bringing a theme in, first step, as template functions: where a file is
- * dropped or picked and where its text is pasted, and what went wrong with
- * the last one. The second step — looking at it on the page — is in
- * `importLook.js`.
+ * Bringing a theme in, first step (`<theme-import>`), as template
+ * functions: where a file is dropped or picked and where its text is
+ * pasted, and what went wrong with the last one — and the parts both steps
+ * have. The second step, looking at it on the page, is `trialParts.js`.
  * @module utils/themeUi/importParts
  */
 
@@ -17,7 +17,7 @@ const ACCEPT = '.yaml,.yml,.json,.txt,application/json,application/design-tokens
 
 /** The title bar of both steps, with the way back to the list. */
 export const head = html`
-  <header class="theme-import-head">
+  <header class="dialog-header">
     <button
       type="button"
       class="icon-btn"
@@ -50,12 +50,12 @@ export const fileInput = html`
 export function refusal({ error, problems }) {
   if (!error) return html``;
   return html`
-    <div class="theme-import-alert" role="alert">
+    <div class="app-callout app-callout-error" role="alert">
       <app-icon name="alert" size="sm"></app-icon>
-      <div>
+      <div class="app-callout-body">
         <strong>${error}</strong>
         ${problems.length
-          ? html`<ul>
+          ? html`<ul class="theme-import-lines">
               ${problems.map((line) => html`<li>${line}</li>`)}
             </ul>`
           : html``}
@@ -65,25 +65,28 @@ export function refusal({ error, problems }) {
 }
 
 /**
+ * What is being done right now, for the foot of a step.
+ * @param {string} doing - '' when nothing is
+ */
+export const busyLine = (doing) => html`
+  <span class="theme-import-busy" role="status">
+    ${doing ? html`<span class="spinner"></span> ${doing}` : html``}
+  </span>
+`;
+
+/**
  * The first step: give a file.
  * @param {ThemeImportHost} host
  * @returns {import('hybrids').UpdateFunctionWithMethods<ThemeImportHost>}
  */
 export function pickView({ state }) {
-  const busy = Boolean(state.busy);
   return html`
     ${head}
-    <div class="theme-import-body">
+    <div class="dialog-body theme-import-body">
       <div class="theme-import-drop ${state.dragging ? 'theme-import-drop-over' : ''}">
         <app-icon name="file-down" size="lg"></app-icon>
         <p>Drop a theme file here <small>or anywhere on the page</small></p>
-        <button
-          type="button"
-          class="btn btn-secondary"
-          data-autofocus
-          disabled="${busy}"
-          onclick="${on.handlePick}"
-        >
+        <button type="button" class="btn btn-secondary" data-autofocus onclick="${on.handlePick}">
           Choose a file…
         </button>
         ${fileInput}
@@ -106,14 +109,12 @@ export function pickView({ state }) {
       </label>
       ${refusal(state)}
     </div>
-    <footer class="theme-import-foot">
-      <span class="theme-import-busy" role="status">
-        ${busy ? html`<span class="spinner"></span> ${state.busy}` : html``}
-      </span>
+    <footer class="dialog-footer">
+      ${busyLine(state.busy)}
       <button
         type="button"
         class="btn btn-primary theme-import-try"
-        disabled="${busy || !state.pasted.trim()}"
+        disabled="${!state.pasted.trim()}"
         onclick="${on.handleTryPasted}"
       >
         Try it

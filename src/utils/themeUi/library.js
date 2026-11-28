@@ -83,13 +83,13 @@ export async function removeLibraryTheme(id) {
   const built = dependents(themes, id);
   const chosen = preference() === id;
   const message = [
-    `Its file (${id}.tokens.json) is deleted from the server. This cannot be undone — download it first to keep a copy.`,
+    `It is taken out of the library: its file (${id}.tokens.json) is deleted from the server. This cannot be undone — download it first to keep a copy.`,
     built.length
       ? `${built.join(', ')} build${built.length > 1 ? '' : 's'} on it and will have a problem.`
       : '',
     chosen ? 'It is the theme in use: the editor will follow the system again.' : '',
   ];
-  const title = `Remove “${name}” from the library?`;
+  const title = `Remove “${name}”?`;
   const text = message.filter(Boolean).join('\n\n');
   if (!(await confirmAction({ title, message: text, confirmLabel: 'Remove', danger: true }))) {
     return false;

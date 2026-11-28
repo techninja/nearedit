@@ -35,6 +35,7 @@ describe('placing a found picture', () => {
     const clip = clipOf(placed.edl, placed.clipId);
     assert.equal(clip.sourceFile, '/project/stock/openverse-abc.jpg');
     assert.equal(clip.credit.title, 'Foggy forest');
+    assert.equal(clip.label, 'Foggy forest', 'named by its title, not by its file');
     assert.equal(clip.credit.license, 'cc-by-4.0');
     assert.equal(clip.credit.url, 'https://example.org/p/1');
     assert.equal(clip.transform.kenBurns.enabled, true);

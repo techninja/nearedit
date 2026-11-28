@@ -1,10 +1,19 @@
 /**
- * Finding one's way in the rendered theme menu (`<theme-menu>`): its
- * parts, the entry a row stands for, the row the Tab key stops on.
+ * Finding one's way in the rendered theme menu (`<theme-menu>` and the
+ * `<theme-list>` inside it): its parts, the entry a row stands for, the
+ * row the Tab key stops on, and keeping Tab inside the open menu.
  * @module utils/themeUi/menuDom
  */
 
 import { focusables } from '#utils/ui/focus.js';
+
+/**
+ * @typedef {Object} ThemeListProps
+ * @property {import('#store/AppState.js').AppStateShape} app
+ * @property {import('./menuState.js').ThemeMenuState} menu
+ * @property {import('#utils/theme/preference.js').SystemLook} system
+ * @typedef {ThemeListProps & HTMLElement} ThemeListHost
+ */
 
 /**
  * @typedef {Object} ThemeMenuProps
@@ -46,10 +55,8 @@ export const tabStop = (host) =>
  * @param {HTMLElement} host
  * @returns {HTMLElement[]} The themes' buttons, top to bottom
  */
-export const options = (host) => [...host.querySelectorAll('[role="radio"]')].map(asElement);
-
-/** @type {(node: Element) => HTMLElement} */
-const asElement = (node) => /** @type {HTMLElement} */ (node);
+export const options = (host) =>
+  [...host.querySelectorAll('[role="radio"]')].map((node) => /** @type {HTMLElement} */ (node));
 
 /**
  * Keep Tab and Shift+Tab inside the open menu, wrapping at both ends. The

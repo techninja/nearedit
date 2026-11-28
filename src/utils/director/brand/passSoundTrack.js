@@ -56,29 +56,52 @@ export function soundTrack(edl) {
   return { edl: added, trackId: tracksOfType(added, 'audio').at(-1).trackId };
 }
 
+/** Shortest stretch of a sound worth keeping, and the longest fade it is let go with, seconds. */
+const LEAST = 0.2;
+
 /**
- * Put one sound on the pass's track, when its stretch is free there.
+ * End a clip at a time, let go over a fifth of a second at most.
+ * @param {Edl} edl
+ * @param {any} clip
+ * @param {number} end
+ * @returns {Edl}
+ */
+function endAt(edl, clip, end) {
+  const fadeOut = Math.min(LEAST, (end - clip.timelineStart) / 3);
+  return setClipFades(trimClipEnd(edl, clip.clipId, end), clip.clipId, { fadeOut });
+}
+
+/**
+ * Put one sound on the pass's track. Its sounds never fight over a stretch
+ * of it: one that still rings where the new one starts ends there, and the
+ * new one ends where the next begins.
  * @param {PassState} state
  * @param {{ song: any, time: number, mark: string, label: string, volume: number,
  *   until?: number }} sound - `until`: where it must end at the latest
- * @returns {boolean} Whether it was placed
+ * @returns {boolean} Whether it was placed: not where under a fifth of a
+ *   second would be left of it, or of the sound before it
  */
 export function put(state, { song, time, mark, label, volume, until }) {
   const where = soundTrack(state.doc);
   const track = where.edl.tracks.find((entry) => entry.trackId === where.trackId);
+  // The sound that still rings here gives way…
+  const ringing = track.clips.find(
+    (clip) => clip.timelineStart < time - 1e-6 && clip.timelineEnd > time + 1e-6,
+  );
+  if (ringing && time - ringing.timelineStart < LEAST) return false;
+  const base = ringing ? endAt(where.edl, ringing, time) : where.edl;
   const opts = { time, trackId: where.trackId, label, autoCrossfade: false };
-  const added = insertMusicClip(where.edl, song, opts);
-  const [clipId] = newClipIds(where.edl, added);
+  const added = insertMusicClip(base, song, opts);
+  const [clipId] = newClipIds(base, added);
   if (!clipId) return false;
   let doc = updateClip(added, clipId, { intent: mark, volume });
   const made = doc.tracks.flatMap((entry) => entry.clips).find((clip) => clip.clipId === clipId);
-  const next = blocker(track, made.timelineStart, made.timelineEnd);
+  // …and this one ends where the next begins.
+  const next = blocker(track, made.timelineStart + 1e-3, made.timelineEnd, ringing?.clipId);
   const end = Math.min(until ?? Infinity, next ? next.timelineStart : Infinity);
   if (end < made.timelineEnd - 1e-6) {
-    // Something follows: it ends there, let go over a fifth of a second at most.
-    if (end - made.timelineStart < 0.2) return false;
-    doc = trimClipEnd(doc, clipId, end);
-    doc = setClipFades(doc, clipId, { fadeOut: Math.min(0.2, (end - made.timelineStart) / 3) });
+    if (end - made.timelineStart < LEAST) return false;
+    doc = endAt(doc, made, end);
   }
   state.doc = doc;
   return true;

@@ -42,9 +42,10 @@ function readText(text) {
 
 /**
  * Replace `fetch` with a theme server kept in memory.
- * @param {{ library?: Record<string, string>, down?: boolean }} [start] - The library:
- *   id → the text of a file (a Base16 scheme or a Design Tokens file); `down`: the
- *   list cannot be read (500)
+ * @param {{ library?: Record<string, string|object>, down?: boolean }} [start] - The
+ *   library: id → the text of a file (a Base16 scheme or a Design Tokens file), or a
+ *   Design Tokens document as if put there by hand, broken or not; `down`: the list
+ *   cannot be read (500)
  * @returns {{ calls: { method: string, path: string, body: any }[],
  *   library: Record<string, any>, restore: () => void }} `library` holds the stored
  *   Design Tokens documents by id
@@ -106,7 +107,10 @@ export function fakeThemeServer(start = {}) {
     library[id] = tokens;
     return [201, { ...describe(id, tokens), format: read.format, notes: read.notes, stored: true }];
   };
-  for (const [id, text] of Object.entries(start.library || {})) bring({ text, id, store: true });
+  for (const [id, file] of Object.entries(start.library || {})) {
+    if (typeof file === 'string') bring({ text: file, id, store: true });
+    else library[id] = file;
+  }
 
   globalThis.fetch = /** @type {any} */ (
     async (/** @type {any} */ input, /** @type {any} */ init = {}) => {

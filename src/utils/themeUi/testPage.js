@@ -10,6 +10,7 @@
 
 import { store } from 'hybrids';
 import AppState, { APP_STATE_KEY } from '#store/AppState.js';
+import { forgetKept, keptTheme } from '#utils/theme/page/kept.js';
 import { STORED } from '#utils/theme/preference.js';
 import { fakeMatchMedia, fakeRoot, fakeStorage } from '#utils/theme/testPage.js';
 import { answerConfirm, confirmState } from '#utils/ui/confirm.js';
@@ -40,12 +41,16 @@ const read = (key) => JSON.parse(globalThis.localStorage.getItem(key) ?? 'null')
 
 /**
  * Start from a clean state on the page there is.
- * @param {{ library?: Record<string, string>, down?: boolean, theme?: string }} [start] - The
- *   server's library (id → the text of a file) and the stored preference
+ * @param {{ library?: Record<string, string|object>, down?: boolean, theme?: string }} [start] -
+ *   The server's library (as `fakeThemeServer` takes it) and the stored preference
  * @returns {ThemeTest}
  */
 export function startThemes(start = {}) {
   const storage = globalThis.localStorage;
+  // What the app read of these themes earlier (in another test) is read again.
+  for (const id of [keptTheme().id, start.theme, ...Object.keys(start.library || {})]) {
+    if (id) forgetKept(id);
+  }
   storage.removeItem(STORED.theme);
   if (start.theme) storage.setItem(APP_STATE_KEY, JSON.stringify({ theme: start.theme }));
   else storage.removeItem(APP_STATE_KEY);
@@ -55,11 +60,11 @@ export function startThemes(start = {}) {
   store.get(AppState);
   clearToasts();
   forgetRead();
-  previewTheme(null);
   themeMenu.set({ open: false, view: 'list', themes: [], list: 'idle', active: '', said: '' });
   themeImport.set({ ...NO_IMPORT });
   // The app paints only what differs from what it last painted: start from another theme.
   applyTheme(start.theme === 'paper' ? 'midnight' : 'paper');
+  previewTheme(null);
   applyTheme(start.theme || 'system');
   return {
     server,
@@ -85,7 +90,7 @@ export function startThemes(start = {}) {
 
 /**
  * The same in Node, on a stand-in for the page.
- * @param {{ library?: Record<string, string>, down?: boolean, dark?: boolean,
+ * @param {{ library?: Record<string, string|object>, down?: boolean, dark?: boolean,
  *   theme?: string }} [start] - `dark`: what the system asks for (default: dark)
  * @returns {ThemeTest & { root: ReturnType<typeof fakeRoot> }}
  */

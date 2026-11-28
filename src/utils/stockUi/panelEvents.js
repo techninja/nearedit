@@ -31,9 +31,10 @@ const SAME_SEARCH = ['shape', 'shareAlike', 'nonCommercial'];
  */
 export function handleChange(_host, event) {
   setFinder(event.detail);
-  const { asked, query, status } = finderState.get();
+  const { asked, query } = finderState.get();
   const again = Object.keys(event.detail).some((name) => SAME_SEARCH.includes(name));
-  if (again && asked && status !== 'searching' && query.trim() === asked.q) runSearch(1);
+  // A search still under way is overtaken: only the latest answer is kept.
+  if (again && asked && query.trim() === asked.q) runSearch(1);
 }
 
 /** `stock-search`: go. */

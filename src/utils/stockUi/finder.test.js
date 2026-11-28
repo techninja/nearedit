@@ -8,8 +8,8 @@ import {
   runSearch,
   setFinder,
 } from './finder.js';
-import { EMPTY_FINDER, foundLine, hiddenLine, itemKey, limitedLine } from './finderModel.js';
-import { searchQuery, waitSeconds } from './finderModel.js';
+import { foundLine, hiddenLine, limitedLine, waitSeconds, widenLine } from './finderLines.js';
+import { EMPTY_FINDER, itemKey, searchQuery } from './finderModel.js';
 import { columnsOf, stepIndex } from './gridKeys.js';
 import { presentKeys } from './panelEvents.js';
 import { currentProvider, providerChoices, providerName, sentLine } from './providers.js';
@@ -52,6 +52,15 @@ describe('the picture search as data', () => {
       '2 hidden on this page because their licence does not allow use in an edited video.',
     );
     assert.match(hiddenLine(5, { orientation: 'tall' }), /they are not tall, or their licence/);
+    assert.equal(
+      widenLine({ orientation: 'tall', licenses: '' }),
+      '“Any shape” or the licence switches above may show more.',
+    );
+    assert.equal(
+      widenLine({ orientation: '', licenses: 'sa' }),
+      'The licence switches above may show more.',
+    );
+    assert.equal(widenLine({ orientation: '', licenses: 'sa,nc' }), '');
   });
 
   it('counts down a wait instead of calling it an error', () => {
@@ -85,6 +94,7 @@ describe('the picture search as data', () => {
     );
     assert.match(sentLine(PROVIDERS[1]), /sends your words to NASA/);
     assert.match(sentLine(undefined), /Nothing leaves this computer/);
+    assert.equal(sentLine(PROVIDERS[2]), 'Nothing is sent to Unsplash: it cannot be searched yet.');
   });
 
   it('moves over a grid that wraps', () => {

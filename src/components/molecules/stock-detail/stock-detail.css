@@ -1,7 +1,9 @@
 stock-detail {
   display: block;
+  max-height: 55%;
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
+  overflow-y: auto;
 
   & .stock-detail {
     display: flex;
@@ -58,6 +60,18 @@ stock-detail {
   & .stock-detail-terms stock-mark {
     flex: none;
     max-width: 45%;
+  }
+
+  /* Two lines of the sentence at rest — what the licence asks for comes
+     first; all of it under the pointer or the keyboard. */
+  & .stock-detail-terms > span {
+    max-height: 2.8em;
+    overflow: hidden;
+  }
+
+  & .stock-detail:hover .stock-detail-terms > span,
+  & .stock-detail:focus-within .stock-detail-terms > span {
+    max-height: none;
   }
 
   & .stock-detail-state {

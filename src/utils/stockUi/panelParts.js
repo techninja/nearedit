@@ -7,7 +7,7 @@
  */
 
 import { html } from 'hybrids';
-import { foundLine, hiddenLine } from './finderModel.js';
+import { foundLine, hiddenLine, widenLine } from './finderLines.js';
 import * as on from './panelEvents.js';
 
 /** @typedef {import('./finderModel.js').FinderState} FinderState */
@@ -75,7 +75,6 @@ function pager({ page, pages, status }) {
 export function answer(state, with_) {
   const provider = state.providers.find((one) => one.id === state.asked?.provider);
   const hidden = hiddenLine(state.hidden, state.asked);
-  const widen = !state.shareAlike || !state.nonCommercial;
   return html`
     <p class="stock-panel-found" role="status">
       <strong>${provider?.name || state.asked?.provider}</strong> ·
@@ -94,12 +93,7 @@ export function answer(state, with_) {
             ? 'Nothing on this page can be offered.'
             : `Nothing found for “${state.asked?.q}”. Try other words, or another collection.`}
         </div>`}
-    ${hidden
-      ? html`<p class="stock-panel-hidden">
-          ${hidden}
-          ${widen ? ' The switches above bring in share-alike and non-commercial pictures.' : ''}
-        </p>`
-      : html``}
+    ${hidden ? html`<p class="stock-panel-hidden">${hidden} ${widenLine(state.asked)}</p>` : html``}
     ${pager(state)} ${providerNote(provider)}
   `;
 }

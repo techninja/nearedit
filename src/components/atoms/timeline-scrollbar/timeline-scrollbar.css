@@ -28,12 +28,15 @@ timeline-scrollbar {
     min-width: 1.5rem;
     min-height: 1.5rem;
     border-radius: 999px;
-    background: var(--color-timeline-grid);
+
+    /* The quiet text colour, thinned: a thumb has to be found at rest too
+       (about 3:1 on the ruler), and the grid colour is made not to be. */
+    background: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
     cursor: default;
 
     &:hover,
     &:active {
-      background: var(--color-text-muted);
+      background: var(--color-text);
     }
   }
 

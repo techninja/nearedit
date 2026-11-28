@@ -75,5 +75,6 @@ export function providerChoices(providers) {
  */
 export function sentLine(provider) {
   if (!provider) return 'Nothing leaves this computer until you search.';
+  if (!provider.available) return `Nothing is sent to ${provider.name}: it cannot be searched yet.`;
   return `Searching sends your words to ${provider.name}, and the small pictures of its answer load from where it keeps them. Nothing else leaves this computer.`;
 }

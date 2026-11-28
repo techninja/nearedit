@@ -51,7 +51,8 @@ export function creditStanding(license) {
     const line = `${facts.name}: no credit is required. This one is given all the same.`;
     return { standing: 'free', line, asks };
   }
-  return { standing: 'required', line: `${facts.name} requires this credit. ${gives}`, asks };
+  const line = `This credit is required by ${facts.name}. ${gives}`;
+  return { standing: 'required', line, asks };
 }
 
 /**

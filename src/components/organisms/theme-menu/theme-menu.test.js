@@ -1,10 +1,10 @@
 import { fixture, expect, waitUntil } from '@open-wc/testing';
+import { runCommand } from '#utils/commands/registry.js';
+import { shortcutLabels } from '#utils/keyboard/index.js';
 import { CATPPUCCIN_MOCHA, SOLARIZED_LIGHT } from '#utils/theme/testSchemes.js';
 import { closeThemeMenu, openThemeMenu } from '#utils/themeUi/menu.js';
 import { themeMenu } from '#utils/themeUi/menuState.js';
 import { settled, startThemes } from '#utils/themeUi/testPage.js';
-import { runCommand } from '#utils/commands/registry.js';
-import { shortcutLabels } from '#utils/keyboard/index.js';
 import '#organisms/app-editor-bar/index.js';
 import './theme-menu.js';
 
@@ -19,7 +19,6 @@ const press = (key, more = {}) =>
     new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more }),
   );
 const option = (el, id) => el.querySelector(`[data-entry="${id}"] [role="radio"]`);
-const entries = (el) => [...el.querySelectorAll('[data-entry]')].map((row) => row.dataset.entry);
 const focused = () => document.activeElement.closest('[data-entry]')?.dataset.entry;
 // Elements are compared as booleans: chai walks a whole element to describe a failure.
 const has = (el, selector) => el.querySelector(selector) !== null;
@@ -47,155 +46,87 @@ describe('theme-menu', () => {
     expect(button.getAttribute('aria-label')).to.equal(`Theme: follows the system (${ownName})`);
     expect(button.title).to.equal(`Theme: follows the system (${ownName}) (Alt+Shift+T)`);
     expect(button.getAttribute('aria-expanded')).to.equal('false');
+    expect(button.getAttribute('aria-haspopup')).to.equal('dialog');
     expect(has(el, '.theme-menu-panel')).to.equal(false);
   });
 
-  it('lists following the system and every theme, by its colours, the chosen one marked', async () => {
+  it('opens on the list of themes, the focus on the chosen one, the page as it was', async () => {
     const el = await opened({ library: LIBRARY, theme: 'midnight' });
-    expect(entries(el)).to.deep.equal([
-      ...['system', 'studio', 'daylight', 'midnight', 'paper', 'contrast'],
-      ...['catppuccin-mocha', 'solarized-light'],
-    ]);
-    expect(option(el, 'system').textContent).to.contain('Follow the system');
-    expect(option(el, 'system').textContent).to.contain(`${ownName} now`);
-    const checked = [...el.querySelectorAll('[aria-checked="true"]')];
-    expect(checked.map((radio) => radio.closest('[data-entry]').dataset.entry)).to.deep.equal([
-      'midnight',
-    ]);
-    expect(focused()).to.equal('midnight', 'the focus starts on the chosen theme');
-    expect(el.querySelector('[data-entry="solarized-light"] theme-swatch').colors.bg).to.equal(
-      '#fdf6e3',
-    );
+    expect(el.querySelector('.theme-menu-panel').getAttribute('role')).to.equal('dialog');
+    expect(el.querySelector('.theme-menu-panel').getAttribute('aria-label')).to.equal('Theme');
+    expect(el.querySelectorAll('theme-list [role="radio"]').length).to.equal(8);
+    expect(focused()).to.equal('midnight');
+    expect(page.shown()).to.equal('midnight', 'opening changes nothing on the page');
     expect(el.querySelector('.theme-menu-button').getAttribute('aria-label')).to.equal(
       'Theme: Midnight',
     );
-    expect(el.querySelector('[role="radiogroup"]').getAttribute('aria-label')).to.equal('Theme');
-    expect(page.shown()).to.equal('midnight', 'opening changes nothing on the page');
+    expect(el.querySelector('.theme-menu-button').getAttribute('aria-expanded')).to.equal('true');
+    expect(has(el, '.theme-menu-import')).to.equal(true);
   });
 
-  it('tries a theme on the page while the keyboard is on it, and puts the real one back', async () => {
-    const el = await opened({ theme: other });
-    option(el, own).focus();
-    expect(page.shown()).to.equal(own);
-    press('End');
-    expect(focused()).to.equal('contrast');
-    expect(page.shown()).to.equal('contrast');
-    press('ArrowDown');
-    expect(focused()).to.equal('system', 'the arrows wrap');
-    press('ArrowDown');
-    press('ArrowDown');
-    expect(focused()).to.equal('daylight');
-    expect(page.shown()).to.equal('daylight');
-    el.querySelector('.theme-menu-import').focus();
-    expect(page.shown()).to.equal(other, 'leaving the themes puts the chosen one back');
-    expect(page.stored()).to.equal(other);
+  it('waits for the library before the focus goes to a chosen library theme', async () => {
+    const el = await opened({ library: LIBRARY, theme: 'solarized-light' });
+    await settled(60);
+    expect(focused()).to.equal('solarized-light');
+    expect(page.shown()).to.equal('solarized-light', 'no other theme was tried on the way');
   });
 
-  it('tries a theme of the library with its own colours', async () => {
-    const el = await opened({ library: LIBRARY });
-    option(el, 'solarized-light').focus();
-    await waitUntil(() => page.shown() === 'solarized-light');
-    expect(getComputedStyle(document.documentElement).getPropertyValue('--color-bg')).to.equal(
-      '#fdf6e3',
-    );
-    expect(page.kept()).to.equal(null, 'nothing is kept for a theme that is only tried');
+  it('closes on Escape: what was tried leaves the page, the focus goes back', async () => {
+    const el = await opened();
+    option(el, other).focus();
+    expect(page.shown()).to.equal(other);
     press('Escape');
     expect(page.shown()).to.equal(own);
     await settled(40);
     expect(has(el, '.theme-menu-panel')).to.equal(false);
     expect(focusIsOn(el, '.theme-menu-button')).to.equal(true);
+    expect(page.stored() === undefined).to.equal(true);
   });
 
-  it('tries the theme under the mouse, and stops when the mouse leaves the list', async () => {
+  it('closes when a theme is chosen, and names it on the button', async () => {
     const el = await opened();
-    const move = (more) =>
-      new PointerEvent('pointermove', { pointerType: 'mouse', bubbles: true, ...more });
-    option(el, other).dispatchEvent(move({ movementX: 0, movementY: 0 }));
-    expect(page.shown()).to.equal(own, 'a pointer that has not moved tries nothing');
-    option(el, other).dispatchEvent(move({ movementX: 2, movementY: 1 }));
-    expect(focused()).to.equal(other);
-    expect(page.shown()).to.equal(other);
-    option(el, own).dispatchEvent(
-      new PointerEvent('pointermove', { pointerType: 'touch', bubbles: true, movementY: 9 }),
-    );
-    expect(page.shown()).to.equal(other, 'a finger scrolling the list tries nothing');
-    el.querySelector('.theme-menu-list').dispatchEvent(
-      new PointerEvent('pointerleave', { pointerType: 'mouse' }),
-    );
-    expect(page.shown()).to.equal(own);
-    expect(focusIsOn(el, '.theme-menu-panel')).to.equal(true);
-  });
-
-  it('chooses a theme: it stays, it is stored, the menu closes', async () => {
-    const el = await opened();
-    option(el, other).focus();
     option(el, other).click();
     await waitUntil(() => !themeMenu.get().open);
-    await settled();
+    await settled(40);
     expect(page.shown()).to.equal(other);
     expect(page.stored()).to.equal(other);
     expect(has(el, '.theme-menu-panel')).to.equal(false);
     expect(focusIsOn(el, '.theme-menu-button')).to.equal(true);
-  });
-
-  it('keeps a chosen library theme in the browser, for a next load without a flash', async () => {
-    const el = await opened({ library: LIBRARY });
-    option(el, 'catppuccin-mocha').click();
-    await waitUntil(() => !themeMenu.get().open);
-    await settled();
-    expect(page.stored()).to.equal('catppuccin-mocha');
-    expect(page.kept().id).to.equal('catppuccin-mocha');
-    expect(page.kept().variables['--color-bg']).to.equal('#1e1e2e');
-    expect(page.shown()).to.equal('catppuccin-mocha');
-  });
-
-  it('follows the system again', async () => {
-    const el = await opened({ theme: other });
-    expect(page.shown()).to.equal(other);
-    option(el, 'system').focus();
-    expect(page.shown()).to.equal(own, 'what the system gives is tried');
-    option(el, 'system').click();
-    await waitUntil(() => !themeMenu.get().open);
-    await settled();
-    expect(page.stored()).to.equal('system');
-    expect(page.shown()).to.equal(own);
-  });
-
-  it('offers every theme as a file, and removing only for themes of the library', async () => {
-    const el = await opened({ library: LIBRARY });
-    const link = el.querySelector('[data-entry="studio"] a');
-    expect(link.getAttribute('href')).to.equal('/api/themes/studio/tokens');
-    expect(link.download).to.equal('studio.tokens.json');
-    expect(link.getAttribute('aria-label')).to.equal('Download Studio as a file');
-    expect(has(el, '[data-entry="studio"] .theme-menu-remove')).to.equal(false);
-    expect(has(el, '[data-entry="system"] a')).to.equal(false);
-    const remove = el.querySelector('[data-entry="solarized-light"] .theme-menu-remove');
-    expect(remove.getAttribute('aria-label')).to.equal('Remove Solarized Light from the library');
-    // Tab stops on one theme, and on the buttons of the row one is on.
-    option(el, 'solarized-light').focus();
-    await settled(40);
-    const stops = [...el.querySelectorAll('.theme-menu-list [tabindex="0"]')];
-    expect(stops.map((stop) => stop.closest('[data-entry]').dataset.entry)).to.deep.equal(
-      Array(3).fill('solarized-light'),
+    expect(el.querySelector('.theme-menu-button').getAttribute('aria-label')).to.contain('Theme: ');
+    expect(el.querySelector('.theme-menu-button').getAttribute('aria-label')).to.not.contain(
+      'follows',
     );
   });
 
-  it('removes a theme of the library after asking', async () => {
+  it('keeps Tab inside, stopping on one theme and the buttons of its row', async () => {
     const el = await opened({ library: LIBRARY });
-    el.querySelector('[data-entry="solarized-light"] .theme-menu-remove').click();
-    expect(await page.answer(false)).to.equal('Remove “Solarized Light” from the library?');
-    expect(entries(el)).to.include('solarized-light');
     option(el, 'solarized-light').focus();
-    press('Delete');
-    await page.answer(true);
-    await waitUntil(() => !entries(el).includes('solarized-light'));
-    expect(page.server.library['solarized-light']).to.equal(undefined);
-    expect(el.querySelector('.theme-menu-said').textContent).to.equal('Removed “Solarized Light”.');
-    await settled(60);
-    expect(el.contains(document.activeElement)).to.equal(true, 'the focus stays in the menu');
+    await settled(40);
+    el.querySelector('.theme-menu-import').focus();
+    await settled(40);
+    const forward = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    document.activeElement.dispatchEvent(forward);
+    expect(forward.defaultPrevented).to.equal(true, 'from the last control Tab goes around');
+    expect(focused()).to.equal('system', 'to the chosen theme, not to the first button there is');
+    press('Tab', { shiftKey: true });
+    expect(focusIsOn(el, '.theme-menu-import')).to.equal(true);
+    press('ArrowDown');
+    expect(focused()).to.equal('system', 'an arrow outside the themes goes to the chosen one');
   });
 
-  it('falls back and says so when the chosen theme was deleted elsewhere', async () => {
+  it('keeps what is typed in it from the editor’s shortcuts', async () => {
+    const el = await opened();
+    let reached = 0;
+    const count = () => (reached += 1);
+    window.addEventListener('keydown', count);
+    press('s');
+    press('Delete');
+    window.removeEventListener('keydown', count);
+    expect(reached).to.equal(0);
+    expect(has(el, '.theme-menu-panel')).to.equal(true);
+  });
+
+  it('says so when the chosen theme was deleted elsewhere, and follows the system', async () => {
     page = startThemes({ library: LIBRARY, theme: 'solarized-light' });
     const el = await fixture(`<theme-menu></theme-menu>`);
     await waitUntil(() => page.shown() === 'solarized-light');
@@ -211,35 +142,41 @@ describe('theme-menu', () => {
     expect(option(el, 'system').getAttribute('aria-checked')).to.equal('true');
   });
 
-  it('still offers the built-in themes when the library cannot be read', async () => {
-    const el = await opened({ down: true });
-    expect(entries(el)).to.deep.equal([
-      'system',
-      'studio',
-      'daylight',
-      'midnight',
-      'paper',
-      'contrast',
+  it('finds out on a page load that the chosen theme is gone', async () => {
+    page = startThemes({ theme: 'removed-by-hand' });
+    await fixture(`<theme-menu></theme-menu>`);
+    await waitUntil(() => page.stored() === 'system');
+    expect(page.toasts()).to.deep.equal([
+      'The theme “removed-by-hand” is no longer in the library',
     ]);
-    expect(el.querySelector('.theme-menu-note[role="alert"]').textContent).to.contain(
-      'could not be read: No library',
-    );
-    option(el, other).click();
-    await waitUntil(() => !themeMenu.get().open);
-    expect(page.shown()).to.equal(other);
+    expect(page.shown()).to.equal(own);
   });
 
-  it('opens from the command, closes on Escape and on a click outside, and takes a dropped file', async () => {
+  it('goes to bringing a theme in, and back with Escape', async () => {
+    const el = await opened();
+    el.querySelector('.theme-menu-import').click();
+    await waitUntil(() => has(el, 'theme-import .theme-import-drop'));
+    expect(el.querySelector('.theme-menu-panel').getAttribute('aria-label')).to.equal(
+      'Import a theme',
+    );
+    expect(has(el, 'theme-list')).to.equal(false);
+    await settled(40);
+    press('Escape');
+    await waitUntil(() => has(el, 'theme-list'));
+    await settled(40);
+    expect(themeMenu.get().open).to.equal(true, 'one level back, not out');
+    expect(focusIsOn(el, '.theme-menu-import')).to.equal(true);
+  });
+
+  it('closes on a click outside, and looks at a file dropped on the page behind it', async () => {
     page = startThemes();
     const el = await fixture(`<theme-menu></theme-menu>`);
     openThemeMenu();
-    await waitUntil(() => el.querySelector('[role="radio"]'));
-    await settled(40);
-    expect(focused()).to.equal('system');
+    await waitUntil(() => has(el, '[role="radio"]'));
     el.querySelector('.theme-menu-backdrop').click();
     expect(themeMenu.get().open).to.equal(false);
     openThemeMenu();
-    await waitUntil(() => el.querySelector('.theme-menu-panel'));
+    await waitUntil(() => has(el, '.theme-menu-backdrop'));
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(new File([SOLARIZED_LIGHT], 'solarized-light.yaml'));
     const over = new DragEvent('dragover', { dataTransfer, bubbles: true, cancelable: true });
@@ -248,14 +185,42 @@ describe('theme-menu', () => {
     el.querySelector('.theme-menu-backdrop').dispatchEvent(
       new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }),
     );
-    await waitUntil(() => el.querySelector('.theme-import-name'));
-    expect(el.querySelector('.theme-import-name').value).to.equal('Solarized Light');
-    expect(el.querySelector('.theme-menu-panel').getAttribute('aria-label')).to.equal(
-      'Import a theme',
-    );
+    await waitUntil(() => has(el, 'theme-trial .theme-trial-name'));
+    expect(el.querySelector('.theme-trial-name').value).to.equal('Solarized Light');
+    expect(page.shown()).to.not.equal(own);
     expect(has(el, '.theme-menu-backdrop')).to.equal(false, 'the page can be used while it shows');
+    // While one file is on trial, another dropped anywhere on the page takes its place.
+    const next = new DataTransfer();
+    next.items.add(new File([CATPPUCCIN_MOCHA], 'catppuccin.yaml'));
+    const dropped = new DragEvent('drop', { dataTransfer: next, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(dropped);
+    expect(dropped.defaultPrevented).to.equal(true, 'the browser does not open the file');
+    await waitUntil(() => el.querySelector('.theme-trial-name')?.value === 'Catppuccin Mocha');
     closeThemeMenu();
     expect(page.shown()).to.equal(own);
+  });
+
+  it('leaves alone what is dragged for another purpose, and every drop while it is closed', async () => {
+    page = startThemes();
+    const el = await fixture(`<theme-menu></theme-menu>`);
+    const file = new DataTransfer();
+    file.items.add(new File([SOLARIZED_LIGHT], 'solarized-light.yaml'));
+    const closed = new DragEvent('drop', { dataTransfer: file, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(closed);
+    expect(closed.defaultPrevented).to.equal(false, 'closed: not the menu’s business');
+    openThemeMenu();
+    await waitUntil(() => has(el, '[role="radio"]'));
+    const clip = new DataTransfer();
+    clip.setData('application/x-nearedit-media', '{}');
+    clip.setData('text/plain', 'https://example.com/picture');
+    const own = new DragEvent('drop', { dataTransfer: clip, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(own);
+    expect(own.defaultPrevented).to.equal(false, 'something of the editor’s own is no theme');
+    const taken = new DragEvent('drop', { dataTransfer: file, bubbles: true, cancelable: true });
+    document.body.addEventListener('drop', (event) => event.preventDefault(), { once: true });
+    document.body.dispatchEvent(taken);
+    await settled(40);
+    expect(themeMenu.get().view).to.equal('list', 'a drop another part of the page took');
   });
 
   it('sits in the editor bar with its shortcut, and the command opens it there', async () => {

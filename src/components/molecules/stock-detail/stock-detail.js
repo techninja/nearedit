@@ -10,7 +10,8 @@
  */
 
 import { define, dispatch, html } from 'hybrids';
-import { itemKey, limitedLine, waitSeconds } from '#utils/stockUi/finderModel.js';
+import { limitedLine, waitSeconds } from '#utils/stockUi/finderLines.js';
+import { itemKey } from '#utils/stockUi/finderModel.js';
 import { licenseMark } from '#utils/stockUi/licenseMarks.js';
 import '#atoms/app-icon/app-icon.js';
 import '#atoms/stock-mark/stock-mark.js';

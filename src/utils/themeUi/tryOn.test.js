@@ -153,7 +153,7 @@ describe('the library', () => {
     page = testPage({ library: LIBRARY });
     await loadThemes();
     const no = removeLibraryTheme('solarized-light');
-    assert.equal(await page.answer(false), 'Remove “Solarized Light” from the library?');
+    assert.equal(await page.answer(false), 'Remove “Solarized Light”?');
     assert.equal(await no, false);
     assert.ok(page.server.library['solarized-light']);
     const yes = removeLibraryTheme('solarized-light');

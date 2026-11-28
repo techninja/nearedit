@@ -78,6 +78,58 @@ And a few that are specific to NearEdit:
   configured. Never make a network service a hard requirement.
 - **Paths are untrusted.** Any path that arrives in a request goes through
   `src/api/lib/paths.js`.
+- **Every colour comes from the theme.** Nothing in the interface paints
+  with a colour of its own — see [Colour](#colour).
+
+## Colour
+
+Everything the interface paints with comes from the theme
+([THEMES.md](docs/app-spec/THEMES.md)), so any theme — also one imported
+from somebody's scheme — changes all of it. `tests/theme/colors.test.js`
+fails for a hex value, a colour function or a colour's name written into a
+stylesheet or a script under `src/`, and for a `--color-*` property no
+theme sets.
+
+### A component may
+
+- paint with the theme's custom properties, mix them
+  (`color-mix(in srgb, var(--color-danger) 10%, transparent)`), and use
+  `transparent` and `currentcolor`;
+- on a canvas, ask the palette (`src/utils/timeline/palette.js`), which
+  reads the same properties and is read again when the theme changes;
+- on a picture — the preview, a thumbnail, a recording — use the few fixed
+  colours of `src/styles/picture.css`: the frame of a picture and the plain
+  marks over it (a box, its handles, safe areas, the timecode) look the
+  same in every theme. A mark that says *chosen*, *snapped* or *focused*
+  keeps the theme's colour there, with `--picture-edge` around it;
+- dim what cannot be used with `opacity: var(--opacity-dim)`
+  (`src/styles/states.css`) — the one strength at which a dimmed control
+  still reads (about 3:1).
+
+### A component may not
+
+- write a colour of its own, or ask which theme is showing — only whether
+  it is light or dark (`[data-scheme='dark']`);
+- put an ink on a ground it was not made for. A theme promises the pairs
+  of THEMES.md § Validation and no others:
+
+| On | Write with |
+| -- | ---------- |
+| the ground, a surface, the quiet fill | `--color-text`, `--color-text-muted`; the accent and the status colours on the ground and a surface only |
+| the strong fill — pressed, chosen | `--color-text`; an icon may take `--color-primary` |
+| the accent, a red or an amber button | `--color-text-inverse` |
+| a clip colour, the marker, a pill on a clip (`--color-clip-shade`) | `--color-clip-text` |
+| a fill of the clip label colour | `--color-clip-text-inverse` |
+| the warning colour | `--color-on-warning` |
+| a tint of any hue (`color-mix(… 10% …)`) | `--color-text` — the hue goes on the icon, a border or an edge; written on its own tint it reads at 3.5:1 in the light themes |
+| a colour the document gives (a clip's own, a marker's) | black or white, whichever reads: `labelInk` in `src/utils/timeline/draw/clipFace.js` |
+
+- mark the keyboard's focus with a fill or a glow alone: it is a ring,
+  `outline: 2px solid var(--color-focus)`.
+
+A new place where a colour must be written — a picture's own colours, a
+default of the document — goes into `tests/theme/colorAllow.js`, with its
+reason.
 
 ## Tests
 

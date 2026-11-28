@@ -8,7 +8,7 @@
  */
 
 import { html } from 'hybrids';
-import { limitedLine, waitSeconds } from './finderModel.js';
+import { limitedLine, waitSeconds } from './finderLines.js';
 import * as on from './panelEvents.js';
 import { answer, providerNote } from './panelParts.js';
 import { currentProvider } from './providers.js';

@@ -10,6 +10,7 @@ import express from 'express';
 import { browseRouter } from './api/browse.js';
 import { cutoutRouter } from './api/cutout.js';
 import { directorRouter } from './api/director.js';
+import { generateRouter } from './api/generate.js';
 import { indexerRouter } from './api/indexer.js';
 import { intelligenceRouter } from './api/intelligence.js';
 import { jobsRouter } from './api/jobs.js';
@@ -64,6 +65,7 @@ const routers = [
   kitsRouter,
   themesRouter,
   stockRouter,
+  generateRouter,
 ];
 for (const router of routers) app.use('/api', router);
 app.use('/api', apiNotFound);

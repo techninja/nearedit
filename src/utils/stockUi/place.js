@@ -18,6 +18,9 @@ import { kenBurnsPreset, matchingPreset } from '#utils/inspector/kenBurns.js';
 /** How long a found picture shows, seconds: long enough for a slow move to read. */
 export const STILL_SECONDS = 5;
 
+/** Longest clip label taken from a picture's title, characters. */
+const LABEL_CHARS = 60;
+
 /** The slow moves, in the order they follow one another (`kenBurnsPreset` ids). */
 export const MOVES = Object.freeze(['zoom-in', 'pan-left', 'zoom-out', 'pan-right']);
 
@@ -89,7 +92,7 @@ export function trackAbovePicture(edl, span) {
 /**
  * Put a picture on the timeline with a slow move over it.
  * @param {Edl} edl
- * @param {{ filePath: string, type: string, filename?: string, source?: object|null }} media -
+ * @param {{ filePath: string, type: string, filename?: string, source?: any }} media -
  *   A media item (the `media` of `POST /stock/fetch`, or one of the bin)
  * @param {{ time?: number, trackId?: string, duration?: number, move?: string,
  *   autoCrossfade?: boolean }} [opts] - `time`: where it starts (0);
@@ -120,7 +123,10 @@ export function placePicture(edl, media, opts = {}) {
   if (!clipId) return nothing;
   const move = MOVES.includes(opts.move) ? opts.move : nextMove(edl, start);
   const kenBurns = kenBurnsPreset(move, edl.resolution);
-  const moved = updateClip(placed, clipId, { transform: { kenBurns } });
+  // On the timeline the picture is called what it is called, not what its file is.
+  const title = typeof media.source?.title === 'string' ? media.source.title.trim() : '';
+  const named = title ? { label: title.slice(0, LABEL_CHARS) } : {};
+  const moved = updateClip(placed, clipId, { ...named, transform: { kenBurns } });
   const { clip } = findClip(moved, clipId);
   return {
     ...{ edl: moved, clipId, trackId: target.trackId, move },

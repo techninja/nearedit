@@ -45,7 +45,7 @@ import { riserInto, tuned } from './soundParts.js';
  */
 
 /** How loud the clips are: effects sit under a score, accents under the effects. */
-export const LEVELS = Object.freeze({ whoosh: 0.5, accent: 0.4, sting: 0.55 });
+export const LEVELS = Object.freeze({ whoosh: 0.63, accent: 0.5, sting: 0.6 });
 /** The accent a title arrives with, by its animation. */
 const ACCENTS = { scale: 'pop', typewriter: 'tick', fade: 'chime', blur: 'chime', none: 'thud' };
 /** How bright a transition's whoosh is: a fade is soft, a wipe has an edge. */

@@ -21,7 +21,9 @@
 @import '../components/organisms/job-tray/job-tray.css';
 
 /* Themes */
+@import '../components/molecules/theme-list/theme-list.css';
 @import '../components/molecules/theme-import/theme-import.css';
+@import '../components/molecules/theme-trial/theme-trial.css';
 @import '../components/organisms/theme-menu/theme-menu.css';
 
 /* Projects and adaptations */

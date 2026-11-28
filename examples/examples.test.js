@@ -13,7 +13,10 @@ import { fileURLToPath } from 'node:url';
  */
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-/** `songs`: the music clips of an example — songs for the synth, rendered on demand. */
+/**
+ * `songs`: the music clips of an example — songs for the synth, rendered on demand.
+ * @type {{ file: string, clips: number, time: number, songs: number, path?: string }[]}
+ */
 const EXAMPLES = [
   { file: 'made-from-nothing/made-from-nothing.json', clips: 36, time: 12, songs: 11 },
   { file: 'falling-logos/falling-logos.json', clips: 3, time: 3, songs: 0 },
@@ -43,21 +46,26 @@ describe('examples through the command line', () => {
   let dir;
   before(() => {
     dir = mkdtempSync(join(tmpdir(), 'nearedit-examples-'));
-    for (const folder of new Set(EXAMPLES.map(({ file }) => dirname(file)))) {
-      // The documents and the pictures they draw; never a rendering somebody left beside them.
-      cpSync(join(ROOT, 'examples', folder), join(dir, folder), {
+    EXAMPLES.forEach((example, i) => {
+      // A copy of its folder for every example — documents that share a song would
+      // share its rendering: the documents and the pictures they draw, never a
+      // rendering somebody left beside them.
+      const folder = dirname(example.file);
+      cpSync(join(ROOT, 'examples', folder), join(dir, String(i), folder), {
         recursive: true,
         filter: (from) => !from.includes('.nearedit'),
       });
-    }
+      example.path = join(dir, String(i), example.file);
+    });
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  for (const { file, clips, time, songs } of EXAMPLES) {
+  for (const example of EXAMPLES) {
+    const { file, clips, time, songs } = example;
     const NOT_YET = /warning .*music clip not rendered yet: "nearedit render" and "frame"/g;
 
     it(`${file} is valid`, () => {
-      const { code, out, err } = nearedit('validate', join(dir, file));
+      const { code, out, err } = nearedit('validate', example.path);
       assert.equal(code, 0, err);
       assert.match(out, new RegExp(`valid — .*, ${clips} clips`));
       // Its songs wait to be rendered — said once each — and nothing else is amiss.
@@ -68,15 +76,15 @@ describe('examples through the command line', () => {
 
     it(`${file} draws a frame${songs ? ', rendering its music first' : ''}`, () => {
       const png = join(dir, `${basename(file, '.json')}.png`);
-      const { code, err } = nearedit('frame', join(dir, file), '--time', String(time), '-o', png);
+      const { code, err } = nearedit('frame', example.path, '--time', String(time), '-o', png);
       assert.equal(code, 0, err);
       assert.ok(statSync(png).size > 20000, 'the frame is not an empty picture');
-      const music = join(dir, dirname(file), '.nearedit', 'music');
+      const music = join(dirname(example.path), '.nearedit', 'music');
       if (!songs) return assert.equal(existsSync(music), false);
       const renderings = readdirSync(music).filter((name) => name.endsWith('.wav'));
-      assert.ok(renderings.length >= 1 && renderings.length <= songs, `${renderings.length}`);
+      assert.equal(renderings.length, songs, 'one rendering for every song');
       // With its music rendered the document has nothing left to say.
-      const { out, err: warned } = nearedit('validate', join(dir, file));
+      const { out, err: warned } = nearedit('validate', example.path);
       assert.doesNotMatch(out + warned, /warning/i);
     });
   }

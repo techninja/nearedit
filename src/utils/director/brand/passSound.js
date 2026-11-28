@@ -10,8 +10,8 @@
  */
 
 import { coverTime } from '#utils/brand/index.js';
-import { deleteClips, newClipIds, updateSong } from '#utils/edl/index.js';
-import { sfxSong } from '#utils/music/sfx/index.js';
+import { deleteClips, isMusicClip, newClipIds, updateSong } from '#utils/edl/index.js';
+import { SFX_INTENT, sfxSong } from '#utils/music/sfx/index.js';
 import { MARKS, marked } from './marks.js';
 import { markedSound, put } from './passSoundTrack.js';
 import { kitSound } from './sound.js';
@@ -21,7 +21,7 @@ export { markedSound } from './passSoundTrack.js';
 /** @typedef {import('./pass.js').PassState} PassState */
 
 /** How loud the pass's sounds are: under a score, and under a voice. */
-export const SOUND_LEVELS = Object.freeze({ sting: 0.55, whoosh: 0.5 });
+export const SOUND_LEVELS = Object.freeze({ sting: 0.6, whoosh: 0.63 });
 /** Shortest and longest whoosh under a stinger, seconds. */
 const WHOOSH = [0.3, 2];
 
@@ -51,12 +51,30 @@ function sting(state, sound) {
 }
 
 /**
+ * @param {import('#utils/edl/types.js').Edl} edl
+ * @param {number} time
+ * @returns {boolean} Whether a sound effect that is not the pass's own plays at a time
+ */
+function soundsAt(edl, time) {
+  return edl.tracks.some((track) =>
+    track.clips.some(
+      (clip) =>
+        clip.intent === SFX_INTENT &&
+        isMusicClip(clip) &&
+        clip.timelineStart <= time + 1e-6 &&
+        clip.timelineEnd > time,
+    ),
+  );
+}
+
+/**
  * A whoosh under every stinger, loudest where the stinger covers the frame.
  * @param {PassState} state
  */
 function whooshes(state) {
   const frame = 1 / (Number(state.doc.fps) || 30);
   const wanted = new Set();
+  let heard = 0;
   for (const { clip } of marked(state.doc, MARKS.stinger)) {
     const { timelineStart: time, timelineEnd } = clip;
     const what = 'Whoosh under the stinger';
@@ -70,6 +88,12 @@ function whooshes(state) {
     }
     // A whoosh is loudest half-way: twice the time to the cover puts that on the cut.
     const cover = coverTime(clip.element.design, timelineEnd - time);
+    // A cut that already has a sound effect on it — a motion piece's own whoosh —
+    // needs no second one.
+    if (soundsAt(state.doc, time + cover)) {
+      heard++;
+      continue;
+    }
     const length = Math.min(WHOOSH[1], Math.max(WHOOSH[0], cover * 2));
     const song = sfxSong('whoosh', { length, brightness: 0.6 });
     const before = state.doc;
@@ -77,6 +101,12 @@ function whooshes(state) {
     if (!put(state, air)) continue;
     newClipIds(before, state.doc).forEach((id) => wanted.add(id));
     state.log.push({ what, at: time, state: 'placed' });
+  }
+  if (heard) {
+    state.notes.push(
+      `${heard} stinger${heard === 1 ? ' covers a cut that has' : 's cover cuts that have'} a ` +
+        'sound effect already: no second whoosh there.',
+    );
   }
   const gone = markedSound(state.doc, MARKS.whoosh).filter(
     ({ clip, track }) => !wanted.has(clip.clipId) && !track.locked,

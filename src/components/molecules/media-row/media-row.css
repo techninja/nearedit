@@ -91,9 +91,10 @@ media-row {
     color: var(--color-success);
   }
 
+  /* Not there yet: the quiet text colour, undimmed — it has to read on a
+     chosen row's tint as well. */
   & .media-row-badge-missing {
     color: var(--color-text-muted);
-    opacity: var(--opacity-dim);
   }
 
   & .media-row-badge-unavailable {

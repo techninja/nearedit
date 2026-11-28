@@ -155,8 +155,10 @@ frontend code, markdown lint, `npm audit`.
 
 - One job per file. When a file nears 150 lines, split by responsibility.
 - Components: light DOM (`shadow: false`), co-located CSS, atomic tiers
-  (`atoms → molecules → organisms → pages`), design tokens from
-  `src/styles/tokens.css`.
+  (`atoms → molecules → organisms → pages`). Measures — spacing, type,
+  corners — come from `src/styles/tokens.css`; every colour comes from the
+  theme ([THEMES.md](THEMES.md)), and a test fails for one written
+  directly ([CONTRIBUTING.md](../../CONTRIBUTING.md#colour)).
 - Utilities never touch the store unless they are explicitly controllers.
 - Server routers stay thin; logic lives in the domain folder beside them.
 - No build step and no new runtime dependencies without a strong reason.

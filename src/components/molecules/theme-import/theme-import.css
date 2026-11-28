@@ -1,15 +1,15 @@
-/* Bringing a theme in from a file, inside the theme menu's panel. */
-theme-import {
+/* Bringing a theme in from a file: the first step, and the frame — title
+   bar, body, foot — it shares with the second, `<theme-trial>`. The bars
+   are the app's dialog bars (overlays.css), a little tighter. */
+theme-import,
+theme-trial {
   display: flex;
   flex-direction: column;
   min-height: 0;
 
-  & .theme-import-head {
-    display: flex;
-    align-items: center;
+  & .dialog-header {
     gap: var(--space-xs);
     padding: 0 var(--space-sm) var(--space-xs);
-    border-bottom: 1px solid var(--color-border);
   }
 
   & .theme-import-title {
@@ -20,18 +20,54 @@ theme-import {
 
   & .theme-import-body {
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: var(--space-sm);
-    min-height: 0;
     padding: var(--space-sm) var(--space-md);
-    overflow-y: auto;
   }
 
   & .theme-import-body p {
     margin: 0;
   }
 
+  & .theme-import-hint {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  & .theme-import-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  /* What a refusal lists. */
+  & .theme-import-lines {
+    margin: var(--space-xs) 0 0;
+    padding-left: var(--space-md);
+    font-size: var(--text-xs);
+  }
+
+  & .dialog-footer {
+    flex-wrap: wrap;
+    padding: var(--space-sm) var(--space-md) var(--space-xs);
+  }
+
+  & .dialog-footer .btn {
+    padding: var(--space-xs) var(--space-md);
+  }
+
+  & .theme-import-busy {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+}
+
+theme-import {
   & .theme-import-drop {
     display: flex;
     flex-direction: column;
@@ -51,6 +87,7 @@ theme-import {
     font-size: var(--text-xs);
   }
 
+  /* A file is over the page: this is where it lands. */
   & .theme-import-drop-over {
     border-color: var(--color-focus);
     border-style: solid;
@@ -58,147 +95,16 @@ theme-import {
     color: var(--color-text);
   }
 
-  & .theme-import-hint,
-  & .theme-import-live,
-  & .theme-import-naming {
-    color: var(--color-text-muted);
-    font-size: var(--text-xs);
-  }
-
-  & .theme-import-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-  }
-
   & .theme-import-text {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
   }
+}
 
-  & .theme-import-what {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-  }
-
-  & .theme-import-what p {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    color: var(--color-text-muted);
-    font-size: var(--text-xs);
-    overflow-wrap: anywhere;
-  }
-
-  & .theme-import-what strong {
-    color: var(--color-text);
-    font-size: var(--text-base);
-  }
-
-  & .theme-import-naming {
-    margin-top: calc(-1 * var(--space-xs));
-    overflow-wrap: anywhere;
-  }
-
-  & .theme-import-issue {
-    color: var(--color-danger);
-  }
-
-  & .theme-import-notes {
-    font-size: var(--text-xs);
-  }
-
-  & .theme-import-notes summary {
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    cursor: pointer;
-  }
-
-  & .theme-import-notes ul,
-  & .theme-import-alert ul {
-    margin: var(--space-xs) 0 0;
-    padding-left: var(--space-md);
-    color: var(--color-text-muted);
-  }
-
-  & .theme-import-notes li + li,
-  & .theme-import-alert li + li {
-    margin-top: 2px;
-  }
-
-  & .theme-import-moved {
-    padding-left: 0;
-    list-style: none;
-  }
-
-  & .theme-import-moved li {
-    display: grid;
-    grid-template-columns: 1fr auto auto auto auto auto;
-    align-items: center;
-    gap: var(--space-xs);
-  }
-
-  & .theme-import-moved code {
-    font-family: var(--font-mono);
-  }
-
-  & .theme-import-colour {
-    width: 0.875rem;
-    height: 0.875rem;
-    border: 1px solid var(--color-border);
-    border-radius: 2px;
-  }
-
-  /* Text on the ground with a red edge: it reads in any theme. */
-  & .theme-import-alert {
-    display: flex;
-    gap: var(--space-sm);
-    padding: var(--space-sm);
-    border: 1px solid var(--color-border);
-    border-left: 3px solid var(--color-danger);
-    border-radius: var(--radius-md);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-size: var(--text-xs);
-    overflow-wrap: anywhere;
-  }
-
-  & .theme-import-alert app-icon {
-    flex: none;
-    color: var(--color-danger);
-  }
-
-  & .theme-import-alert strong {
-    font-size: var(--text-sm);
-  }
-
-  & .theme-import-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: var(--space-sm) var(--space-md) var(--space-xs);
-    border-top: 1px solid var(--color-border);
-  }
-
-  & .theme-import-foot .btn {
-    padding: var(--space-xs) var(--space-md);
-  }
-
-  & .theme-import-foot .btn-ghost {
-    padding-right: var(--space-xs);
-    padding-left: var(--space-xs);
-  }
-
-  & .theme-import-busy {
-    display: inline-flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--space-xs);
-    min-width: 0;
-    color: var(--color-text-muted);
-    font-size: var(--text-xs);
+/* Nothing is dragged on a touch screen: only the button to pick a file. */
+@media (hover: none) {
+  theme-import .theme-import-drop p,
+  theme-import .theme-import-drop app-icon {
+    display: none;
   }
 }

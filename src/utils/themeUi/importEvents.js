@@ -1,7 +1,7 @@
 /**
- * What bringing a theme in does when it is used (`<theme-import>`):
- * picking a file, pasting its text, naming the theme, keeping it or
- * leaving.
+ * What bringing a theme in does when it is used (`<theme-import>`, then
+ * `<theme-trial>`): picking a file, pasting its text, naming the theme,
+ * keeping it or leaving.
  * @module utils/themeUi/importEvents
  */
 
@@ -10,32 +10,24 @@ import { themeImport } from './importState.js';
 import { closeThemeMenu } from './menu.js';
 
 /**
+ * What both steps have: `<theme-import>` and `<theme-trial>`.
  * @typedef {Object} ThemeImportProps
  * @property {import('./importState.js').ThemeImportState} state
  * @property {import('./menuState.js').ThemeMenuState} menu
- * @property {string} step - Internal: follows `state.step`
  * @property {boolean} entered - Internal: moves the focus in when it appears
  * @typedef {ThemeImportProps & HTMLElement} ThemeImportHost
  */
 
 /**
- * Move the focus to where this step begins.
+ * A step appeared: the focus goes to where it begins.
  * @param {HTMLElement} host
+ * @returns {() => void} disconnect
  */
-export function focusStart(host) {
+export function connectStep(host) {
   requestAnimationFrame(() => {
     /** @type {HTMLElement|null} */ (host.querySelector('[data-autofocus]'))?.focus();
   });
-}
-
-/**
- * The step changed (a file was read, or refused): the focus follows.
- * @param {ThemeImportHost} host
- * @param {string} step
- * @param {string|undefined} was
- */
-export function handleStep(host, step, was) {
-  if (was !== undefined && step !== was) focusStart(host);
+  return () => {};
 }
 
 /** Back to the list of themes; the page goes back to the chosen theme. */
@@ -44,10 +36,18 @@ export function handleCancel() {
 }
 
 /**
+ * While the server is asked, the buttons stay as they are — a button that
+ * is switched off loses the focus — and a second press does nothing.
+ * @returns {boolean}
+ */
+const busy = () => Boolean(themeImport.get().busy);
+
+/**
  * "Choose a file…": open the system's file picker.
  * @param {ThemeImportHost} host
  */
 export function handlePick(host) {
+  if (busy()) return;
   /** @type {HTMLInputElement|null} */ (host.querySelector('.theme-import-file'))?.click();
 }
 
@@ -87,7 +87,7 @@ export function handlePaste(_host, event) {
 
 /** "Try it": look at the text in the field. */
 export function handleTryPasted() {
-  tryText(themeImport.get().pasted);
+  if (!busy()) tryText(themeImport.get().pasted);
 }
 
 /**
@@ -100,7 +100,7 @@ export function handleName(_host, event) {
 
 /** "Keep": store the theme and use it; the menu closes. */
 export async function handleKeep() {
-  if (await keepImported()) closeThemeMenu();
+  if (!busy() && (await keepImported())) closeThemeMenu();
 }
 
 /**

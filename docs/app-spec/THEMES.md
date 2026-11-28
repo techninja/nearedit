@@ -119,8 +119,8 @@ What follows from the roles and is never written by hand (`DERIVED`,
 | `--color-clip-shade` | The pill under a badge on a clip | Black at 55% under light clip labels, white at 65% under dark ones |
 | `--color-clip-text-inverse` | Letters on a fill of the clip label colour | Black or white, whichever reads on it |
 
-`--color-stage` and the last four are **new names**: components do not use
-them yet (see [For component authors](#for-component-authors)).
+`--color-stage` and the last four came with themes; where each is used is
+under [For component authors](#for-component-authors).
 
 ## The file
 
@@ -284,16 +284,18 @@ Every bar — home, a project, the editor, the not-found page — has the
 **theme menu**: a button with a sun while the theme showing is light and
 a moon while it is dark. In the editor the command *Switch theme…*
 (`theme.switch`, `Alt+Shift+T` in both keymaps, in the shortcuts list)
-opens it. The interface is `src/utils/themeUi/` with `<theme-menu>`,
-`<theme-import>` and `<theme-swatch>`.
+opens it. The interface is `src/utils/themeUi/` with `<theme-menu>` (the
+button and its panel), `<theme-list>`, `<theme-import>`, `<theme-trial>`
+and `<theme-swatch>`.
 
 **The list**: *Follow the system* — saying which theme that is right now
 — the built-in themes, then *Your library*. Each theme is shown by its
 own colours (the `swatches` of `GET /themes`, as a miniature: ground,
 a panel with letters, the accent, three clips), its name and its scheme;
-the chosen one is checked. The built-in themes come from the model the
-page has, so the menu has them before the list arrives and when the
-library cannot be read.
+the chosen one is checked, and a theme whose file has an error is
+marked. The built-in themes come from the model the page has, so the
+menu has them before the list arrives and when the library cannot be
+read.
 
 | What one does | What happens |
 | ------------- | ------------ |
@@ -306,11 +308,13 @@ library cannot be read.
 
 One theme is tried at a time — the one the focus is on; the mouse moving
 over a row takes the focus there. A finger scrolling the list tries
-nothing: on a touch screen a tap chooses.
+nothing: on a touch screen a tap chooses. When the menu closes the focus
+goes back to where it was — to the page itself when the shortcut opened
+it, so the next key is the editor's again.
 
 **Import a theme…** takes a Base16 scheme (YAML or JSON) or a Design
-Tokens file: dropped on the menu or anywhere on the page behind it,
-picked, or pasted as text (pasting looks at it straight away).
+Tokens file: dropped anywhere on the page while the menu is open, picked,
+or pasted as text (pasting looks at it straight away).
 
 1. The text goes to `POST /themes/import` without `store`. A text that is
    neither kind of file is refused in the server's words, made into
@@ -337,9 +341,9 @@ so.
 
 For authors: an element whose tag starts like a table's (`<theme-…>`,
 `<track-…>`) must not be followed by expressions in the same hybrids
-template — the template is then compiled in table mode and expressions in
-attributes break. `swatch.js` holds `<theme-swatch>` in a template of its
-own for that reason.
+template — the template may then be compiled in table mode, and
+expressions in attributes break. `swatch.js` holds `<theme-swatch>` in a
+template of its own for that reason.
 
 ## In the page
 
@@ -467,12 +471,16 @@ A Base16 scheme needs no file of its own making:
 
 ## For component authors
 
-- Paint with the custom properties above; a colour written into a
-  stylesheet or a drawing routine does not follow the theme.
+- Paint with the custom properties above. A colour written into a
+  stylesheet or a drawing routine does not follow the theme, and
+  `tests/theme/colors.test.js` fails for one.
 - Ask for the scheme (`[data-scheme='dark']`), not for a theme.
-- One ink (`--color-clip-text`) is drawn on every clip colour, and it may
-  be dark. A pill or badge drawn over a clip takes `--color-clip-shade`
-  under letters in the clip label colour; letters on a fill of that colour
-  take `--color-clip-text-inverse`; letters on the warning colour take
-  `--color-on-warning`; the glow of a focused field is
-  `--color-focus-halo`; the preview's surround is `--color-stage`.
+- Each ink has its grounds: `--color-clip-text` on a clip colour and on
+  `--color-clip-shade` (the pill of a badge on a clip),
+  `--color-clip-text-inverse` on a fill of the label colour,
+  `--color-on-warning` on the warning colour, `--color-text` on a tint of
+  any hue. The preview's surround is `--color-stage`; the glow of a
+  focused field is `--color-focus-halo`.
+- What lies on a picture is not the theme's: `src/styles/picture.css`.
+- All of it — what a component may do with colour and what it may not —
+  is in [CONTRIBUTING.md](../../CONTRIBUTING.md#colour).

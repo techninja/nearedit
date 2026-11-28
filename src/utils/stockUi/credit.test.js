@@ -87,7 +87,8 @@ describe('the Credit form', () => {
 
 describe('what the Credit group says', () => {
   it('says plainly when a licence requires the credit', () => {
-    assert.match(creditStanding('cc-by-4.0').line, /^CC BY 4\.0 requires this credit\./);
+    assert.match(creditStanding('cc-by-4.0').line, /^This credit is required by CC BY 4\.0\./);
+    assert.match(creditStanding('nasa').line, /required by NASA media guidelines\./);
     assert.equal(creditStanding('cc-by-4.0').standing, 'required');
     assert.equal(creditStanding('cc0-1.0').standing, 'free');
     assert.match(creditStanding('public-domain').line, /no credit is required/);
@@ -159,6 +160,7 @@ describe('the credits card', () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     assert.deepEqual(getSelection(), [clipId]);
     assert.deepEqual(cardInfo(), { owed: 2, cards: 1, stale: false });
+    assert.equal(creditSubject({ refs: [{ clip: card }] }), null, 'the card itself owes nothing');
     assert.match(placeCreditsCard().message, /up to date: 2 credits/);
     // The tile of the Create tab, and a drop on the timeline, place the card too.
     assert.equal(addElementItem('credits').clipId, clipId, 'no second card');

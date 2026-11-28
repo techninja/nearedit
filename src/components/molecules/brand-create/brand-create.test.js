@@ -2,8 +2,11 @@ import { fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
 import { brandDialog, closeBrandDialog } from '#utils/brandUi/dialogState.js';
 import { kitState, standIn } from '#utils/brandUi/kitState.js';
 import { elementDoc, kitOf } from '#utils/brandUi/testkit.js';
+import { addElementItem } from '#utils/brandUi/addElement.js';
 import { CREATE_DRAG_TYPE, draggedPayload, endDrag } from '#utils/create/dragTypes.js';
-import { getDoc, loadDoc, undo } from '#utils/editor/session.js';
+import { creditCards, setCredit } from '#utils/edl/index.js';
+import { testClip, testEdl } from '#utils/edl/testkit.js';
+import { edit, getDoc, loadDoc, undo } from '#utils/editor/session.js';
 import { settle } from '#utils/ui/testing/mockApi.js';
 import './brand-create.js';
 
@@ -30,7 +33,7 @@ describe('brand-create', () => {
     expect(titles).to.deep.equal(['Overlays', 'Segments', 'Transitions']);
     const tiles = [...el.querySelectorAll('.create-panel-tile')];
     expect(tiles.map((t) => t.dataset.element)).to.deep.equal(
-      'lower-third title caption quote bug chapter intro outro stinger'.split(' '),
+      'lower-third title caption quote bug chapter intro outro credits stinger'.split(' '),
     );
     expect(tiles[0].querySelector('brand-frame canvas')).to.exist;
     expect(tiles[0].title).to.contain('Lower third goes over the picture');
@@ -82,6 +85,31 @@ describe('brand-create', () => {
     await waitUntil(() => el.querySelector('.brand-stale-done'));
     expect(el.querySelector('.brand-stale-done').textContent).to.contain('Updated 2 elements');
     expect(undo() && !undo()).to.equal(true);
+  });
+
+  it('offers the credits card, which fills itself in, and "Update credits" when it falls behind', async () => {
+    const credit = { title: 'Foggy forest', creator: 'A. Person', license: 'cc-by-4.0' };
+    const other = { title: 'Harbour', license: 'cc0-1.0' };
+    loadDoc(
+      testEdl({ v1: [testClip('a', 0, 5, { credit }), testClip('b', 5, 10, { credit: other })] }),
+    );
+    const el = await mount();
+    expect(el.querySelector('[data-element="credits"]').title).to.contain('filled in from what');
+    expect(el.querySelector('.brand-credits-hint').textContent).to.contain('owes 2 credits');
+    // The Create tab adds the tile's element; for this one that places the card.
+    expect(addElementItem('credits').message).to.contain('2 credits, filled in from the timeline');
+    await waitUntil(() => !el.querySelector('.brand-credits-hint'));
+    expect(el.querySelector('.brand-credits')).to.equal(null);
+    edit((doc) => setCredit(doc, ['b'], null));
+    await waitUntil(() => el.querySelector('.brand-credits-update'), 'no notice');
+    expect(el.querySelector('.brand-credits').textContent).to.contain('no longer lists');
+    el.querySelector('.brand-credits-update').click();
+    await waitUntil(() => el.querySelector('.brand-stale-done.brand-credits'));
+    expect(el.querySelector('.brand-credits').textContent).to.contain(
+      'Updated the credits card: 1 credit',
+    );
+    const [card] = creditCards(getDoc());
+    expect(card.clip.element.slots.c2).to.equal('');
   });
 
   it('says plainly when the chosen kit is gone', async () => {

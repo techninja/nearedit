@@ -6,15 +6,17 @@ import {
   createEdl,
   createTrack,
   deleteClips,
+  insertMusicClip,
   moveClips,
   timelineDuration,
   toggleTrackLock,
   trimClipEnd,
+  updateClip,
   updateMarker,
   validateEdl,
 } from '#utils/edl/index.js';
 import { isStaleMusic } from '#utils/music/clip.js';
-import { sfxMoment, sfxSong } from '#utils/music/sfx/index.js';
+import { SFX_INTENT, sfxMoment, sfxSong } from '#utils/music/sfx/index.js';
 import { musicSeconds, songSeconds } from '#utils/music/timing.js';
 import { MARKS, TRACKS, marked } from './marks.js';
 import { brandPass } from './pass.js';
@@ -194,6 +196,37 @@ test('a locked sound track is left alone: nothing is added beside it, nothing ch
   );
   assert.equal(of(again.edl, MARKS.whoosh).length, 2);
   assert.equal(again.edl.tracks.filter((one) => one.type === 'audio').length, 2);
+});
+
+test('a stinger on the cut out of the intro: the sting gives way to its whoosh', () => {
+  const doc = timeline();
+  const start = { ...doc, markers: [{ markerId: 'm0', time: 0, label: 'Start', color: '' }] };
+  const out = brandPass(start, clean, plan());
+  assert.deepEqual(validateEdl(out.edl).problems, []);
+  const [stinger] = marked(out.edl, MARKS.stinger).map(({ clip }) => clip);
+  const [sting] = of(out.edl, MARKS.sting);
+  const [whoosh] = of(out.edl, MARKS.whoosh);
+  assert.ok(stinger.timelineStart < out.opened.by, 'the stinger starts inside the intro');
+  assert.equal(whoosh.timelineStart, stinger.timelineStart);
+  assert.equal(sting.timelineEnd, whoosh.timelineStart, 'the sting ends where the whoosh begins');
+  assert.ok(sting.fadeOut > 0 && sting.fadeOut <= 0.2, 'let go, not chopped');
+  const again = brandPass(out.edl, clean, plan());
+  assert.equal(again.edl, out.edl, 'and a second pass leaves it so');
+});
+
+test('a cut that already has a sound effect gets no second whoosh', () => {
+  // A motion piece's own whoosh lies over the cut at 6 s (10 s once the intro is in).
+  const doc = insertMusicClip(timeline(), sfxSong('whoosh'), { time: 5.7 });
+  const [id] = doc.tracks.flatMap((track) => track.clips).filter((clip) => clip.music);
+  const out = brandPass(updateClip(doc, id.clipId, { intent: SFX_INTENT }), clean, plan());
+  assert.equal(marked(out.edl, MARKS.stinger).length, 2);
+  assert.deepEqual(
+    of(out.edl, MARKS.whoosh).map((clip) => clip.timelineStart),
+    [marked(out.edl, MARKS.stinger)[1].clip.timelineStart],
+    'only the stinger on the other cut',
+  );
+  assert.match(out.notes.join(' '), /1 stinger covers a cut that has a sound effect already/);
+  assert.equal(brandPass(out.edl, clean, plan()).edl, out.edl);
 });
 
 test('no intro, no sting; no picture, no sound at all', () => {

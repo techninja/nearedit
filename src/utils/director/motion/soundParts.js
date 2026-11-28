@@ -13,7 +13,7 @@ import { scaleSteps } from '#utils/music/theory/scales.js';
 /** @typedef {import('./sound.js').SoundOptions} SoundOptions */
 
 /** A riser: seconds at least and at most, and the share of the scene before it may take. */
-const RISER = { least: 0.6, most: 2.5, share: 0.6, volume: 0.45 };
+const RISER = { least: 0.6, most: 2.5, share: 0.6, volume: 0.56 };
 /** Seconds a whoosh rings on after its length. */
 const WHOOSH_TAIL = 0.35;
 

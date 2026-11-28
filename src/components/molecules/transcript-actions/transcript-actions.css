@@ -12,7 +12,9 @@ transcript-actions {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    color: var(--color-text-muted);
+
+    /* On the bar's tint the quiet text colour is not promised to read. */
+    color: var(--color-text);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     text-align: right;

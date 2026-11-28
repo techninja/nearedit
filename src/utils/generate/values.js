@@ -93,9 +93,8 @@ export function cleanField(field, value) {
         : '';
     default: {
       const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-      const usable = typeof number === 'number' && Number.isFinite(number);
-      const within = Math.min(field.max ?? Infinity, Math.max(field.min ?? -Infinity, number));
-      return usable ? within : (field.default ?? 0);
+      if (typeof number !== 'number' || !Number.isFinite(number)) return field.default ?? 0;
+      return Math.min(field.max ?? Infinity, Math.max(field.min ?? -Infinity, number));
     }
   }
 }

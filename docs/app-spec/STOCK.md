@@ -276,6 +276,137 @@ a source under a licence that asks for one — for a credit that names
 nobody under a licence that wants a name, and for a work that may not be
 changed. `nearedit kit` lists the `credits` element like any other.
 
+## In the editor
+
+Pictures are found where the media is: the switch at the top of the Media
+tab turns the bin from **Project files** to **Find pictures**, and so does
+the command *Find pictures…* (`Alt+I`, `stock.find`, in both keymaps),
+which also puts the keyboard in the search box. The interface is
+`src/utils/stockUi/` with `<stock-panel>`, `<stock-search>`,
+`<stock-results>`, `<stock-tile>`, `<stock-detail>`, `<stock-mark>`,
+`<credit-inspector>` and `<stock-credits-option>`.
+
+**Searching.** The form holds the words, the provider, the shape and two
+licence switches, and under them one line that says what a search sends:
+the words go to the chosen provider, and the small pictures of its answer
+are loaded by the browser from where that provider keeps them — nothing
+else, and nothing before *Search* is pressed.
+
+- **Provider**: the five of `GET /stock/providers`. One without its key is
+  listed as "needs a key"; chosen, the panel shows the server's `reason`
+  (what to set) and cannot search. The choice is kept on this computer
+  (`localStorage.nearedit_stock`).
+- **Shape** starts on the timeline's own — wide, tall or square — until
+  somebody chooses another, or "Any shape".
+- **Share alike** and **Non-commercial** are off, are not remembered, and
+  say what switching them on means — in a line under the switch while one
+  is on.
+- New words, or another provider, wait for *Search*. The shape and the
+  switches ask the same provider the same words again at once.
+
+**Results** are a grid of thumbnails in the timeline's proportions — two
+across in a 280 px panel. Each is shown from the provider's own address
+(`thumbUrl`, with `referrerpolicy="no-referrer"`: the provider does not
+learn where the editor runs) and says who made it and, as a mark, under
+which licence:
+
+| Mark | Tone | Means |
+| ---- | ---- | ----- |
+| `Public domain`, `CC0` | green | Owes nothing; a credit is kept all the same |
+| `CC BY`, `NASA`, `Unsplash`, `Pexels` | blue | Asks for a credit |
+| `CC BY-SA`, `CC BY-NC`, `CC BY-NC-SA` | amber | Asks for more than a credit |
+
+Hovering a mark shows the plain sentence of what the licence asks for;
+choosing a tile — a click, or the keyboard — shows it in the line under
+the grid, with the title, the creator and their page, the size, the source
+page and the terms. Arrow keys move over the grid by the rows as they lie,
+Home and End jump, Enter picks. Above the grid: the provider and how much
+it found. Below: what the page left out ("3 hidden on this page because
+their licence does not allow use in an edited video" — or their shape, for
+providers that cannot search by it), the pager, and the provider's `note`
+with the link to its `home`, as Openverse and Pexels require.
+
+| The provider | The panel |
+| ------------ | --------- |
+| finds nothing | "Nothing found for …" |
+| limits (429) | A note, not an error: the server's words with a countdown; *Search again* is offered when the wait is over |
+| fails | The server's message and detail, and *Try again* |
+| cannot be listed | The reason, and *Try again* |
+
+**Picking** is one action: the plus on a tile, a double click, Enter, the
+*Add* button, or dragging the tile to the timeline. The picture is copied
+into the project (`POST /stock/fetch`; a bar moves while it is, since
+nobody knows how far a download is) and then, as one undo step:
+
+- it starts at the edit cursor, on **a track above the picture** that
+  shows there — the lowest free one, or a new track right above that
+  picture, so titles and the logo stay in front. Where nothing shows, it
+  takes the lowest free track (`trackAbovePicture`);
+- it lasts 5 s and has a slow move over it (`transform.kenBurns`) whose
+  direction changes from one picture to the next: zoom in, pan left, zoom
+  out, pan right — never the move of the picture before or after it
+  (`nextMove`);
+- it is named by the picture's title, carries its credit (`insertMedia`),
+  is selected, and the cursor goes to its end: the next pick follows it.
+  Pictures picked while others are still being copied queue up one after
+  the other.
+
+A drag lands where the timeline shows it would — the time under the
+pointer, on the video track under it — and leaves the cursor alone. A
+provider that limits a fetch gives the same note with a countdown; a
+failed fetch says why and offers *Try again*; nothing is placed and
+nothing half-copied is left. A tile whose picture is in the project wears
+a tick.
+
+**In the bin** a picked picture is a file like any other (`stock/…`), with
+a mark that names where it is from; the quick look shows its source — who,
+which licence, the page. The bin's search finds it by its title and
+creator too.
+
+**Inspector ▸ Credit** shows what the selected clips owe — *Title*,
+*Creator*, *Source* (the page), *Licence*, and under *More* the creator's
+page, the licence's terms and where it was found — each with a button that
+opens what it links to. Any clip can be given one by hand: the group is
+there, folded, for clips without a credit.
+
+- Leaving a field writes it (`setCredit`): one undo step, for every
+  selected clip, each keeping its other parts. Fields the clips differ in
+  read "Mixed". A credit emptied of title, creator, licence and page is
+  removed, as *Remove* does.
+- The licence is typed as people write it — `CC BY 4.0`, `cc0`, a Creative
+  Commons address — or as words of one's own ("Used with permission").
+- A line says whether the credit is a must: "This credit is required by
+  CC BY 2.0…", "Public domain: no credit is required…", or that NearEdit
+  cannot read the licence and treats the credit as required; share alike
+  and non-commercial are named.
+- A clip without a credit whose file names a source offers *Put the
+  credit back*.
+
+On the timeline a clip with a credit wears the badge **Credit**. It turns
+into **Credit !** when the credit names neither a title nor a creator
+under a licence that asks for them, or when a clip plays a file whose
+licence asks for a credit and carries none.
+
+**Exporting.** Each time the export dialog opens for a timeline that owes
+credits, *Write a credits file* is on (`.txt`, or `.md` — the format is
+remembered, switching the file off is not), and the dialog states what
+`creditsStatement` says: how many sources must be credited, which are
+share alike or non-commercial. The render is asked for `credits` only when
+the part being rendered owes any. Nothing is ever refused; but when a
+credit that is a must would go missing — no file and no credits card — a
+note says so and offers to switch the file on, and when the credits card
+has fallen behind the timeline a note offers *Update the credits card*.
+The finished export offers the file: *Download credits*, and *Copy* for a
+description box.
+
+**The credits card** is the *Credits* tile under Create ▸ Brand ▸
+Segments. Pressing it, or dropping it on the timeline, calls
+`insertCredits` instead of placing an element to type into: the card goes
+after everything else, filled in from the timeline, or — when it is there
+— is brought up to date. When the card no longer lists what is owed the
+Brand section says so and offers *Update credits*; while credits are owed
+and there is no card it says where to get one.
+
 ## For the interface
 
 - **Providers**: `GET /stock/providers` once; show `note` beside a
