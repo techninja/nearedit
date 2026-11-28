@@ -28,7 +28,7 @@ describe('GET /kits', () => {
     assert.equal(status, 200);
     assert.deepEqual(
       body.kits.map((kit) => [kit.id, kit.source, kit.elements, kit.problems, kit.extends]),
-      ['clean', 'bold', 'documentary', 'playful'].map((n) => [`builtin:${n}`, 'builtin', 9, 0, '']),
+      ['clean', 'bold', 'documentary', 'playful'].map((n) => [`builtin:${n}`, 'builtin', 10, 0, '']),
     );
     const [clean] = body.kits;
     assert.deepEqual(Object.keys(clean), [
@@ -108,7 +108,7 @@ describe('GET /kits/:id', () => {
         ['builtin:bold', 'builtin', ['builtin:bold']],
       );
       assert.deepEqual([body.files, body.problems, body.kit.id], [[], [], 'bold']);
-      assert.equal(Object.keys(body.effective.elements).length, 9);
+      assert.equal(Object.keys(body.effective.elements).length, 10);
     }
   });
 

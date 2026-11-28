@@ -50,7 +50,15 @@ renderRouter.post('/render', (req, res) => {
     const { projectId, adaptationId, preset, range, filename } = request;
     const job = runJob(
       'render',
-      { projectId, adaptationId, preset, range, filename, subtitles: request.subtitles },
+      {
+        projectId,
+        adaptationId,
+        preset,
+        range,
+        filename,
+        subtitles: request.subtitles,
+        credits: request.credits,
+      },
       { projectId, label: `Render: ${request.name || 'timeline'}`, lane: 'render' },
       (ctx) => runRender(request, ctx),
     );

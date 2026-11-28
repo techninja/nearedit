@@ -146,7 +146,7 @@ describe('PUT /projects/:id/kit', () => {
       ['passing', 'builtin:clean', ['builtin:clean']],
     );
     assert.deepEqual(levels(body), ['error choice']);
-    assert.equal(Object.keys(body.effective.elements).length, 9, 'the editor still has a kit');
+    assert.equal(Object.keys(body.effective.elements).length, 10, 'the editor still has a kit');
   });
 
   it('lets an adaptation choose a kit of its own', async () => {

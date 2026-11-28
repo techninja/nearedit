@@ -53,7 +53,7 @@ describe('effective kits: the chain', () => {
     assert.equal(tokens.color.accent, '#ef4444', 'inherited from bold');
     assert.equal(tokens.logo.main, join(sand.kits, 'acme', 'logo.png'));
     assert.equal(fonts[0].file, join(sand.kits, 'acme', 'fonts', 'AcmeSans-Bold.woff2'));
-    assert.equal(Object.keys(elements).length, 9);
+    assert.equal(Object.keys(elements).length, 10);
     assert.equal(acme.key, kitKey(acme.effective));
     // As stored, the kit still names its files relative to its folder.
     assert.equal(acme.kit.tokens.logo.main, 'logo.png');

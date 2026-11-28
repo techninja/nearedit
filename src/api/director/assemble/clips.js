@@ -7,6 +7,7 @@
 
 import { createClip } from '#utils/edl/factory.js';
 import { wordRange } from '#utils/director/speech.js';
+import { creditFromSource } from '#utils/stock/index.js';
 import { kenBurnsFor } from './kenBurns.js';
 
 /**
@@ -16,6 +17,16 @@ import { kenBurnsFor } from './kenBurns.js';
  * @property {number} inF - Source in, frames (ignored for stills and titles)
  * @property {number} lenF - Length, frames
  */
+
+/**
+ * The credit a file asks for, as the clip that plays it carries it (STOCK.md).
+ * @param {MediaInfo} media
+ * @returns {{ credit?: object }}
+ */
+function owed(media) {
+  const credit = creditFromSource(media.source);
+  return credit ? { credit } : {};
+}
 
 /**
  * A clip of a video or audio file.
@@ -33,6 +44,7 @@ export function mediaClip(media, place, fps, extra = {}) {
     timelineStart: place.atF / fps,
     timelineEnd: (place.atF + place.lenF) / fps,
     label: media.filename,
+    ...owed(media),
     ...extra,
   });
 }
@@ -64,6 +76,7 @@ export function imageClip(media, place, format, index = 0) {
     timelineStart: place.atF / format.fps,
     timelineEnd: (place.atF + place.lenF) / format.fps,
     label: media.filename,
+    ...owed(media),
     intent: 'broll',
     transform: { kenBurns: kenBurnsFor(media, format, seconds, index) },
   });

@@ -125,6 +125,7 @@ test('an element is found by id, label, role or a common word; a kit’s default
       ...['lower-third:overlay(name)', 'title:overlay(title)', 'caption:overlay(text)'],
       ...['quote:overlay(text)', 'chapter:segment(title)', 'intro:segment(title)'],
       ...['outro:segment(title)', 'bug:overlay()', 'stinger:transition()'],
+      'credits:segment(title)',
     ],
   );
 });

@@ -7,6 +7,7 @@
  */
 
 import { deriveSegments } from '#utils/director/phrases.js';
+import { cleanSource } from '#utils/stock/index.js';
 import { speechRuns } from '#utils/director/tighten.js';
 
 /**
@@ -35,6 +36,7 @@ import { speechRuns } from '#utils/director/tighten.js';
  * @property {number|null} bpm
  * @property {Span[]} scenes
  * @property {Span[]} silences
+ * @property {object|null} source - Where a found picture came from (STOCK.md), or null
  * @property {MediaKind} kind
  */
 
@@ -133,6 +135,7 @@ export function toMediaInfo(entry, sidecar, probed = null) {
     bpm: Number(s.bpm) > 0 ? Number(s.bpm) : null,
     scenes: spans(s.scenes),
     silences: spans(s.silences),
+    source: cleanSource(s.source ?? /** @type {any} */ (entry).source),
   };
   return { ...info, kind: classifyMedia(info) };
 }

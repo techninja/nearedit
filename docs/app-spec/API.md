@@ -271,6 +271,8 @@ A `render` job's result is
 job kills FFmpeg and removes the partial file.
 With `subtitles: "srt" | "vtt"` in the body the timeline's captions are saved beside the video; the
 result gains `subtitles`, `subtitlesUrl` and (always) `warnings` — [CAPTIONS.md](./CAPTIONS.md#in-a-render).
+With `credits: "txt" | "md"` the credits the timeline owes are saved beside it too (`credits`,
+`creditsUrl`) — [STOCK.md](./STOCK.md).
 A clip whose person cutout is not ready renders with its background and adds a line to `warnings` —
 [CUTOUT.md](./CUTOUT.md#drawing); the cutout job's result (below) is what `attachCutout` takes.
 
@@ -439,4 +441,13 @@ what the file is: [CUTOUT-API.md](./CUTOUT-API.md); the feature itself is
 `/files/:name` — the library of brand kits, the kit a project uses and the
 effective kit the editor draws elements from: [BRAND-API.md](./BRAND-API.md).
 
-`/themes`, `/themes/:id` and its `/tokens`, `/themes/import` — the editor's colour themes, built in and in the library: [THEMES.md](./THEMES.md).
+## Colour themes
+
+`/themes`, `/themes/:id` and its `/tokens`, `/themes/import` — the editor's
+colour themes, built in and in the library: [THEMES.md](./THEMES.md).
+
+## Found pictures
+
+`/stock/providers`, `/stock/search`, `/stock/fetch` — stock stills from open
+collections, copied into the project with their source; a media item of
+such a file carries `source`: [STOCK.md](./STOCK.md).
