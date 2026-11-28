@@ -41,7 +41,7 @@ web-step-list {
       color: var(--color-text);
     }
 
-    &[aria-selected='true'] .web-step-list-number {
+    &[aria-selected='true'] :is(.web-step-list-number, .web-step-list-time, .icon-btn) {
       color: var(--color-text);
     }
 

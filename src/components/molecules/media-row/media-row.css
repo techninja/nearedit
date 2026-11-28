@@ -23,6 +23,11 @@ media-row {
     background: color-mix(in srgb, var(--color-primary) 16%, transparent);
   }
 
+  /* On the tint of a chosen row quiet text is not promised to read. */
+  & .media-row-selected .media-row-meta {
+    color: var(--color-text);
+  }
+
   & .media-row-thumb {
     position: relative;
     display: flex;
