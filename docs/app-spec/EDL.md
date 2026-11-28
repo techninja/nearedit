@@ -97,29 +97,31 @@ an audio track, joined to its picture by `linkedClipId`.
 | intent        | string   | narration, broll, sfx, music, title, transition    |
 | color         | string   | Timeline colour override (hex)                     |
 | generator     | object   | A synthetic source, see [generator](#generator)    |
-| web           | object   | Only on a web clip: its recipe and recording, see [web](#web) |
-| music         | object   | Only on a music clip: its song and rendering, see [music](#music) |
-| element       | object   | Only on an element clip: a brand element, its slots and its design, see [element](#element) |
+| web           | object   | Only on a web clip: its recipe and recording, see [web](./EDL-BLOCKS.md#web) |
+| music         | object   | Only on a music clip: its song and rendering, see [music](./EDL-BLOCKS.md#music) |
+| element       | object   | Only on an element clip: a brand element, its slots and its design, see [element](./EDL-BLOCKS.md#element) |
 | captions      | object   | Only on a clip that plays video or sound, when captions are on or it carries words: `{ on, words? }`, see [CAPTIONS.md](./CAPTIONS.md#in-the-document) |
 | cutout        | object   | Only on a clip that plays a video file: the person cutout — `{ on, mode, feather, shrink, blur, made? }`, see [CUTOUT.md](./CUTOUT.md#in-the-document) |
+| credit        | object   | Only on a clip that owes one: where its picture or sound is from and under which licence — `{ title, creator, url, license, … }`, see [STOCK.md](./STOCK.md#in-the-document) |
+| generate      | object   | Only on a generated clip — a picture, a clip or speech made from a description: `{ kind, prompt or text, …, key, takes, take }`, see [GENERATE.md](./GENERATE.md#in-the-document) and [SPEECH.md](./SPEECH.md#in-the-document) |
 | effects       | Effect[] | Applied in order after the clip is placed          |
 | keyframes     | object   | Animated properties, see [keyframes](#keyframes)   |
 | text          | object   | Title text block, see below                        |
 | transform     | object   | Geometry, see below                                |
 
 `clipKind(clip, track)` classifies a clip as `element` (it carries a
-[design](#element), whatever else it holds), `generator` (it names a
+[design](./EDL-BLOCKS.md#element), whatever else it holds), `generator` (it names a
 `generator.type`), `video`, `audio`, `image`, `title` (no `sourceFile`,
-non-empty `text.content`) or `placeholder` (no `sourceFile`, empty text). A [web clip](#web) is not a kind of its own:
+non-empty `text.content`) or `placeholder` (no `sourceFile`, empty text). A [web clip](./EDL-BLOCKS.md#web) is not a kind of its own:
 recorded it is a `video`, until then a `placeholder` with a length —
-`isWebClip(clip)` tells. Nor is a [music clip](#music): rendered it is an
+`isWebClip(clip)` tells. Nor is a [music clip](./EDL-BLOCKS.md#music): rendered it is an
 `audio` clip, until then a `placeholder` — `isMusicClip(clip)` tells.
 
 ### Source window
 
 Every clip shows a window `sourceIn … sourceOut` of its source, at speed 1.
 For video and audio the source is the file, so the window stays inside it;
-the source of a [web clip](#web) is its score and of a [music clip](#music)
+the source of a [web clip](./EDL-BLOCKS.md#web) is its score and of a [music clip](./EDL-BLOCKS.md#music)
 its song, made or not yet. A
 generator, title, image or other placeholder has an **unbounded** source: its
 window may start before 0 and end anywhere. Keyframes and generator motion
@@ -258,88 +260,11 @@ catalog (`src/utils/compose/catalog.js`); empty = the clip is not a
 generator. `seed` (0..4294967295) feeds its randomness. `params` holds only
 what differs from the generator's defaults.
 
-### web
+### web, music, element
 
-```json
-{ "recipe": { "url": "https://example.com", "steps": [] }, "key": "3fa9c1d07be24a6f8e15",
-  "title": "Example Domain" }
-```
-
-Only a **web clip** has this field — a clip whose picture is a scripted
-recording of a web page, see [WEBCLIP.md](./WEBCLIP.md). Every other clip
-has no `web` at all, so documents without web clips are unchanged.
-
-| Field  | Type   | Notes                                                        |
-| ------ | ------ | ------------------------------------------------------------ |
-| recipe | object | The page and the steps to play on it; the source of truth. Always stored normalised (`normalizeRecipe`, `src/utils/web/`): every default filled in |
-| key    | string | Key of the recording `sourceFile` points at: 20 hex digits, `''` = not recorded yet |
-| title  | string | The page's title, for labels; at most 300 characters         |
-
-- `isWebClip(clip)` is true when `web.recipe.url` is set. A block whose
-  recipe has no address yet is kept as data, and the clip is not a web clip.
-- The clip's source is the recipe's **score** — `webDuration(clip, fps)`,
-  which is also exactly how long its recording is. Its window lies inside
-  `0 … webDuration` (invariant 2), whatever a `sourceDurations` map says
-  about the file. Until it is recorded the clip is a `placeholder` of that
-  length with no `sourceFile`.
-- **Stale** (`isStale(clip, fps)`): `web.key` is not `recipeKey(web.recipe,
-  fps)` — never recorded, or the recipe or the document's `fps` changed
-  since. The old recording keeps playing until a new one is set.
-- `validateEdl` checks the block's shape and that the recipe is in
-  normalised form. Whether the recipe can be recorded — an address, steps
-  with their targets — is `validateRecipe`'s question, not the document's:
-  a recipe is saved while it is still being written.
-- `web`, and on a web clip `sourceFile` and `sourceIn`, are not written by
-  `updateClip`; they belong to the [web clip
-  operations](./EDL-OPERATIONS.md#web-clips), slip and trim.
-
-### music
-
-```json
-{ "song": { "bpm": 120, "bars": 4, "parts": [] }, "key": "9be1c4d07be24a6f8e15" }
-```
-
-Only a **music clip** has this field — a clip whose sound is written, not
-recorded: drum patterns and synth lines that NearEdit's own engine renders,
-see [MUSIC.md](./MUSIC.md). Every other clip has no `music` at all.
-
-| Field | Type   | Notes                                                         |
-| ----- | ------ | ------------------------------------------------------------- |
-| song  | object | Tempo, parts, mix; the source of truth. Always stored normalised (`normalizeSong`, `src/utils/music/`): every default filled in |
-| key   | string | Key of the rendering `sourceFile` points at: 20 hex digits, `''` = not rendered yet |
-
-- `isMusicClip(clip)` is true when `music.song` is an object — `{}` is a
-  song, four empty bars. A music clip sits on an audio track.
-- The clip's source is its **song**: `musicDuration(clip)` =
-  `songSeconds(song)`, bars and tail, whatever a `sourceDurations` map says
-  about the file. That is rarely a whole number of frames; a clip that
-  shows the whole song is the whole frames that fit. Until it is rendered
-  the clip is a `placeholder` of that length with no `sourceFile`.
-- **Stale** (`isStaleMusic(clip)`): `music.key` is not `songKey(music.song)`
-  — never rendered, or the song changed since. The frame rate plays no
-  part. The old rendering keeps playing until a new one is set.
-- `validateEdl` checks the block's shape and that the song is in
-  normalised form; `validateSong` says what an author got wrong.
-- `music`, and on a music clip `sourceFile` and `sourceIn`, are not written
-  by `updateClip`; they belong to the [music clip
-  operations](./EDL-OPERATIONS.md#music-clips), slip and trim.
-- A clip is a web, a music or an element clip, never two: `validateEdl`
-  refuses that, and on load `web` wins over `music`, either over `element`.
-
-### element
-
-```json
-{ "kit": { "id": "acme", "key": "5d0c9be1c4d07be24a6f" }, "id": "lower-third",
-  "slots": { "name": "Ada Lovelace" }, "design": { "kind": "overlay", "layers": [] } }
-```
-
-Only an **element clip** has this field: one instance of an element of a
-brand kit ([BRAND.md](./BRAND.md)). `design` is that element with the kit's
-tokens filled in, so the clip draws with no kit at hand; `slots` fills its
-blanks; `kit.key` is the revision of the kit it came from. `cleanElement`
-reads the block on load — bounded, kept when it holds a design object — and
-`validateEdl` accepts exactly that. The clip names no file, its source is
-unbounded like a title's, and `updateClip` cannot write `element`.
+Three blocks make a clip something that is written, not filmed — a
+recording of a web page, a song, an element of a brand kit. Each is
+described in [EDL-BLOCKS.md](./EDL-BLOCKS.md); a clip carries at most one.
 
 ### fonts
 

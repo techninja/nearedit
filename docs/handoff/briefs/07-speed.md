@@ -57,8 +57,8 @@ operations, mapping with speed), `speed-engine` (preview, both render
 paths, the reverse job), `speed-ui` (inspector, rate-stretch drag, the
 timeline's label and the stretched waveform and thumbnails).
 
-Write `docs/app-spec/SPEED.md` first; update `EDL.md`'s clip table by
-moving something out — it is full.
+Write `docs/app-spec/SPEED.md` first, and give `speed` a row in
+`EDL.md`'s clip table.
 
 ## Acceptance
 

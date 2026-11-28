@@ -85,7 +85,7 @@
  */
 
 /**
- * The `element` field of a clip (docs/app-spec/EDL.md § element).
+ * The `element` field of a clip (docs/app-spec/EDL-BLOCKS.md § element).
  * @typedef {Object} ElementBlock
  * @property {{ id: string, key: string }} kit - The kit it came from and its revision
  * @property {string} id - The element's id in that kit

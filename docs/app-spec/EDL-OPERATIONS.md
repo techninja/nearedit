@@ -115,7 +115,7 @@ A target is `{ clipId }` or `{ trackId }` (a bare string is a clip id).
 
 ## Web clips
 
-A web clip carries `web: { recipe, key, title }` ([EDL.md](./EDL.md#web),
+A web clip carries `web: { recipe, key, title }` ([EDL.md](./EDL-BLOCKS.md#web),
 [WEBCLIP.md](./WEBCLIP.md)). The recipe library itself — `normalizeRecipe`,
 `validateRecipe`, `compileScore`, `recipeKey`, `zoomKeyframes` — is
 `src/utils/web/`.
@@ -140,7 +140,7 @@ alone.
 
 ## Music clips
 
-A music clip carries `music: { song, key }` ([EDL.md](./EDL.md#music),
+A music clip carries `music: { song, key }` ([EDL.md](./EDL-BLOCKS.md#music),
 [MUSIC.md](./MUSIC.md)). The song library itself — `normalizeSong`,
 `validateSong`, `songSeconds`, `songKey`, the engine, the theory helpers,
 MIDI — is `src/utils/music/`.
@@ -162,7 +162,7 @@ is left alone.
 ## Element clips
 
 An element clip carries `element: { kit, id, slots, design }`
-([EDL.md](./EDL.md#element), [BRAND.md](./BRAND.md)). Kits, tokens, the
+([EDL.md](./EDL-BLOCKS.md#element), [BRAND.md](./BRAND.md)). Kits, tokens, the
 element language and its expansion are `src/utils/brand/`. `kit` below is
 an **effective kit**, as `resolveKit(chain)` returns it.
 

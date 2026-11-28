@@ -92,8 +92,9 @@ working alone and in order.
 `src/utils/inspector/inspectorParts.js`, the clip inspector, the export
 dialog, the Create panel's section list, the style aggregators in
 `src/styles/`, the editor page's part list, and the pointer documents
-`docs/app-spec/API.md`, `CONFIGURATION.md`, `EDL.md` (which is **full at
-500 lines**: a feature's reference lives in its own document).
+`docs/app-spec/API.md`, `CONFIGURATION.md`, `EDL.md` (pointer lines only:
+both `API.md` and `EDL.md` live near the 500-line limit, and a feature's
+reference belongs in its own document).
 
 Two small registries exist so features do not edit each other's files:
 timeline badges (`src/utils/timeline/badges.js` — `registerClipBadge`) and

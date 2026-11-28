@@ -174,6 +174,7 @@ move to stills automatically, chosen for the adaptation's aspect ratio.
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | Layers, state, pipelines, conventions |
 | [EDL.md](./EDL.md) | Timeline document schema and invariants |
 | [EDL-OPERATIONS.md](./EDL-OPERATIONS.md) | The editing operations and their rules |
+| [EDL-BLOCKS.md](./EDL-BLOCKS.md) | The blocks only some clips carry: a web recording's recipe, a song, a brand element |
 | [COMPOSITOR.md](./COMPOSITOR.md) | The shared frame compositor: generators, effects, keyframes |
 | [EFFECTS.md](./EFFECTS.md) | Every effect, the looks built from them, order and cost |
 | [PARTICLES.md](./PARTICLES.md) | The particle generator: parameters, sprites, presets |

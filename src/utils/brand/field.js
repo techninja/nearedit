@@ -2,7 +2,7 @@
  * The `element` field of a clip as data: reading it from a loaded document
  * and checking it. A clip has an `element` block only when it is an element
  * clip — every other clip has no such field. Isomorphic and pure.
- * Contract: docs/app-spec/EDL.md § element.
+ * Contract: docs/app-spec/EDL-BLOCKS.md § element.
  * @module utils/brand/field
  */
 
