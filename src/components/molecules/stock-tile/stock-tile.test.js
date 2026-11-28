@@ -59,14 +59,20 @@ describe('stock-tile', () => {
     await settle(30);
     expect(el.querySelector('.stock-tile-here').title).to.equal('In the project');
     expect(el.querySelector('.stock-tile').tabIndex).to.equal(-1);
+    Object.assign(el, { state: 'failed', present: false });
+    await settle(30);
+    expect(el.querySelector('.stock-tile-trouble').title).to.contain('Not copied');
   });
 
   it('is dragged as the bin’s own type, carrying what it is — not a file yet', async () => {
     const el = await mount(foundItem('e'));
     const dataTransfer = new DataTransfer();
+    let chosen = '';
+    el.addEventListener('stock-choose', (event) => (chosen = event.detail.key));
     el.querySelector('.stock-tile').dispatchEvent(
       new DragEvent('dragstart', { dataTransfer, bubbles: true }),
     );
+    expect(chosen).to.equal('openverse:e', 'the panel then shows how the copying goes');
     const payload = JSON.parse(dataTransfer.getData(MEDIA_DRAG_TYPE));
     expect(payload).to.deep.equal({
       ...{ type: 'stock', provider: 'openverse', id: 'e', filename: 'Picture e' },

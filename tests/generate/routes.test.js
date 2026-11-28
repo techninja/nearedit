@@ -116,15 +116,15 @@ describe('generate routes', () => {
 
   it('runs one generation at a time, and shows progress while it runs', async () => {
     comfy.behave.stepMs = 40;
-    const first = (await ask(fresh({ settings: { steps: 12 } }))).body.jobId;
+    const first = (await ask(fresh({ settings: { steps: 60 } }))).body.jobId;
     const second = (await ask()).body.jobId;
-    const stepping = (/** @type {string} */ line) => /^KSampler: \d+ of 12$/.test(line);
+    const stepping = (/** @type {string} */ line) => /^KSampler: \d+ of 60$/.test(line);
     const midway = await kit.until(async () => {
       const found = await job(first);
       return found.log.some(stepping) && found;
     });
     assert.equal(midway.status, 'running');
-    assert.ok(midway.progress > 50 && midway.progress < 100, `at ${midway.progress}%`);
+    assert.ok(midway.progress > 10 && midway.progress < 100, `at ${midway.progress}%`);
     assert.equal((await job(second)).status, 'queued');
     assert.equal(
       comfy.prompts.length > 0 && comfy.pending.length,
@@ -136,10 +136,10 @@ describe('generate routes', () => {
   });
 
   it('cancelling a job stops the generator and leaves nothing', async () => {
-    comfy.behave.stepMs = 40;
+    comfy.behave.stepMs = 100;
     const had = listing();
     const stops = comfy.stops.length;
-    const running = (await ask(fresh({ settings: { steps: 40 } }))).body.jobId;
+    const running = (await ask(fresh({ settings: { steps: 60 } }))).body.jobId;
     const queued = (await ask()).body.jobId;
     await kit.until(async () => (await job(running)).progress > 2);
     const asked = comfy.prompts.length;

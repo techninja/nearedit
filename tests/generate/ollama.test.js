@@ -174,12 +174,12 @@ describe('the Ollama generator, against the stand-in', () => {
   });
 
   it('hangs up when the job is cancelled, which stops Ollama too', async () => {
-    stub.behave.stepMs = 40;
+    stub.behave.stepMs = 100;
     const had = listing();
     const stop = new AbortController();
     const heard = [];
     const running = make(
-      fresh({ settings: { steps: 40 } }),
+      fresh({ settings: { steps: 100 } }),
       {},
       {
         signal: stop.signal,
@@ -187,7 +187,7 @@ describe('the Ollama generator, against the stand-in', () => {
           void heard.push(message),
       },
     );
-    await kit.until(() => heard.includes('Step 2 of 40'));
+    await kit.until(() => heard.includes('Step 2 of 100'));
     stop.abort();
     await assert.rejects(running, { killedBy: 'aborted' });
     assert.equal(await kit.until(() => stub.dropped), 1, 'the stand-in saw the connection close');

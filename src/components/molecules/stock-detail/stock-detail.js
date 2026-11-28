@@ -22,6 +22,7 @@ import '#atoms/stock-mark/stock-mark.js';
  * @property {import('#utils/stockUi/finderModel.js').PickState} pick - `{}` while it was not picked
  * @property {number} now - The clock a countdown is read against, ms
  * @property {boolean} present - Its file is in the project already
+ * @property {boolean} more - A short panel shows only the title: this opens the rest
  */
 
 /** @typedef {StockDetailHost & HTMLElement} Host */
@@ -32,6 +33,9 @@ const NO_ITEM = /** @type {any} */ ({ provider: '', id: '' });
 function handlePick(host) {
   dispatch(host, 'stock-pick', { detail: { key: itemKey(host.item) }, bubbles: true });
 }
+
+/** @param {Host} host */
+const handleMore = (host) => (host.more = !host.more);
 
 /** @param {string} href @param {string} text @param {string} [title] */
 const outside = (href, text, title = '') =>
@@ -70,19 +74,30 @@ export default define({
   pick: { value: /** @type {any} */ ({}) },
   now: 0,
   present: false,
+  more: false,
   render: {
     value: (host) => {
-      const { item, pick, now, present } = host;
+      const { item, pick, now, present, more } = host;
       if (!item.id) return html``;
       const mark = licenseMark(item.license);
       const waiting = pick.status === 'limited' && waitSeconds(pick.retryAt || 0, now) > 0;
       const size = item.width && item.height ? `${item.width} × ${item.height}` : '';
       return html`
-        <div class="stock-detail">
+        <div class="stock-detail" data-more="${more ? 'yes' : 'no'}">
           <div class="stock-detail-head">
             <strong class="stock-detail-title" title="${item.title}">
               ${item.title || 'Untitled picture'}
             </strong>
+            <button
+              type="button"
+              class="icon-btn stock-detail-more"
+              title="Who made it, and what its licence asks for"
+              aria-label="Who made it, and what its licence asks for"
+              aria-expanded="${more ? 'true' : 'false'}"
+              onclick="${handleMore}"
+            >
+              <app-icon name="info" size="sm"></app-icon>
+            </button>
             <button
               type="button"
               class="btn btn-primary stock-detail-add"

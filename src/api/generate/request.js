@@ -15,9 +15,7 @@ import { clipKind } from '#utils/edl/clipKind.js';
 import { HttpError } from '../lib/httpErrors.js';
 import { checkMediaPath } from '../lib/paths.js';
 import { getProjectDir } from '../lib/registry.js';
-import { BACKENDS } from './backends/index.js';
-import { standinPreset } from './backends/standin.js';
-import { chooseGenerator } from './choose.js';
+import { MAKERS } from './kinds.js';
 
 /**
  * @typedef {Object} Planned
@@ -80,8 +78,8 @@ export async function planGenerated(asked) {
   if (!isPlainObject(asked.generate)) throw new HttpError(400, 'generate required');
   const description = describe(asked.generate);
   const kind = KINDS[description.kind];
-  if (kind.media === 'audio')
-    throw invalid('generate.kind', 'No speech engine is built into this NearEdit yet (SPEECH.md)');
+  const maker = MAKERS[description.kind];
+  if (!maker) throw invalid('generate.kind', `Nothing in this NearEdit makes ${kind.label} yet`);
   if (!description[kind.words] && !standin)
     throw invalid(`generate.${kind.words}`, 'Say what to make');
   const width = Math.round(numberIn(asked.width, 1280, 16, 16384, 'width'));
@@ -92,10 +90,9 @@ export async function planGenerated(asked) {
   const picture = standin
     ? { start: '', startId: '' }
     : startPicture(description.start, folder, allow);
-  const chosen = standin
-    ? { loaded: standinPreset(), backend: BACKENDS.standin }
-    : await chooseGenerator(description);
-  const { loaded, backend } = chosen;
+  const { loaded, backend } = standin
+    ? maker.standin(description)
+    : await maker.choose(description);
   const context = { preset: loaded.preset, revision: loaded.revision, backend: backend.id };
   const request = planRequest(description, { ...context, width, height, fps, seconds, ...picture });
   if (

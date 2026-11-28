@@ -91,6 +91,11 @@ stock-tile {
     border-radius: 50%;
   }
 
+  /* It was not copied: the same place as the tick, in the warning colour. */
+  & .stock-tile-trouble {
+    color: var(--color-warning);
+  }
+
   & .stock-tile-busy {
     inset: 0;
     width: auto;

@@ -21,7 +21,6 @@
 @import '../components/molecules/stock-detail/stock-detail.css';
 @import '../components/organisms/stock-panel/stock-panel.css';
 @import '../components/molecules/credit-inspector/credit-inspector.css';
-
 @import '../components/molecules/inspector-clip/inspector-clip.css';
 @import '../components/molecules/inspector-timing/inspector-timing.css';
 @import '../components/molecules/inspector-transform/inspector-transform.css';

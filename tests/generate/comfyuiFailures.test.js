@@ -177,9 +177,9 @@ describe('the ComfyUI generator when things go wrong', () => {
       status: 502,
       message: 'ComfyUI no longer has this job — was it restarted?',
     });
-    const other = await kit.startComfyStub({ stepMs: 30 });
+    const other = await kit.startComfyStub({ stepMs: 100 });
     process.env.COMFYUI_URL = other.url;
-    const running = make(fresh());
+    const running = make(fresh({ settings: { steps: 60 } }));
     await kit.until(() => other.prompts.length);
     await kit.sleep(60);
     await other.close();
@@ -196,15 +196,15 @@ describe('the ComfyUI generator when things go wrong', () => {
   });
 
   it('stops the run in ComfyUI when the job is cancelled, and leaves nothing', async () => {
-    comfy.behave.stepMs = 40;
+    comfy.behave.stepMs = 100;
     const runs = Object.keys(comfy.history).length;
     const stop = new AbortController();
     const heard = [];
-    const running = make(fresh({ settings: { steps: 30 } }), {
+    const running = make(fresh({ settings: { steps: 60 } }), {
       signal: stop.signal,
       onProgress: (_f, message) => void heard.push(message),
     });
-    await kit.until(() => heard.includes('KSampler: 2 of 30'));
+    await kit.until(() => heard.some((message) => /^KSampler: 2 of/.test(message)));
     stop.abort();
     await assert.rejects(running, { killedBy: 'aborted' });
     assert.equal(comfy.stops.length, 1);
@@ -219,8 +219,9 @@ describe('the ComfyUI generator when things go wrong', () => {
   });
 
   it('takes a queued run out of the queue without interrupting the one that runs', async () => {
-    comfy.behave.stepMs = 40;
-    const first = make(fresh({ settings: { steps: 10 } }));
+    comfy.behave.stepMs = 100;
+    const long = new AbortController();
+    const first = make(fresh({ settings: { steps: 60 } }), { signal: long.signal });
     await kit.until(() => comfy.prompts.length);
     const stop = new AbortController();
     const second = make(fresh(), { signal: stop.signal });
@@ -229,6 +230,13 @@ describe('the ComfyUI generator when things go wrong', () => {
     stop.abort();
     await assert.rejects(second, { killedBy: 'aborted' });
     assert.deepEqual([comfy.pending.length, comfy.stops.length], [0, stops]);
-    assert.ok(existsSync((await first).file), 'the other run went on');
+    const still = await Promise.race([
+      first.then(() => 'over'),
+      kit.sleep(150).then(() => 'running'),
+    ]);
+    assert.equal(still, 'running', 'the other run went on');
+    long.abort();
+    await assert.rejects(first, { killedBy: 'aborted' });
+    assert.equal(comfy.stops.length, stops + 1);
   });
 });

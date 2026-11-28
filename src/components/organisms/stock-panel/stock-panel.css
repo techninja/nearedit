@@ -85,8 +85,9 @@ stock-panel {
 }
 
 /* A short panel (a phone's sheet, a low dock): the line about the chosen
-   picture is its title and the button; the rest shows under the pointer or
-   the keyboard — who made it and its licence are on the tile as well. */
+   picture is its title and the button; the rest opens under the pointer or
+   with the "i" beside the title — who made it and its licence are on the
+   tile as well. */
 @container stock-panel (height < 24rem) {
   stock-panel stock-detail {
     position: relative;
@@ -107,8 +108,13 @@ stock-panel {
     box-shadow: var(--shadow-md);
   }
 
-  stock-panel stock-detail:is(:hover, :focus-within) .stock-detail-about {
+  stock-panel stock-detail:hover .stock-detail-about,
+  stock-panel .stock-detail[data-more='yes'] .stock-detail-about {
     display: flex;
+  }
+
+  stock-panel .stock-detail-more {
+    display: inline-flex;
   }
 }
 

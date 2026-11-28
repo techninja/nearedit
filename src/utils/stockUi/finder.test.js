@@ -196,6 +196,9 @@ describe('the picture search as state', () => {
       [state.status, state.error, state.detail, state.retryAt],
       [...['failed', 'Openverse is not answering properly (503).', 'Bad gateway', 0]],
     );
+    // What one provider said is not said of the next one.
+    setFinder({ provider: 'nasa' });
+    assert.deepEqual([finderState.get().status, finderState.get().error], ['idle', '']);
   });
 
   it('keeps only the answer of the latest search', async () => {

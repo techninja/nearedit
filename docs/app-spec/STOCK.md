@@ -320,11 +320,12 @@ Hovering a mark shows the plain sentence of what the licence asks for;
 choosing a tile — a click, or the keyboard — shows it in the line under
 the grid, with the title, the creator and their page, the size, the source
 page and the terms. Arrow keys move over the grid by the rows as they lie,
-Home and End jump, Enter picks. Above the grid: the provider and how much
-it found. Below: what the page left out ("3 hidden on this page because
-their licence does not allow use in an edited video" — or their shape, for
-providers that cannot search by it), the pager, and the provider's `note`
-with the link to its `home`, as Openverse and Pexels require.
+Home and End jump, Enter picks. Above the grid: the provider, the words
+and how much it found. Below: what the page left out ("3 hidden on this
+page because their licence does not allow use in an edited video" — or
+their shape, for providers that cannot search by it — and what may show
+more), the pager, and the provider's `note` with the link to its `home`,
+as Openverse and Pexels require.
 
 | The provider | The panel |
 | ------------ | --------- |
@@ -356,7 +357,14 @@ pointer, on the video track under it — and leaves the cursor alone. A
 provider that limits a fetch gives the same note with a countdown; a
 failed fetch says why and offers *Try again*; nothing is placed and
 nothing half-copied is left. A tile whose picture is in the project wears
-a tick.
+a tick, one that could not be copied a warning mark. A touch screen has no
+drag: there the plus and *Add* are the way.
+
+**In a short or narrow panel** — a phone's sheet, a low dock — the form
+scrolls away with the results, and an answer is scrolled into view when
+less than a row and a half of it would show. Below 24 rem of height the
+line about the chosen picture is its title and *Add*; an "i" beside the
+title opens the rest above it, so the button never moves under a finger.
 
 **In the bin** a picked picture is a file like any other (`stock/…`), with
 a mark that names where it is from; the quick look shows its source — who,

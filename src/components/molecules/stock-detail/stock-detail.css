@@ -30,6 +30,12 @@ stock-detail {
     white-space: nowrap;
   }
 
+  /* Only a short panel folds the rest away (stock-panel.css): there this opens it. */
+  & .stock-detail-more {
+    display: none;
+    flex: none;
+  }
+
   & .stock-detail-add {
     flex: none;
     gap: var(--space-xs);

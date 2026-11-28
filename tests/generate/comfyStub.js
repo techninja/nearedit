@@ -47,9 +47,13 @@ export async function startComfyStub(options = {}) {
   const status = () => ({
     status: { exec_info: { queue_remaining: stub.pending.length + (running ? 1 : 0) } },
   });
-  const pump = async () => {
+  /** @type {Promise<void>} The run that is under way: a closing server waits for it */
+  let work = Promise.resolve();
+  const pump = () => {
     if (running || !stub.pending.length) return;
-    const { id, prompt, sid } = stub.pending.shift();
+    work = runNext(stub.pending.shift());
+  };
+  const runNext = async (/** @type {any} */ { id, prompt, sid }) => {
     [running, mood] = [id, ''];
     const entry = await runPrompt(id, prompt, {
       ...{
@@ -97,16 +101,24 @@ export async function startComfyStub(options = {}) {
       ws.on('close', () => sockets.get(sid) === ws && sockets.delete(sid));
     });
   });
-  await new Promise((resolve) =>
-    server.listen(options.port ?? 0, '127.0.0.1', () => resolve(null)),
-  );
+  await new Promise((resolve, reject) => {
+    // A port that is taken: nothing of this server stays behind.
+    server.once('error', (err) => {
+      rmSync(dir, { recursive: true, force: true });
+      reject(err);
+    });
+    server.listen(options.port ?? 0, '127.0.0.1', () => resolve(null));
+  });
   const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
   stub.url = `http://127.0.0.1:${port}`;
   stub.close = async () => {
     mood = 'vanished';
+    stub.pending = [];
     for (const ws of sockets.values()) ws.terminate();
     server.closeAllConnections();
     await new Promise((resolve) => server.close(() => resolve(null)));
+    // The run under way ends at its next step: only then is its folder removed for good.
+    await work;
     rmSync(dir, { recursive: true, force: true });
   };
   return stub;
@@ -118,5 +130,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const stepMs = process.argv.includes('--step-ms') ? flag('--step-ms') : 150;
   const stub = await startComfyStub({ port, stepMs });
   console.log(`Stand-in ComfyUI on ${stub.url} — it generates nothing real`);
-  process.once('SIGINT', stub.close).once('SIGTERM', stub.close);
+  const end = () => void stub.close().then(() => process.exit(0));
+  process.once('SIGINT', end).once('SIGTERM', end);
 }

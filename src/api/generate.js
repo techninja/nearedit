@@ -42,7 +42,7 @@ generateRouter.post('/generate', async (req, res) => {
     const planned = await parseGenerateRequest(req.body);
     const { projectId, request, clipId } = planned;
     const { key, kind, preset, backend, seed } = request;
-    const words = request.prompt.split('\n')[0].slice(0, 40);
+    const words = String(request.description[KINDS[kind].words]).split('\n')[0].slice(0, 40);
     const job = runJob(
       'generate',
       { projectId, key, kind, preset, backend, seed, clipId },

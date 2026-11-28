@@ -38,11 +38,15 @@ brand-kit-list {
       outline-offset: 2px;
     }
 
-    /* The kit in use. */
+    /* The kit in use. On its tint quiet text is not promised to read. */
     &[aria-pressed='true'] {
       border-color: var(--color-primary);
       background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
       box-shadow: 0 0 0 1px var(--color-primary);
+    }
+
+    &[aria-pressed='true'] :is(.brand-kit-card-about, small) {
+      color: var(--color-text);
     }
 
     &:disabled {

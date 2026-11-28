@@ -8,6 +8,7 @@ import { edit, getDoc, loadDoc } from '#utils/editor/session.js';
 import { placeCreditsCard } from '#utils/stockUi/creditsCard.js';
 import { exportState } from '#utils/ui/exportController.js';
 import { mockApi, settle } from '#utils/ui/testing/mockApi.js';
+import { toastState } from '#utils/ui/toast.js';
 import './export-dialog.js';
 
 const DONE = {
@@ -68,7 +69,21 @@ describe('export-dialog and credits', () => {
     const link = saved.querySelector('a');
     expect(link.getAttribute('href')).to.equal('/api/render/file/Main.credits.txt?download');
     expect(link.hasAttribute('download')).to.equal(true);
-    expect(saved.querySelector('.export-dialog-copy')).to.exist;
+    // "Copy" reads the file and puts its text on the clipboard, for a description box.
+    const mocked = globalThis.fetch;
+    const text = 'Credits\n\n“Foggy forest” by A. Person — CC BY 4.0\n';
+    globalThis.fetch = async (input, init) =>
+      String(input).endsWith('Main.credits.txt') ? new Response(text) : mocked(input, init);
+    let copied = '';
+    const writeText = async (value) => void (copied = value);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    saved.querySelector('.export-dialog-copy').click();
+    await waitUntil(() => copied, 'nothing was copied');
+    globalThis.fetch = mocked;
+    expect(copied).to.equal(text);
+    await waitUntil(() =>
+      toastState.get().toasts.some((toast) => toast.title === 'Credits copied'),
+    );
   });
 
   it('asks for no file when nothing is owed', async () => {

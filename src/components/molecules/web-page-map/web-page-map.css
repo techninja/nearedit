@@ -8,7 +8,7 @@ web-page-map {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: auto;
-  background: var(--color-surface-3);
+  background: var(--color-surface-2);
   container-type: size;
 
   &[busy] .web-page-map-area {

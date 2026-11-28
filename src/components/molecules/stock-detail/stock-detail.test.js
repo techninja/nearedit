@@ -31,6 +31,16 @@ describe('stock-detail', () => {
     expect(terms.querySelector('a').getAttribute('href')).to.contain('licenses/by-sa/4.0');
   });
 
+  it('folds open what a short panel folds away', async () => {
+    const el = await mount(foundItem('f'));
+    const more = el.querySelector('.stock-detail-more');
+    expect(more.getAttribute('aria-expanded')).to.equal('false');
+    more.click();
+    await settle(30);
+    expect(more.getAttribute('aria-expanded')).to.equal('true');
+    expect(el.querySelector('.stock-detail').dataset.more).to.equal('yes');
+  });
+
   it('asks for the picture with its one button', async () => {
     const el = await mount(foundItem('b'));
     expect(add(el).textContent.trim()).to.equal('Add');

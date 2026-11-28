@@ -150,7 +150,7 @@ describe('a generator of one’s own', () => {
   });
 
   it('is stopped when the job is cancelled, and leaves nothing', async () => {
-    kit.useProgram('--delay 400');
+    kit.useProgram('--delay 3000');
     const had = listing();
     const stop = new AbortController();
     const heard = [];

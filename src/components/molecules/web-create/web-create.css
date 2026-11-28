@@ -78,6 +78,11 @@ web-create {
       background: color-mix(in srgb, var(--color-primary) 12%, transparent);
     }
 
+    /* On the tint of the chosen size quiet text is not promised to read. */
+    &[aria-pressed='true'] small {
+      color: var(--color-text);
+    }
+
     &:focus-visible {
       outline: 2px solid var(--color-focus);
       outline-offset: 1px;

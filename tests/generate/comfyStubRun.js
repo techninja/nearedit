@@ -92,6 +92,7 @@ export async function runPrompt(id, prompt, hooks) {
       send('progress', { value: step, max: inputs.steps, prompt_id: id, node });
       hooks.stepped(++steps);
     }
+    if (hooks.mood() === 'vanished') return null;
     if (NODES[kind].output && !behave.noOutput) {
       const file = await makeFile(prompt, node, hooks.dir, hooks.count);
       outputs[node] =

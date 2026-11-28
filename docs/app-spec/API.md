@@ -451,3 +451,11 @@ colour themes, built in and in the library: [THEMES.md](./THEMES.md).
 `/stock/providers`, `/stock/search`, `/stock/fetch` — stock stills from open
 collections, copied into the project with their source; a media item of
 such a file carries `source`: [STOCK.md](./STOCK.md).
+
+## Generated clips
+
+`/generate/status`, `/generate` (job type and lane `generate`: one at a
+time), `/generate/standin`, `/generate/meta` — a picture or a clip made
+from a prompt on a generator the user runs, kept in the project as a take:
+[GENERATE.md](./GENERATE.md#server); connecting a generator is
+[GENERATE-SETUP.md](./GENERATE-SETUP.md).

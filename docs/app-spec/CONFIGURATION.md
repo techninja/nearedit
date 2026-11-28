@@ -104,6 +104,22 @@ take a key of your own: [STOCK-SETUP.md](./STOCK-SETUP.md).
 | `PEXELS_API_KEY` | empty | Your Pexels key. Without it the provider is listed as unavailable |
 | `HTTPS_PROXY`, `NO_PROXY` | empty | A proxy the server reaches the internet through: requests to providers go through it |
 
+## Generated clips
+
+Generated pictures and video ([GENERATE.md](./GENERATE.md)) are made by a
+generator you run yourself; NearEdit installs none. Nothing set: every
+generated clip shows its stand-in card. `GET /api/generate/status` says
+what was found; connecting and checking each is
+[GENERATE-SETUP.md](./GENERATE-SETUP.md).
+
+| Variable | Default | Purpose |
+| -------- | ------- | ------- |
+| `COMFYUI_URL` | empty | Where your ComfyUI listens, e.g. `http://127.0.0.1:8188`. Runs the presets — workflows as files — of `workflows/` and `<NEAREDIT_DATA_DIR>/workflows/` |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | An Ollama that generates images makes stills (the same variable the director uses) |
+| `OLLAMA_IMAGE_MODEL` | the first model with the `image` capability | The Ollama model to generate with |
+| `GENERATE_COMMAND` | empty | A generator of your own: a command line, split into words without a shell, that is given each request as JSON on stdin and writes the file ([protocol](./GENERATE.md#generators)) |
+| `NEAREDIT_WORKFLOWS_DIR` | `<NEAREDIT_DATA_DIR>/workflows` | Where your own presets are kept: one folder a preset. One with the id of a shipped preset wins |
+
 ## Director LLM
 
 | Variable | Default | Purpose |

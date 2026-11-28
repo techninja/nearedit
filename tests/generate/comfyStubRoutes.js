@@ -35,6 +35,11 @@ async function bodyOf(req) {
 export function stubRoutes(stub, { dir, pump, running, interrupt }) {
   return {
     'GET /system_stats': () => STATS,
+    // Not ComfyUI's: what this stand-in was asked, for whoever tries it out by hand.
+    'GET /stub': () => ({
+      ...{ prompts: stub.prompts.length, uploads: [...stub.uploads], stops: stub.stops },
+      ...{ running: running(), pending: stub.pending.length },
+    }),
     'GET /object_info': () => objectInfo(),
     'GET /queue': () => ({
       queue_running: running() ? [[0, running(), {}, {}, []]] : [],

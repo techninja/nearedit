@@ -29,6 +29,7 @@ then hand-tune.
 | `split.js` | `splitClips` |
 | `clipEdit.js` | `deleteClips`, `slipClip`, `setClipFades`, `updateClip` |
 | `cutout.js` | [Person cutout](#person-cutout): `setCutout`, `attachCutout`, `cutoutNeeds`, `canCutout`; `cutoutState` |
+| `generated.js`, `generatedTakes.js`, `generatedQuery.js` | [Generated clips](#generated-clips): `insertGenerated`, `updateGenerate`; `attachTake`, `chooseTake`, `removeTake`; `generateNeeds`, `generatedClips`; `generateState`, `isGeneratedClip` |
 | `credit.js`, `creditsCard.js` | [Credits](#credits): `setCredit`, `attachCredits`, `insertCredits`, `creditCards`; `credits`, `creditsText`, `creditsStatement` |
 | `crossfade.js` | `settle` — overlap resolution used by every operation above and below |
 | `ripple.js`, `gaps.js` | `rippleDelete`, `rippleDeleteRange`, `rippleInsert`, `closeGaps` |
@@ -56,7 +57,8 @@ Internal building blocks: `time.js`, `immutable.js`, `clipMath.js`,
 `sanitize.js`, `jsonBag.js`, `keyList.js`, `effectList.js`,
 `effectStack.js`, `keyEdit.js`, `clipPatch.js`, `normalizeClip.js`,
 `normalizeMarks.js`, `fragment.js`, `validateClip.js`, `validateExtras.js`,
-`validateMarks.js`, `elementInsert.js`, `fontEnums.js`, `captionField.js`
+`validateMarks.js`, `elementInsert.js`, `fontEnums.js`, `generatedClip.js`
+(a generated clip and its block kept in step), `captionField.js`
 (the captions fields as data), `kinds.js` (the part of the barrel for web,
 music, element clips and captions). The `web` field as
 data (`cleanWeb`, `checkWeb`, the window fit) is `src/utils/web/field.js`,
@@ -238,6 +240,34 @@ copy and paste carry the block, both halves of a split share it, and a
 clip trimmed or slipped beyond what was made is `stale` until
 `cutoutNeeds` has been answered again. Relinking a clip to another file
 (`updateClip` with `sourceFile`) leaves its cutout `missing`.
+
+## Generated clips
+
+A clip that is described instead of filmed carries `generate: { kind,
+prompt, negative, preset, settings, seed, start, key, takes, take }`
+([GENERATE.md](./GENERATE.md#in-the-document)): a description, the takes
+that were made of it, and which one plays. The block, the key, takes,
+presets and their knobs are `src/utils/generate/`.
+
+| Operation | What it does |
+| --------- | ------------ |
+| `insertGenerated(edl, spec, { time, duration, trackId, take, ripple })` | Put a generated clip on the timeline: at the end of the footage track by default (an audio track for speech), 5 s long. `spec` is the description, read as `describe` reads it; without a seed one is drawn. With `take` — the stand-in card `POST /generate/standin` answered — it is ordinary media from the first moment; without, a placeholder until a take is attached. A still gets a gentle move (`kenBurns` 1 → 1.08) |
+| `updateGenerate(edl, clipId, patch)` | Change fields of the description; `settings` merges by name (`null` removes one); `kind` may change between `image` and `video`. A value that cannot be used leaves its field alone. The takes stay and the playing one keeps playing — the clip is then out of date — unless one of its takes was made from exactly the new description: that one plays again |
+| `attachTake(edl, made, { ripple })` | Attach a finished take — the result of a `generate` job or of `/generate/standin` — to every clip whose description it was made from (clips with the same description share it), and to the clip the job named (`made.clipId`) even when its description has changed since. It plays at once. A card stands in only for a clip nothing was generated for; a result removes the card. Clips on locked tracks get it too. Not an edit a person made: commit it with `{ record: false }` |
+| `chooseTake(edl, clipId, index)` | Play another take; the description's seed follows the take's |
+| `removeTake(edl, clipId, index)` | Remove a take (its file stays on disk). The next one plays; with none left the clip is a placeholder again |
+| `generateState(clip)` | `standin` (a card, or nothing yet), `ready`, `stale` (the playing take was made from another description); `''` for any other clip |
+| `generateNeeds(edl)` | What to ask the server for: `[{ clipId, trackId, state, card, generate, width, height, fps, seconds }]` for every clip that is a stand-in or out of date — `generate` is the description, `card` says the stand-in card is missing or shows an earlier description |
+
+The clip plays its take: `sourceFile` is the playing take's file, and
+`updateClip` can write neither it nor the block. A take with a length (a
+video, narration) bounds the clip as footage does: a clip that showed the
+whole of the take it played shows the whole of the new one — its length
+follows, and with `ripple` what comes after moves with it — any other
+keeps its window, brought inside what there is. Every edit a clip
+survives, the block survives: both halves of a split share it. The clip's
+`credit` follows the playing take (`provider: 'generated'`), unless
+somebody wrote one by hand.
 
 ## Credits
 

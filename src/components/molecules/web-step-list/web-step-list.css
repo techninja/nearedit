@@ -35,8 +35,14 @@ web-step-list {
       background: var(--color-surface-2);
     }
 
+    /* On the tint of a chosen row quiet text is not promised to read. */
     &[aria-selected='true'] {
       background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+      color: var(--color-text);
+    }
+
+    &[aria-selected='true'] .web-step-list-number {
+      color: var(--color-text);
     }
 
     &:focus-visible {

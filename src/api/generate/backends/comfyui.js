@@ -99,12 +99,10 @@ export const comfyui = {
       });
       onProgress(0, 'Queued in ComfyUI');
       const classOf = (/** @type {string} */ node) => graph[node]?.class_type || `node ${node}`;
-      await watch.follow(promptId, {
-        total: Object.keys(graph).length,
-        classOf,
-        onProgress,
-        signal,
-      });
+      // A node that samples in steps is where the time goes: it counts as twenty of the others.
+      const heavy = (/** @type {any} */ node) => (typeof node.inputs.steps === 'number' ? 20 : 1);
+      const weights = Object.fromEntries(Object.keys(graph).map((id) => [id, heavy(graph[id])]));
+      await watch.follow(promptId, { weights, classOf, onProgress, signal });
       // The history is written a moment before the last message; be patient all the same.
       let entry = await client.history(promptId, signal);
       for (let tries = 0; !entry && tries < 10; tries++) {

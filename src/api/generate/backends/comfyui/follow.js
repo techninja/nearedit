@@ -2,10 +2,9 @@
  * Following a queued workflow to its end over ComfyUI's WebSocket: which
  * node runs, how far a sampler is, and how it ended. The socket is not
  * trusted to stay: when it is silent for long, or drops, ComfyUI is asked
- * directly what became of the job — so a dropped connection costs a
- * progress bar, not a generation. Messages are those of ComfyUI's server
- * (`execution_start`, `execution_cached`, `executing`, `progress`,
- * `execution_error`, `execution_interrupted`).
+ * directly what became of the job — a dropped connection costs a progress
+ * bar, not a generation. Messages are ComfyUI's own (`execution_cached`,
+ * `executing`, `progress`, `execution_error`, `execution_interrupted`).
  * @module api/generate/backends/comfyui/follow
  */
 
@@ -16,16 +15,13 @@ import { executionMessage } from './errors.js';
 
 /** How patient the watch is, milliseconds and counts. */
 export const WATCH = Object.freeze({
-  openMs: 10_000,
-  silentMs: 15_000,
-  pollMs: 2000,
-  lost: 5,
-  gone: 2,
+  ...{ openMs: 10_000, silentMs: 15_000, pollMs: 2000, lost: 5, gone: 2 },
 });
 
 /**
  * @typedef {Object} FollowOptions
- * @property {number} total - Nodes in the workflow
+ * @property {Record<string, number>} weights - How much of the work each
+ *   node of the workflow is: a sampler far more than a loader
  * @property {(node: string) => string} classOf - A node's class, for messages
  * @property {(fraction: number, message?: string) => void} onProgress
  * @property {AbortSignal} signal
@@ -69,12 +65,17 @@ export function openWatch(client, clientId, signal, patience = {}) {
   });
 
   /** @type {(promptId: string, options: FollowOptions) => Promise<void>} */
-  const follow = (promptId, { total, classOf, onProgress, signal: stop }) =>
+  const follow = (promptId, { weights, classOf, onProgress, signal: stop }) =>
     new Promise((resolve, reject) => {
       const finished = new Set();
       let [current, within, heard, misses, gone, busy] = ['', 0, Date.now(), 0, 0, false];
-      const say = (/** @type {string} */ message) =>
-        onProgress(Math.min(0.99, (finished.size + within) / Math.max(1, total)), message);
+      const sum = (/** @type {Iterable<string>} */ nodes) =>
+        [...nodes].reduce((total, node) => total + (weights[node] || 0), 0);
+      const whole = Math.max(1, sum(Object.keys(weights)));
+      const say = (/** @type {string} */ message) => {
+        const part = sum(finished) + within * (weights[current] || 0);
+        onProgress(Math.min(0.99, part / whole), message);
+      };
       const end = (/** @type {any} */ err) => {
         clearInterval(timer);
         stop.removeEventListener('abort', cancel);

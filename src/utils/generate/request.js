@@ -42,8 +42,13 @@ const shown = (seconds) => `${Number(seconds.toFixed(2))} s`;
 export function planRequest(generate, context) {
   const description = describe(generate);
   const { preset } = context;
-  const video = kindOf(description.kind)?.media === 'video';
-  const size = chooseSize(preset.limits, context.width, context.height);
+  const media = kindOf(description.kind)?.media;
+  const video = media === 'video';
+  // Sound has no size: the shape of the timeline is nothing to its key.
+  const size =
+    media === 'audio'
+      ? { width: 0, height: 0 }
+      : chooseSize(preset.limits, context.width, context.height);
   const length = video
     ? chooseFrames(preset.limits, context.seconds, context.fps)
     : { frames: 0, fps: 0, seconds: 0, shortened: false };

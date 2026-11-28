@@ -23,6 +23,12 @@ import '#atoms/stock-mark/stock-mark.js';
 
 /** @typedef {StockTileHost & HTMLElement} Host */
 
+/** What the mark on a tile that was not copied says; the panel's line says why. */
+const TROUBLE = {
+  failed: 'Not copied — choose it to see why',
+  limited: 'Not copied yet — the provider asked to wait',
+};
+
 /** Stands in for "no picture" where the property must hold an item. */
 const NO_ITEM = /** @type {any} */ ({ provider: '', id: '', title: '', creator: '', thumbUrl: '' });
 
@@ -40,8 +46,16 @@ function handlePick(host, event) {
   report(host, 'stock-pick');
 }
 
-/** @param {Host} host @param {DragEvent} event */
-const handleDragStart = (host, event) => beginStockDrag(event, host.item);
+/**
+ * A drag begins: the tile is chosen too, so the panel's line about it
+ * shows how the copying goes once it is dropped.
+ * @param {Host} host
+ * @param {DragEvent} event
+ */
+function handleDragStart(host, event) {
+  report(host, 'stock-choose');
+  beginStockDrag(event, host.item);
+}
 
 /** A thumbnail that does not load leaves the tile's ground. @param {Host} _host @param {Event} event */
 function hideBroken(_host, event) {
@@ -107,6 +121,11 @@ export default define({
             ${here
               ? html`<span class="stock-tile-here" title="In the project">
                   <app-icon name="check" size="sm"></app-icon>
+                </span>`
+              : html``}
+            ${state === 'failed' || state === 'limited'
+              ? html`<span class="stock-tile-here stock-tile-trouble" title="${TROUBLE[state]}">
+                  <app-icon name="${state === 'failed' ? 'alert' : 'timer'}" size="sm"></app-icon>
                 </span>`
               : html``}
           </span>

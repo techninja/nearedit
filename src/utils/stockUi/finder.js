@@ -74,8 +74,12 @@ export async function loadProviders(again = false) {
  */
 export function setFinder(patch) {
   finderState.set(patch);
-  if (typeof patch.provider === 'string')
-    writeStored(STORE_KEY, { ...readStored(STORE_KEY), provider: patch.provider });
+  if (typeof patch.provider !== 'string') return;
+  writeStored(STORE_KEY, { ...readStored(STORE_KEY), provider: patch.provider });
+  // What one provider said — slow down, a failure — is not said of the next one.
+  const { status, asked } = finderState.get();
+  if (status === 'limited' || status === 'failed')
+    finderState.set({ status: asked ? 'done' : 'idle', error: '', detail: '', retryAt: 0 });
 }
 
 /**
