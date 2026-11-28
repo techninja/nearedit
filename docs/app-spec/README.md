@@ -183,6 +183,7 @@ move to stills automatically, chosen for the adaptation's aspect ratio.
 | [BRAND-API.md](./BRAND-API.md) | Where kits live, the kit routes, a project's choice of kit, `nearedit restyle` and `nearedit kit` |
 | [CAPTIONS.md](./CAPTIONS.md) | Captions: words on screen as they are spoken, from a clip's own transcript |
 | [CUTOUT.md](./CUTOUT.md) | Person cutout: a matte job, the cutout file, drawing a clip through its matte |
+| [CUTOUT-API.md](./CUTOUT-API.md) | The person cutout's routes in full |
 | [THEMES.md](./THEMES.md) | Colour themes for the editor: roles, the Design Tokens file, built-in themes, Base16 import, the library |
 | [STOCK.md](./STOCK.md) | Found pictures: stock stills from open collections, licences, credits that write themselves |
 | [GENERATE.md](./GENERATE.md) | Generated clips: a prompt on the timeline, presets as workflow files, takes, the generators NearEdit talks to |

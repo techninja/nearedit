@@ -2,7 +2,7 @@
  * Person cutout routes — thin: what a request must look like is in
  * cutout/request.js, the matte program in cutout/provider*.js, the work in
  * cutout/make.js and cutout/pipeline.js.
- * Contract: docs/app-spec/CUTOUT.md § Server and API.md § Person cutout.
+ * Contract: docs/app-spec/CUTOUT.md § Server and CUTOUT-API.md.
  * @module api/cutout
  */
 

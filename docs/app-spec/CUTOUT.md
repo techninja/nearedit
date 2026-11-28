@@ -184,7 +184,7 @@ missing and how to get it; everything else in NearEdit is unaffected.
 sound file, a range that is empty or longer than 30 minutes (`422` with
 `fields`), a file outside the allowed folders (`403`), and — with the
 status reason — a server that has no matte program (`503`). The details
-are in [API.md](./API.md).
+are in [CUTOUT-API.md](./CUTOUT-API.md).
 
 A render job makes no cutouts by itself — it takes minutes, not
 milliseconds: the export dialog says which clips are waiting and offers to
