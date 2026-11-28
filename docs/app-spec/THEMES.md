@@ -385,9 +385,7 @@ The preference is `AppState.theme` (`localStorage`, `nearedit_appState`):
 | a library theme's id | That theme: from what the browser keeps, and read again from the server once a page load. Until it is first read — or when it is gone — the system's theme stands in |
 | `light`, `dark` (stored by older versions) | `daylight`, `studio` |
 
-The `theme-toggle` in the bars flips between the system's two themes:
-it stores the one of the other scheme, and `system` again when that is
-what the system would show anyway.
+The theme menu in the bars sets it ([In the editor](#in-the-editor)).
 
 ### For a picker
 
@@ -463,8 +461,7 @@ renamed), and never through a link.
    only the roles that differ.
 2. `GET /api/themes/my-theme` says what it resolves to and what does not
    read (`problems`).
-3. Choose it: until there is a picker, in the browser's console —
-   `(await import('/store/AppState.js')).setAppState({ theme: 'my-theme' })`.
+3. Choose it in the theme menu, under "Your library".
 
 A Base16 scheme needs no file of its own making:
 `curl -X POST localhost:3000/api/themes/import -H 'content-type: application/json' -d "$(jq -Rs '{text: ., store: true}' gruvbox-dark-medium.yaml)"`.
