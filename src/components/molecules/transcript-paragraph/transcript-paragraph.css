@@ -48,8 +48,18 @@ transcript-paragraph {
     opacity: var(--opacity-dim);
   }
 
+  /* A word that was found lies on a tint of the snap colour, marked words
+     on a tint of the selection colour, the word being said on the
+     playhead's. No theme gives an ink for those grounds, so it is found
+     here by the rule a theme uses for letters on a colour: black or white,
+     whichever reads — they read equally at a CIE lightness of 49.4. A
+     browser that cannot do this keeps the line before. */
   & .transcript-paragraph-hit {
-    background: color-mix(in srgb, var(--color-snap) 30%, transparent);
+    --found: color-mix(in srgb, var(--color-snap) 30%, var(--color-surface));
+
+    background: var(--found);
+    color: var(--color-text);
+    color: lab(from var(--found) calc((49.4 - l) * 1000) 0 0);
   }
 
   & .transcript-paragraph-hit-active {
@@ -57,11 +67,6 @@ transcript-paragraph {
     outline-offset: -1px;
   }
 
-  /* Marked words lie on a tint of the selection colour, the word being said
-     on the playhead's. No theme gives an ink for those two grounds, so it
-     is found here by the rule a theme uses for letters on a colour: black
-     or white, whichever reads — they read equally at a CIE lightness of
-     49.4. A browser that cannot do this keeps the line before. */
   & .transcript-paragraph-selected,
   & .transcript-paragraph-selected:hover {
     --marked: color-mix(in srgb, var(--color-selection) 45%, var(--color-surface));
