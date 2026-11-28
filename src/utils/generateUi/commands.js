@@ -47,14 +47,18 @@ export const hasWaitingClips = () => clipsWaiting(getDoc()).length > 0;
 const add = commandsFor('Insert');
 const change = commandsFor('Edit');
 
-/** @type {Command[]} */
-export const GENERATE_COMMANDS = [
+/** @type {Command[]} What is added: joins the Insert group */
+export const GENERATE_INSERT_COMMANDS = [
   add('generate.new', 'Generate a picture or a clip…', ['Alt+N'], () => openGenerate('image'), {
     icon: 'sparkle',
   }),
   add('speech.narrate', 'Narrate a script…', ['Alt+Shift+N'], () => openGenerate('speech'), {
     icon: 'mic',
   }),
+];
+
+/** @type {Command[]} What is done to clips that are there: joins the Edit group */
+export const GENERATE_COMMANDS = [
   change('generate.run', 'Generate the selected clips', ['Alt+Shift+G'], generateSelected, {
     enabled: () => selectedWaiting().length > 0,
     icon: 'sparkle',

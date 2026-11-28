@@ -10,7 +10,8 @@
  * loop is added on an audio track; a brand element lands where its kind
  * belongs, ready for its text. Tiles and effects can also be dragged onto
  * the timeline. The lists come from the catalog and the kit: whatever is
- * registered there shows up.
+ * registered there shows up. The Generate section asks for something described
+ * instead of made: a generated picture, clip or narration (`<generate-create>`).
  * @module components/organisms/create-panel
  */
 

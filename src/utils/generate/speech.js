@@ -1,18 +1,19 @@
 /**
  * Narration as text — the parts of generated speech that need no engine: a
  * script in paragraphs, how long a text takes to say at a reading speed,
- * the words of a text spread over a length of sound, and the sentences of
- * a list of timed words. Isomorphic and pure.
+ * and the words of a text spread over a length of sound (the sentences of
+ * timed words are `speechSentences.js`). Isomorphic and pure.
  * Contract: docs/app-spec/SPEECH.md § In the document.
  * @module utils/generate/speech
  */
+
+import { endsSentence } from './speechSentences.js';
 
 /**
  * A word of narration with the seconds it is heard at — the shape the
  * transcribers write into a sidecar.
  * @typedef {{ word: string, start: number, end: number }} SpokenWord
  */
-/** @typedef {{ id: number, start: number, end: number, text: string }} SpokenSentence */
 
 /**
  * Letters a voice says in a second at speed 1, pauses apart: what the
@@ -25,6 +26,8 @@ const SENTENCE_PAUSE = 7;
 /** Silence before the first word and after the last, seconds. */
 const LEAD = 0.1;
 const TAIL = 0.25;
+
+export { sentencesOf } from './speechSentences.js';
 
 /** @param {number} seconds @returns {number} To the millisecond */
 const ms = (seconds) => Math.round(seconds * 1000) / 1000;
@@ -55,9 +58,6 @@ export function splitParagraphs(script) {
     .filter((part) => /[\p{L}\p{N}]/u.test(part));
 }
 
-/** @param {string} word @returns {boolean} True for a word that ends a sentence */
-const endsSentence = (word) => /[.!?…]["'”’)\]]*$/.test(word);
-
 /**
  * How much room each word takes: its letters, and the pause its mark asks
  * for — none after the last.
@@ -68,7 +68,7 @@ function weigh(words) {
   return words.map((word, i) => {
     const letters = (word.match(/[\p{L}\p{N}]/gu) || []).length;
     const clause = /[,;:—–]["'”’)\]]*$/.test(word);
-    const pause = endsSentence(word) ? SENTENCE_PAUSE : clause ? CLAUSE_PAUSE : 0;
+    const pause = endsSentence(word, words[i + 1]) ? SENTENCE_PAUSE : clause ? CLAUSE_PAUSE : 0;
     return { sound: Math.max(1, letters), pause: i === words.length - 1 ? 0 : pause };
   });
 }
@@ -112,29 +112,4 @@ export function spreadWords(text, duration) {
     at += weights[i].pause * unit;
     return spoken;
   });
-}
-
-/**
- * The sentences of timed words — the `segments` a transcript carries
- * beside its words.
- * @param {SpokenWord[]} words
- * @returns {SpokenSentence[]}
- */
-export function sentencesOf(words) {
-  /** @type {SpokenSentence[]} */
-  const sentences = [];
-  /** @type {SpokenWord[]} */
-  let open = [];
-  const close = () => {
-    if (!open.length) return;
-    const text = open.map((one) => one.word).join(' ');
-    sentences.push({ id: sentences.length, start: open[0].start, end: open.at(-1).end, text });
-    open = [];
-  };
-  for (const word of words) {
-    open.push(word);
-    if (endsSentence(word.word)) close();
-  }
-  close();
-  return sentences;
 }

@@ -97,12 +97,14 @@ export async function add(host) {
 }
 
 /**
- * Keys typed in the box stay there; Ctrl or Cmd + Enter adds.
+ * Keys typed in the box stay there; Ctrl or Cmd + Enter adds, Escape
+ * leaves the box — the editor's keys work again.
  * @param {Host} host
  * @param {KeyboardEvent} event
  */
 export function handleKeys(host, event) {
   event.stopPropagation();
+  if (event.key === 'Escape') /** @type {HTMLElement} */ (event.target).blur();
   if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
   event.preventDefault();
   add(host);

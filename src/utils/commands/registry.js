@@ -9,7 +9,7 @@
 import { BRAND_COMMANDS } from '#utils/brandUi/commands.js';
 import { CAPTION_COMMANDS } from '#utils/captionsUi/commands.js';
 import { CUTOUT_COMMANDS } from '#utils/cutoutUi/commands.js';
-import { GENERATE_COMMANDS } from '#utils/generateUi/commands.js';
+import { GENERATE_COMMANDS, GENERATE_INSERT_COMMANDS } from '#utils/generateUi/commands.js';
 import { STOCK_COMMANDS } from '#utils/stockUi/commands.js';
 import { THEME_COMMANDS } from '#utils/themeUi/commands.js';
 import { CLIP_COMMANDS } from './catalogClips.js';
@@ -55,6 +55,7 @@ export const COMMANDS = [
   ...SELECTION_COMMANDS,
   ...INSERT_COMMANDS,
   ...STOCK_COMMANDS,
+  ...GENERATE_INSERT_COMMANDS,
   ...FX_INSERT_COMMANDS,
   ...VIEW_COMMANDS,
   ...THEME_COMMANDS,

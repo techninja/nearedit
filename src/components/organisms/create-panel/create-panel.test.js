@@ -159,13 +159,15 @@ describe('create-panel', () => {
     expect(steps()).to.equal(1);
   });
 
-  it('has six sections; Brand lists the kit’s elements and adds one where its kind belongs', async () => {
+  it('has seven sections; Brand lists the kit’s elements and adds one where its kind belongs', async () => {
     kitState.set({ ...standIn('p1', 'fallback') });
     const { el, section, status } = await mount();
     const names = [...el.querySelectorAll('.create-panel-sections button')].map(
       (b) => b.dataset.section,
     );
-    expect(names).to.deep.equal(['generators', 'text', 'effects', 'web', 'music', 'brand']);
+    expect(names).to.deep.equal([
+      ...['generators', 'text', 'effects', 'web', 'music', 'brand', 'generate'],
+    ]);
     await section('brand');
     await waitUntil(() => el.querySelectorAll('brand-create .create-panel-tile').length === 10);
     el.querySelector('brand-create [data-element="lower-third"]').click();

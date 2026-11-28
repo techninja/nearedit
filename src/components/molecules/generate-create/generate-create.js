@@ -41,7 +41,7 @@ export default define({
   intent: {
     ...watch(createIntent),
     // A command asked for a kind: the section shows it.
-    observe: (host, intent) => void (intent.kind && Object.assign(host, { kind: intent.kind })),
+    observe: (host, { kind }) => void (kind && Object.assign(host, { kind, problem: '' })),
   },
   ui: {
     ...watch(generateUi),

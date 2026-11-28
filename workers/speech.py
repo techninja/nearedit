@@ -30,7 +30,8 @@ by the kokoro-onnx library on the processor. The text is turned into
 phonemes by espeak-ng, the model says them - a long text in passages that
 end with a sentence - and reports how long each phoneme lasts. Which
 phonemes belong to which typed word is found by saying every word alone
-and lining those phonemes up with the ones of the whole passage.
+and lining those phonemes up with the ones of the whole passage. The
+whole is brought to one loudness (about -23 LUFS), whatever the voice.
 
 Requires: pip install kokoro-onnx     (brings onnxruntime, numpy, phonemizer, espeak-ng)
 """
@@ -56,8 +57,11 @@ LANGUAGES = {"a": "en-us", "b": "en-gb", "e": "es", "f": "fr-fr", "h": "hi", "i"
 PASSAGE = 400          # characters said in one pass: beyond this the model starts to rush
 PAUSE = 0.3            # seconds between two passages (each ends with a sentence)
 QUIET = 0.01           # a word ends where its sound falls under this much of the loudest
+LEVEL = 0.087          # how loud narration is made: its sound 21 dB under full scale (-23 LUFS)
+CEILING = 0.89         # ...unless its highest peak would then pass 1 dB under full scale
 MARKS = set(";:,.!?—…\"()“”")
 SENTENCE_END = re.compile("[.!?…][\"'”’)\\]]*$")
+TITLE = re.compile(r"^\W*(dr|mr|mrs|ms|prof|st|mt|sr|jr|vs|no|gen|col|lt|sgt|rev|\w)\.$", re.I)
 
 
 def fail(code, message):
@@ -140,7 +144,7 @@ def passages(text):
     sentences, current = [], []
     for word in text.split():
         current.append(word)
-        if SENTENCE_END.search(word):
+        if SENTENCE_END.search(word) and not TITLE.match(word):
             sentences.append(" ".join(current))
             current = []
     if current:
@@ -223,10 +227,7 @@ def place_words(np, words, alone, spoken, audio, rate):
         spans = marks if timing.phoneme in MARKS else sounds
         start, end = spans[word] or (timing.start, timing.end)
         spans[word] = (min(start, timing.start), max(end, timing.end))
-    frame = max(1, rate // 100)
-    usable = len(audio) // frame * frame
-    loud = np.sqrt((audio[:usable].reshape(-1, frame) ** 2).mean(1)) if usable else np.zeros(1)
-    floor = float(loud.max()) * QUIET
+    loud, floor, frame = loudness(np, audio, rate)
     placed, clock = [], 0.0
     for sound, mark in zip(sounds, marks):
         start, end = sound or mark or (clock, clock)
@@ -240,6 +241,25 @@ def place_words(np, words, alone, spoken, audio, rate):
         placed.append((start, end))
         clock = end
     return placed
+
+
+def loudness(np, audio, rate):
+    """Per hundredth of a second how loud the sound is, and the floor under which it is quiet."""
+    frame = max(1, rate // 100)
+    usable = len(audio) // frame * frame
+    loud = np.sqrt((audio[:usable].reshape(-1, frame) ** 2).mean(1)) if usable else np.zeros(1)
+    return loud, float(loud.max()) * QUIET, frame
+
+
+def levelled(np, audio, rate):
+    """The narration at one loudness, whatever the voice: the voices of the model differ by
+    5 dB among themselves. One gain for the whole of it, measured where there is sound."""
+    loud, floor, _ = loudness(np, audio, rate)
+    sound = loud[loud > floor]
+    peak = float(np.abs(audio).max()) if len(audio) else 0.0
+    if not len(sound) or peak <= 0:
+        return audio
+    return audio * min(LEVEL / float(np.sqrt((sound ** 2).mean())), CEILING / peak)
 
 
 def write_wav(np, path, audio, rate):
@@ -320,7 +340,7 @@ def main(argv=None):
         say({"progress": round(0.05 + 0.9 * done, 3), "message": "Spoke %d of %d passages" % (index + 1, len(pieces))})
     if not sounds:
         fail(EXIT_NOTHING, "the text has nothing that can be said")
-    whole = np.concatenate(sounds)
+    whole = levelled(np, np.concatenate(sounds), rate)
     try:
         write_wav(np, args.out, whole, int(rate))
     except OSError as error:
