@@ -36,7 +36,7 @@ create-panel {
     }
   }
 
-  /* Six sections in a slim panel: smaller words, no padding, and each as
+  /* Seven sections in a slim panel: smaller words, no padding, and each as
      wide as its word needs — "Generators" more than "Web". */
   @container (width < 30rem) {
     & .create-panel-sections > button {

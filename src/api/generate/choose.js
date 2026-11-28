@@ -45,6 +45,21 @@ export async function candidates({ fresh = false } = {}) {
 }
 
 /**
+ * Of the presets that can be used, the one for a description that names
+ * none: one that begins as the description does — from a start picture,
+ * or from words alone — when there is one, else the first. (A preset
+ * that animates a picture, asked for a clip from words, is refused by its
+ * generator for the picture it was not given.)
+ * @param {Candidate[]} ready - Usable presets of the right kind, in order
+ * @param {boolean} fromPicture - The description has a start picture
+ * @returns {Candidate | undefined}
+ */
+export function fittest(ready, fromPicture) {
+  const begins = (/** @type {Candidate} */ one) => 'start' in (one.loaded.preset.inputs || {});
+  return ready.find((one) => begins(one) === fromPicture) || ready[0];
+}
+
+/**
  * The preset and generator for a description.
  * @param {Record<string, any>} description - `describe(generate)`
  * @returns {Promise<Candidate>}
@@ -71,7 +86,8 @@ export async function chooseGenerator(description) {
     return found;
   }
   const fitting = all.filter((one) => one.loaded.preset.kind === description.kind);
-  const usable = fitting.find((one) => !one.loaded.problems.length && one.state.available);
+  const ready = fitting.filter((one) => !one.loaded.problems.length && one.state.available);
+  const usable = fittest(ready, Boolean(description.start));
   if (usable) return usable;
   const reasons = [...new Set(fitting.map((one) => one.state.reason).filter(Boolean))];
   const hint = reasons.length

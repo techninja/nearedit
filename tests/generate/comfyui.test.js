@@ -61,7 +61,8 @@ describe('the ComfyUI generator, against the stand-in', () => {
       [comfyui.available, comfyui.detail, comfyui.makes],
       [true, 'ComfyUI 0.0.0-standin — stand-in (no graphics card)', ['image', 'video']],
     );
-    assert.deepEqual(status.defaults, { image: 'still', video: 'wan21-i2v' });
+    // Of the two video presets the default is the one that begins from words alone.
+    assert.deepEqual(status.defaults, { image: 'still', video: 'wan21-t2v' });
     const still = status.presets.find((preset) => preset.id === 'still');
     assert.deepEqual([still.origin, still.available, still.reason], ['shipped', true, '']);
     assert.match(still.revision, /^[0-9a-f]{20}$/);
@@ -208,5 +209,15 @@ describe('the ComfyUI generator, against the stand-in', () => {
     await assert.rejects(make({ ...turn, start: 'notes.txt' }), { status: 422 });
     const ignored = await make({ ...FOREST, seed: 99, settings: { steps: 1 }, start: still.file });
     assert.equal(ignored.note, '“Still picture” takes no start picture: it was left out');
+  });
+
+  it('gives a clip that names no preset one that begins as it does', async () => {
+    // Both video presets are installed, and the one that animates a picture comes first.
+    const words = { kind: 'video', prompt: 'waves on a beach', seed: 5 };
+    const fromWords = await make(words, { seconds: 1 });
+    assert.equal(fromWords.preset, 'wan21-t2v', 'words alone: not the preset that needs a picture');
+    const still = await make({ ...FOREST, seed: 7, settings: { steps: 1 } });
+    const fromPicture = await make({ ...words, start: still.file }, { seconds: 1 });
+    assert.equal(fromPicture.preset, 'wan21-i2v', 'a start picture: the preset that takes one');
   });
 });

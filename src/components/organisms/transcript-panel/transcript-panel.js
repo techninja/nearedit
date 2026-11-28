@@ -22,7 +22,7 @@ import * as jobs from '#utils/transcript/panelJobs.js';
 import * as pointer from '#utils/transcript/panelPointer.js';
 import { connectPanel } from '#utils/transcript/panelSync.js';
 import { planSilenceRemoval } from '#utils/transcript/silences.js';
-import { footer, handleTextKeys, hide, paragraphs } from '#utils/transcript/panelParts.js';
+import * as parts from '#utils/transcript/panelParts.js';
 import { watch } from '#utils/ui/observable.js';
 import '#molecules/transcript-actions/transcript-actions.js';
 import '#molecules/transcript-empty/transcript-empty.js';
@@ -82,10 +82,11 @@ export default define({
           ontranscript-transcribe="${jobs.handleTranscribe}"
           ontranscript-cancel="${jobs.handleCancelTranscribe}"
           ontranscript-correct="${jobs.handleCorrect}"
-          ontranscript-correct-cancel="${hide('editing')}"
+          ontranscript-correct-cancel="${parts.hide('editing')}"
         >
           <transcript-toolbar
             file="${host.file}"
+            name="${parts.subjectName(host)}"
             pinned="${!!host.pinnedPath}"
             files="${files}"
             ready="${ready}"
@@ -122,9 +123,9 @@ export default define({
                 ondblclick="${pointer.handleTextDoubleClick}"
                 onpointerdown="${pointer.handleTextPointerDown}"
                 onpointermove="${pointer.handleTextPointerMove}"
-                onkeydown="${handleTextKeys}"
+                onkeydown="${parts.handleTextKeys}"
               >
-                ${paragraphs(host, ctx)}
+                ${parts.paragraphs(host, ctx)}
               </div>`
             : html`<transcript-empty
                 reason="${explainMissing(
@@ -137,7 +138,7 @@ export default define({
                 error="${host.message || job.error || ''}"
                 loading="${host.loading}"
               ></transcript-empty>`}
-          ${footer(host, ctx)}
+          ${parts.footer(host, ctx)}
         </div>
       `;
     },

@@ -16,6 +16,7 @@ import '#molecules/transcript-find/transcript-find.js';
 /**
  * @typedef {Object} TranscriptToolbarHost
  * @property {string} file - Path of the file shown, '' for none
+ * @property {string} name - What to call it instead of its file's name, '' for that name
  * @property {boolean} pinned - The file is pinned rather than following the selection
  * @property {{ filePath: string, filename: string }[]} files - Transcribed files to choose from
  * @property {boolean} ready - A transcript is on screen: tools are usable
@@ -48,6 +49,7 @@ function handleTool(host, event) {
 export default define({
   tag: 'transcript-toolbar',
   file: '',
+  name: '',
   pinned: false,
   files: { value: [] },
   ready: false,
@@ -57,7 +59,18 @@ export default define({
   silence: false,
   captions: '',
   render: {
-    value: ({ file, pinned, files, ready, query, hitCount, hitIndex, silence, captions }) => html`
+    value: ({
+      file,
+      name,
+      pinned,
+      files,
+      ready,
+      query,
+      hitCount,
+      hitIndex,
+      silence,
+      captions,
+    }) => html`
       <select
         class="field-input transcript-toolbar-file"
         aria-label="Transcript of"
@@ -65,7 +78,7 @@ export default define({
         onchange="${handlePin}"
       >
         <option value="" selected="${!pinned}">
-          ${file && !pinned ? `Selection: ${baseName(file)}` : 'Follow the selection'}
+          ${file && !pinned ? `Selection: ${name || baseName(file)}` : 'Follow the selection'}
         </option>
         ${files.map(
           (item) =>

@@ -6,6 +6,8 @@
  */
 
 import { html } from 'hybrids';
+import { findClip } from '#utils/edl/query.js';
+import { getDoc } from '#utils/editor/session.js';
 import { formatClock } from '#utils/media/format.js';
 import { mediaFileUrl } from '#utils/playback/mediaUrl.js';
 import { runAction } from './panelCommands.js';
@@ -15,6 +17,19 @@ import { unitAt } from './units.js';
 import { OFF } from './usage.js';
 
 /** @typedef {import('./panelContext.js').Host} Host */
+
+/**
+ * What to call the clip the panel follows when its file's name says
+ * nothing: the file of a generated clip — narration from text — is named
+ * by a key, so the clip's own label is shown, or the start of its words.
+ * @param {Host} host
+ * @returns {string} '' for a clip whose file name will do
+ */
+export function subjectName(host) {
+  const clip = findClip(getDoc(), host.focusClip)?.clip;
+  if (!clip?.generate) return '';
+  return clip.label || String(clip.generate.text || clip.generate.prompt || '').slice(0, 48);
+}
 
 /**
  * A handler that resets one of the host's index properties to "none".

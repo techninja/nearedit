@@ -45,7 +45,10 @@ export async function generateStatus({ fresh = false } = {}) {
       ...{ model, license, requires, note, problems },
     };
   });
-  const first = (/** @type {string} */ kind) =>
-    presets.find((preset) => preset.kind === kind && preset.available)?.id || '';
+  // The default is for a description of words alone: a preset that needs no start picture.
+  const first = (/** @type {string} */ kind) => {
+    const ready = presets.filter((preset) => preset.kind === kind && preset.available);
+    return (ready.find((preset) => !preset.inputs.includes('start')) || ready[0])?.id || '';
+  };
   return { backends, presets, defaults: { image: first('image'), video: first('video') } };
 }
