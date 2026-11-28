@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local src/server.js",
     "install-browser": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/install-browser.js",
     "install-cutout": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/install-cutout.js",
+    "test-project": "node scripts/make-test-project.js",
     "dev": "node --watch --env-file-if-exists=.env --env-file-if-exists=.env.local src/server.js",
     "postinstall": "node scripts/setup.js",
     "spec": "node scripts/spec.js",
