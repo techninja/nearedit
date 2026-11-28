@@ -12,6 +12,8 @@
 
 import { CLIP, CLIPS, INK, STEM } from './logo.js';
 import { keys, layer, rectangle, space } from './sheet.js';
+import { wipeSong } from './sound.js';
+import { soundTrack } from './soundKit.js';
 
 /** One frame at 30 a second. */
 const F = 1 / 30;
@@ -76,7 +78,14 @@ export function buildWipe({ width, height }) {
     version: 3,
     fps: 30,
     resolution: `${width}x${height}`,
-    tracks: [playhead, ...clips, ...scenes(width, height)],
+    tracks: [
+      playhead,
+      ...clips,
+      ...scenes(width, height),
+      // Its sound: a whoosh that is loudest on the cut (`sound.js`). The song rings on
+      // a little after the wipe; here the clip ends with the picture.
+      soundTrack('Wipe sound', [0, D], wipeSong(WIPE), { fadeOut: 0.1 }),
+    ],
   };
 }
 

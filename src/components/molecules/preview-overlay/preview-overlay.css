@@ -25,9 +25,12 @@ preview-overlay {
     cursor: move;
   }
 
+  /* Under the keyboard: the theme's focus ring, with the dark edge that
+     lets it show on any picture. */
   & .preview-overlay-box:focus-visible {
-    border-color: var(--color-selection);
-    outline: 2px solid var(--color-selection);
+    border-color: var(--color-focus);
+    outline: 2px solid var(--color-focus);
+    box-shadow: 0 0 0 4px var(--picture-edge);
   }
 
   & .preview-overlay-box[data-locked='true'] {

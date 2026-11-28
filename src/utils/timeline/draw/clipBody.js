@@ -23,7 +23,7 @@ import {
   drawKeyMarks,
   showsBadge,
 } from './clipMarks.js';
-import { clipColor, clipLabel } from './clipFace.js';
+import { clipColor, clipLabel, faceScene } from './clipFace.js';
 import { drawElementBody, drawElementMark } from './elementClip.js';
 import { drawFadeHandle, drawFadeRamp } from './fades.js';
 import { drawMusicBody, drawMusicMark } from './musicClip.js';
@@ -43,14 +43,16 @@ const LABEL_MIN = 30;
 
 /**
  * Draw one clip of a track.
- * @param {Scene} scene
+ * @param {Scene} frame - The frame's scene
  * @param {import('#utils/edl/types.js').Track} track
  * @param {number} index - Index of the clip in `track.clips`
  * @param {{ y: number, height: number }} lane - Vertical extent of the clip
  */
-export function drawClip(scene, track, index, lane) {
-  const { ctx, vp, palette } = scene;
+export function drawClip(frame, track, index, lane) {
   const clip = track.clips[index];
+  // A clip of its own colour is drawn with the inks that read on it.
+  const scene = faceScene(frame, clip);
+  const { ctx, vp, palette } = scene;
   const x0 = timeToX(vp, clip.timelineStart);
   const x1 = timeToX(vp, clip.timelineEnd);
   const width = x1 - x0;

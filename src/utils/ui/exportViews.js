@@ -122,6 +122,7 @@ export function exportBody(state, ranges, note = html``) {
       rangeId="${state.rangeId}"
       filename="${state.filename}"
       subtitles="${state.subtitles}"
+      credits="${state.credits}"
     ></export-options>
     ${summary(state)}
   `;

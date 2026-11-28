@@ -51,6 +51,7 @@
 /* Editor shell */
 @import '../components/organisms/app-editor-bar/app-editor-bar.css';
 @import '../components/molecules/export-options/export-options.css';
+@import '../components/molecules/stock-credits-option/stock-credits-option.css';
 @import '../components/organisms/export-dialog/export-dialog.css';
 
 /* Pages */

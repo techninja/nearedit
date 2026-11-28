@@ -50,8 +50,8 @@ describe('reading a file for colours', () => {
     );
     assert.deepEqual(found('a { --mine: black; background: light-dark(white, #0008) }'), [
       'black',
-      '#0008',
       'white',
+      '#0008',
     ]);
     assert.deepEqual(found('a { background: color-mix(in srgb, var(--color-text) 70%, #000) }'), [
       '#000',

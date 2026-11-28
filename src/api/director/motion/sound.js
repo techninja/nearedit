@@ -11,40 +11,49 @@
 
 import { motionSounds } from '#utils/director/motion/sound.js';
 import { createClip } from '#utils/edl/factory.js';
-import { sfxSong } from '#utils/music/sfx/index.js';
+import { SFX_INTENT, sfxSong } from '#utils/music/sfx/index.js';
 import { songSeconds } from '#utils/music/timing.js';
 
 /** The audio rows of a motion fragment that has sound, in order. */
 export const SOUND_ROWS = ['Sound effects', 'Sound accents'];
-/** What a clip of the piece's sound is marked with. */
-export const SFX_INTENT = 'sfx';
 /** Longest fade with which a sound that is cut short is let go, seconds. */
 const LET_GO = 0.25;
 
 /**
- * What can be heard in a piece: every transition that takes time, and
- * every title as it starts to arrive.
+ * What can be heard in a piece: every change of scene — a cut is one that
+ * takes no time — and every title as it starts to arrive.
  * @param {import('./shots.js').Shot[]} shots
  * @returns {import('#utils/director/motion/sound.js').Cue[]}
  */
 export function soundCues(shots) {
   return shots.flatMap((shot) => {
     const { scene, index } = shot;
-    /** @type {import('#utils/director/motion/sound.js').Cue[]} */
-    const cues = [
+    return [
       {
-        ...{ what: 'title', scene: index, frame: shot.textF },
+        ...{ what: /** @type {'transition'} */ ('transition'), scene: index },
+        ...{ frame: shot.startF, frames: shot.inF, style: scene.transition },
+      },
+      {
+        ...{ what: /** @type {'title'} */ ('title'), scene: index, frame: shot.textF },
         ...{ style: scene.textAnimation, kind: scene.kind || 'scene' },
       },
     ];
-    if (shot.inF > 0) {
-      cues.unshift({
-        ...{ what: 'transition', scene: index, frame: shot.startF },
-        ...{ frames: shot.inF, style: scene.transition },
-      });
-    }
-    return cues;
   });
+}
+
+/**
+ * The fade a sound ends with. One that is cut on its moment — a riser where
+ * its whoosh takes over — keeps its build to the last frame; one that the
+ * next sound or the end of the piece cuts short is let go more gently.
+ * @param {{ endFrame?: number }} sound
+ * @param {boolean} cut - It ends before its song does
+ * @param {number} seconds - Length of its clip
+ * @param {number} fps
+ * @returns {number} Seconds
+ */
+export function letGo(sound, cut, seconds, fps) {
+  if (!cut) return 0;
+  return sound.endFrame === undefined ? Math.min(LET_GO, seconds / 3) : 1 / fps;
 }
 
 /**
@@ -103,7 +112,7 @@ export function soundTracks(shots, opts) {
           ...{ sourceIn: 0, sourceOut: seconds, placeholder: true },
           music: { song, key: '' },
           ...{ intent: SFX_INTENT, label: sound.label, volume: sound.volume },
-          fadeOut: endF < whole ? Math.min(LET_GO, seconds / 3) : 0,
+          fadeOut: letGo(sound, endF < whole, seconds, fps),
         }),
       );
       placed.push(sound);

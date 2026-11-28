@@ -21,7 +21,8 @@ export const SORT_KEYS = [
 const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 /**
- * Items of one type whose name, folder or tags contain every search word.
+ * Items of one type whose name, folder, tags or source (the title and
+ * creator of a found picture) contain every search word.
  * @param {MediaItem[]} items
  * @param {{ query?: string, type?: string }} [criteria] - `type` is a media
  *   type or `all`
@@ -33,7 +34,9 @@ export function filterMedia(items, criteria = {}) {
   return items.filter((item) => {
     if (type !== 'all' && item.type !== type) return false;
     if (!words.length) return true;
-    const haystack = [item.relativePath || item.filename, ...(item.tags || [])]
+    // A found picture is also found by what it is called and who made it.
+    const { title = '', creator = '' } = /** @type {any} */ (item).source || {};
+    const haystack = [item.relativePath || item.filename, ...(item.tags || []), title, creator]
       .join('\n')
       .toLowerCase();
     return words.every((word) => haystack.includes(word));

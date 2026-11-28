@@ -452,6 +452,240 @@
           }
         }
       ]
+    },
+    {
+      "type": "audio",
+      "name": "Audio logo",
+      "clips": [
+        {
+          "label": "Audio logo",
+          "timelineStart": 0.2,
+          "timelineEnd": 3.6,
+          "intent": "sfx",
+          "music": {
+            "song": {
+              "bpm": 112.5,
+              "beatsPerBar": 4,
+              "bars": 1,
+              "key": "C",
+              "scale": "major",
+              "tail": 1.2667,
+              "master": { "volume": 1, "reverb": { "size": 0.6, "decay": 0.5 } },
+              "parts": [
+                {
+                  "kind": "synth",
+                  "name": "Air left",
+                  "preset": "keys",
+                  "params": {
+                    "osc1Wave": "noise",
+                    "osc1Level": 1,
+                    "osc2Wave": "saw",
+                    "osc2Pitch": 0,
+                    "fm": 0,
+                    "unison": 1,
+                    "detune": 12,
+                    "spread": 0.5,
+                    "filterType": "bandpass",
+                    "cutoff": 209,
+                    "resonance": 0.32,
+                    "keyTrack": 0,
+                    "filterEnv": 4.4,
+                    "filterAttack": 0.21,
+                    "filterDecay": 0.575,
+                    "filterSustain": 0,
+                    "filterRelease": 0.15,
+                    "attack": 0.21,
+                    "decay": 0.425,
+                    "sustain": 0,
+                    "release": 0.125,
+                    "velocity": 0,
+                    "level": 0,
+                    "lfoRate": 5,
+                    "lfoAmp": 0,
+                    "voices": 1
+                  },
+                  "volume": 0.73,
+                  "pan": -0.7,
+                  "reverb": 0.22,
+                  "bars": 1,
+                  "notes": [
+                    [0, 0.9375, 60, 1]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Air right",
+                  "preset": "keys",
+                  "params": {
+                    "osc1Wave": "noise",
+                    "osc1Level": 1,
+                    "osc2Wave": "saw",
+                    "osc2Pitch": 0,
+                    "fm": 0,
+                    "unison": 1,
+                    "detune": 12,
+                    "spread": 0.5,
+                    "filterType": "bandpass",
+                    "cutoff": 209,
+                    "resonance": 0.32,
+                    "keyTrack": 0,
+                    "filterEnv": 4.4,
+                    "filterAttack": 0.29,
+                    "filterDecay": 0.575,
+                    "filterSustain": 0,
+                    "filterRelease": 0.15,
+                    "attack": 0.29,
+                    "decay": 0.425,
+                    "sustain": 0,
+                    "release": 0.125,
+                    "velocity": 0,
+                    "level": 0,
+                    "lfoRate": 5,
+                    "lfoAmp": 0,
+                    "voices": 1
+                  },
+                  "volume": 0.73,
+                  "pan": 0.7,
+                  "reverb": 0.22,
+                  "bars": 1,
+                  "notes": [
+                    [0, 0.9375, 60, 1]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Knock",
+                  "preset": "keys",
+                  "params": {
+                    "osc1Level": 1,
+                    "osc2Wave": "saw",
+                    "osc2Pitch": 0,
+                    "fm": 0,
+                    "unison": 1,
+                    "detune": 12,
+                    "spread": 0.5,
+                    "cutoff": 600,
+                    "keyTrack": 0,
+                    "filterAttack": 0.005,
+                    "filterDecay": 0.3,
+                    "filterSustain": 0.3,
+                    "attack": 0.001,
+                    "decay": 0.16,
+                    "sustain": 0,
+                    "release": 0.16,
+                    "velocity": 0,
+                    "drive": 0.3,
+                    "level": 0,
+                    "lfoRate": 5,
+                    "lfoAmp": 0,
+                    "pitchEnv": 12,
+                    "pitchTime": 0.03,
+                    "voices": 1
+                  },
+                  "volume": 1.35,
+                  "pan": 0,
+                  "reverb": 0,
+                  "bars": 1,
+                  "notes": [
+                    [0.9375, 0.375, 43, 1]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Tap",
+                  "preset": "keys",
+                  "params": {
+                    "osc1Wave": "noise",
+                    "osc1Level": 1,
+                    "osc2Wave": "saw",
+                    "osc2Pitch": 0,
+                    "fm": 0,
+                    "unison": 1,
+                    "detune": 12,
+                    "spread": 0.5,
+                    "filterType": "lowpass24",
+                    "cutoff": 650,
+                    "keyTrack": 0,
+                    "filterAttack": 0.005,
+                    "filterDecay": 0.3,
+                    "filterSustain": 0.3,
+                    "attack": 0.001,
+                    "decay": 0.035,
+                    "sustain": 0,
+                    "release": 0.035,
+                    "velocity": 0,
+                    "level": 0,
+                    "lfoRate": 5,
+                    "lfoAmp": 0,
+                    "voices": 1
+                  },
+                  "volume": 0.68,
+                  "pan": 0,
+                  "reverb": 0,
+                  "bars": 1,
+                  "notes": [
+                    [0.9375, 0.375, 60, 1]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Clips",
+                  "preset": "keys",
+                  "bars": 1,
+                  "volume": 0.9,
+                  "reverb": 0.3,
+                  "params": { "pitchEnv": -3, "pitchTime": 0.14, "release": 0.7 },
+                  "notes": [
+                    [1.125, 1.4, 67, 0.78],
+                    [1.375, 1.4, 72, 0.86],
+                    [1.625, 1.4, 76, 0.9400000000000001]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Glint",
+                  "preset": "bell",
+                  "bars": 1,
+                  "volume": 0.28,
+                  "reverb": 0.4,
+                  "params": { "pitchEnv": -3, "pitchTime": 0.14, "decay": 1.2 },
+                  "notes": [
+                    [1.125, 1, 79, 0.6],
+                    [1.375, 1, 84, 0.7],
+                    [1.625, 1, 88, 0.8]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Word",
+                  "preset": "pad",
+                  "bars": 1,
+                  "volume": 0.42,
+                  "reverb": 0.4,
+                  "params": { "attack": 0.45, "release": 1.3 },
+                  "notes": [
+                    [1.75, 2.25, 48, 0.7],
+                    [1.75, 2.25, 60, 0.7],
+                    [1.75, 2.25, 64, 0.7],
+                    [1.75, 2.25, 67, 0.7]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Bell",
+                  "preset": "bell",
+                  "bars": 1,
+                  "volume": 0.5,
+                  "reverb": 0.5,
+                  "notes": [
+                    [2.625, 1, 84, 0.6]
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

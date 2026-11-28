@@ -4,6 +4,7 @@
  * @module utils/edl/clipPatch
  */
 
+import { isGeneratedClip } from '#utils/generate/block.js';
 import { tidyKeyframes } from './clipPaths.js';
 import { isTimed } from './immutable.js';
 import { isPlainObject, isSafeKey, mergeBag } from './jsonBag.js';
@@ -18,9 +19,9 @@ const STRUCTURAL = ['clipId', 'timelineStart', 'timelineEnd', 'sourceOut', 'fade
 const RELATIONS = ['linkedClipId', 'groupId'];
 /**
  * The description a clip's source is made from: written by webClip.js,
- * musicClip.js and elementClip.js only.
+ * musicClip.js, elementClip.js and generated.js only.
  */
-const DESCRIPTIONS = ['web', 'music', 'element'];
+const DESCRIPTIONS = ['web', 'music', 'element', 'generate'];
 /**
  * A clip's captions are switched and written by captions.js only, its
  * cutout by cutout.js, its credit by credit.js (`setCredit`).
@@ -43,6 +44,8 @@ export function patchClip(clip, track, patch, enums) {
   const safe = { ...patch };
   for (const key of [...STRUCTURAL, ...RELATIONS, ...DESCRIPTIONS, ...SPOKEN]) delete safe[key];
   for (const key of hasMadeSource(clip) ? RECORDED : []) delete safe[key];
+  // A generated clip plays its take: which file that is belongs to the take operations.
+  if (isGeneratedClip(clip)) delete safe.sourceFile;
   /** @type {any} */
   const merged = tidyKeyframes(/** @type {any} */ (mergeShape(clip, safe, enums)));
   if (merged === clip) return clip;

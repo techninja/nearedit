@@ -1,0 +1,15 @@
+{
+  "id": "x",
+  "revision": 0,
+  "last_node_id": 9,
+  "last_link_id": 9,
+  "nodes": [
+    {
+      "id": 3,
+      "type": "KSampler",
+      "widgets_values": [1, "randomize", 20, 8, "euler", "normal", 1]
+    }
+  ],
+  "links": [],
+  "version": 0.4
+}

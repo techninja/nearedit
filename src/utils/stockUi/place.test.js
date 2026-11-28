@@ -57,7 +57,11 @@ describe('placing a found picture', () => {
     const between = testEdl({ v1: [] });
     const first = placePicture(between, picture('a.jpg'), { time: 0 }).edl;
     const third = placePicture(first, picture('c.jpg'), { time: 10, move: 'pan-left' }).edl;
-    assert.equal(nextMove(third, 5), 'zoom-out', 'after zoom-in comes pan-left — taken by the next');
+    assert.equal(
+      nextMove(third, 5),
+      'zoom-out',
+      'after zoom-in comes pan-left — taken by the next',
+    );
   });
 
   it('uses the lowest free track where nothing shows, and stays under titles', () => {
@@ -68,7 +72,10 @@ describe('placing a found picture', () => {
     // A title over the whole talk: the picture goes between the talk and the title.
     const titled = testEdl({ v2: [title('t', 0, 60)], v1: [testClip('talk', 0, 60)] });
     const under = placePicture(titled, picture(), { time: 10 });
-    assert.deepEqual(names(under.edl).filter((id) => ['v1', 'v2'].includes(id)), ['v2', 'v1']);
+    assert.deepEqual(
+      names(under.edl).filter((id) => ['v1', 'v2'].includes(id)),
+      ['v2', 'v1'],
+    );
     assert.equal(names(under.edl).indexOf(trackOf(under.edl, under.clipId).trackId), 1);
     // A second picture over the first one goes above it.
     const twice = placePicture(under.edl, picture('b.jpg'), { time: 12 });
@@ -83,7 +90,10 @@ describe('placing a found picture', () => {
   it('skips a locked track and takes a free one that is there', () => {
     const edl = testEdl({ v2: [], v1: [testClip('talk', 0, 60)] });
     assert.equal(trackAbovePicture(edl, { timelineStart: 5, timelineEnd: 10 }).trackId, 'v2');
-    const locked = { ...edl, tracks: edl.tracks.map((t) => (t.trackId === 'v2' ? { ...t, locked: true } : t)) };
+    const locked = {
+      ...edl,
+      tracks: edl.tracks.map((t) => (t.trackId === 'v2' ? { ...t, locked: true } : t)),
+    };
     const target = trackAbovePicture(locked, { timelineStart: 5, timelineEnd: 10 });
     assert.notEqual(target.trackId, 'v2');
     assert.equal(names(target.edl).length, 3);

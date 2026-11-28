@@ -1,7 +1,7 @@
 /**
  * The part of the EDL library's public surface that belongs to clips of a
- * special kind — web clips, music clips, brand elements — and to captions
- * and the person cutout — and to the credits a timeline owes.
+ * special kind — web clips, music clips, brand elements, generated clips —
+ * and to captions and the person cutout — and to the credits a timeline owes.
  * Re-exported whole by `index.js`; import from there.
  * @module utils/edl/kinds
  */
@@ -49,3 +49,10 @@ export { attachCredits, setCredit } from './credit.js';
 export { CREDITS_ELEMENT, creditCards, insertCredits } from './creditsCard.js';
 export { credits, creditsStatement } from '#utils/stock/credits.js';
 export { creditsText } from '#utils/stock/creditsText.js';
+
+// Generated clips: a description on the timeline, the takes made for it, what is still to make
+export { insertGenerated, updateGenerate } from './generated.js';
+export { attachTake, chooseTake, removeTake } from './generatedTakes.js';
+export { generateNeeds, generatedClips } from './generatedQuery.js';
+export { isGeneratedClip } from '#utils/generate/block.js';
+export { generateState } from '#utils/generate/state.js';

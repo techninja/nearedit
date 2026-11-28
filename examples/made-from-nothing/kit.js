@@ -1,14 +1,18 @@
 /**
- * A small authoring kit over the document operations: add a generator or a
- * title, give it effects and keyframes, and get its id back to refer to.
- * Everything goes through the same operations the editor uses.
+ * A small authoring kit over the document operations: add a generator, a
+ * title or a music clip, give it effects and keyframes, and get its id back
+ * to refer to. Everything goes through the same operations the editor uses.
  */
 
 import {
   addEffect,
+  addMarker,
   insertGenerator,
+  insertMusicClip,
   insertTitle,
+  setClipFades,
   setKeyframe,
+  trimClipEnd,
   updateClip,
 } from '#utils/edl/index.js';
 import { GENERATORS } from '#utils/compose/index.js';
@@ -68,6 +72,27 @@ export function stage(start) {
         trackId,
       });
       return added(before);
+    },
+    /**
+     * A music clip — a song for NearEdit's own synth — on an audio track from
+     * `from`: the whole song, or as much of it as fits before `until`.
+     */
+    music(trackId, from, song, { label, until, volume = 1, intent, fadeIn = 0, fadeOut } = {}) {
+      const before = ids();
+      doc = insertMusicClip(doc, song, { time: from, trackId, label, autoCrossfade: false });
+      const id = added(before);
+      doc = updateClip(doc, id, { volume, ...(intent && { intent }) });
+      const clip = doc.tracks.flatMap((t) => t.clips).find((each) => each.clipId === id);
+      const cut = until !== undefined && until < clip.timelineEnd - 1e-6;
+      if (cut) doc = trimClipEnd(doc, id, until);
+      // A song that is cut short is let go, not chopped.
+      const out = fadeOut ?? (cut ? Math.min(0.25, (until - clip.timelineStart) / 3) : 0);
+      if (fadeIn || out) doc = setClipFades(doc, id, { fadeIn, fadeOut: out });
+      return id;
+    },
+    /** A marker: a name for a moment of the timeline. */
+    marker(time, label) {
+      doc = addMarker(doc, time, { label, markerId: `m${Math.round(time * 100)}` });
     },
     /** Change a clip: transform, fades, blend mode… */
     patch(clipId, patch) {

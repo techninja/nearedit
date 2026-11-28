@@ -11,6 +11,7 @@ import { analysisBadges } from '#utils/media/analysis.js';
 import { NO_ITEM, TYPE_ICONS, formatSeconds, metaParts } from '#utils/media/format.js';
 import { MEDIA_DRAG_TYPE } from '#utils/media/library.js';
 import { markedRange } from '#utils/media/ranges.js';
+import { sourceMark } from '#utils/media/sourceParts.js';
 import '#atoms/app-icon/app-icon.js';
 
 /**
@@ -109,7 +110,7 @@ export default define({
           <span class="media-row-text">
             <span class="media-row-name">${item.filename}</span>
             <span class="media-row-meta">
-              ${metaParts(item).join(' · ')}
+              ${metaParts(item).join(' · ')} ${sourceMark(item)}
               ${range &&
               html`<span class="chip media-row-range" title="Only the marked part is added"
                 >part

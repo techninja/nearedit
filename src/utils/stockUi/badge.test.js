@@ -13,10 +13,16 @@ describe('the Credit badge', () => {
   it('shows on a clip that carries a credit, and says what the credit is', () => {
     const badge = creditBadge({ credit: CREDIT });
     assert.deepEqual([badge.id, badge.text, badge.tone], ['credit', 'Credit', 'on']);
-    assert.equal(badge.title, 'Credit: “Foggy forest” by A. Person — CC BY 4.0 — https://example.org/p/1');
+    assert.equal(
+      badge.title,
+      'Credit: “Foggy forest” by A. Person — CC BY 4.0 — https://example.org/p/1',
+    );
     assert.equal(creditBadge({}), null);
     assert.equal(creditBadge(null), null);
-    assert.equal(creditBadge({ credit: { title: 'Old map', license: 'public-domain' } }).tone, 'on');
+    assert.equal(
+      creditBadge({ credit: { title: 'Old map', license: 'public-domain' } }).tone,
+      'on',
+    );
     const own = creditBadge({ credit: { title: 'Night train', license: 'Used with permission' } });
     assert.equal(own.tone, 'on', 'words of one’s own are not second-guessed');
   });
@@ -42,7 +48,10 @@ describe('the Credit badge', () => {
   it('is registered with the timeline, and comes with the command', () => {
     const badges = clipBadges({ clipId: 'c1', credit: CREDIT }, {});
     assert.ok(badges.some((badge) => badge.id === 'credit'));
-    assert.deepEqual(clipBadges({ clipId: 'c2' }, {}).filter((b) => b.id === 'credit'), []);
+    assert.deepEqual(
+      clipBadges({ clipId: 'c2' }, {}).filter((b) => b.id === 'credit'),
+      [],
+    );
     const [find] = STOCK_COMMANDS;
     assert.deepEqual([find.id, find.label, find.group], ['stock.find', 'Find pictures…', 'Insert']);
     assert.deepEqual(find.keys, ['Alt+I']);

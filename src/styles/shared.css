@@ -1,10 +1,12 @@
-/* Shared styles — error states, loading, icons, utilities, transitions.
+/* Shared styles — error states, loading, icons, utilities, transitions;
+   status badges are in badges.css.
    Loaded globally in index.html. All light DOM components inherit these. */
 
 /* The few colours no theme changes — what is painted on the picture — and
    how strongly a dimmed control is drawn. */
 @import './picture.css';
 @import './states.css';
+@import './badges.css';
 
 /* --- Error & Validation States --- */
 
@@ -109,37 +111,6 @@
   to {
     opacity: 1;
   }
-}
-
-/* --- Badge / Status Indicators --- */
-
-.badge {
-  display: inline-block;
-  padding: var(--space-xs) var(--space-sm);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  border-radius: var(--radius-sm);
-  line-height: 1;
-}
-
-.badge-success {
-  background: color-mix(in srgb, var(--color-success) 15%, transparent);
-  color: var(--color-success);
-}
-
-.badge-warning {
-  background: color-mix(in srgb, var(--color-warning) 15%, transparent);
-  color: var(--color-warning);
-}
-
-.badge-danger {
-  background: color-mix(in srgb, var(--color-danger) 15%, transparent);
-  color: var(--color-danger);
-}
-
-.badge-info {
-  background: color-mix(in srgb, var(--color-info) 15%, transparent);
-  color: var(--color-info);
 }
 
 /* --- Form Shared --- see forms.css --- */

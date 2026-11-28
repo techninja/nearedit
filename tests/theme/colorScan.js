@@ -41,12 +41,16 @@ const blank = (text, pattern) => text.replace(pattern, (found) => found.replace(
 /**
  * @param {string} value
  * @param {boolean} named - Whether a colour's name counts here
- * @returns {string[]} The colours written in a value
+ * @returns {{ literal: string, at: number }[]} The colours written in a
+ *   value, with where in it each one starts
  */
 function literalsIn(value, named) {
-  const found = [...(value.match(HEX) || []), ...(value.match(FUNCTION) || [])];
-  if (named) found.push(...(value.replace(/var\(\s*--[\w-]+/g, '').match(NAMES) || []));
-  return found.map((literal) => literal.replace(/\($/, '()'));
+  const found = [...value.matchAll(HEX), ...value.matchAll(FUNCTION)];
+  // The name of a custom property is not a colour's name: `var(--color-red)`.
+  if (named) found.push(...blank(value, /var\(\s*--[\w-]+/g).matchAll(NAMES));
+  return found
+    .map((match) => ({ literal: match[0].replace(/\($/, '()'), at: match.index }))
+    .sort((a, b) => a.at - b.at);
 }
 
 /**
@@ -64,10 +68,10 @@ export function cssLiterals(css) {
   /** @type {Finding[]} */
   const findings = [];
   for (const match of code.matchAll(DECLARATION)) {
-    const [, property, value] = match;
-    const line = lineAt(code, match.index);
-    for (const literal of literalsIn(value, PAINTS.test(property.toLowerCase()))) {
-      findings.push({ line, literal });
+    const [whole, property, value] = match;
+    const from = match.index + whole.length - value.length;
+    for (const { literal, at } of literalsIn(value, PAINTS.test(property.toLowerCase()))) {
+      findings.push({ line: lineAt(code, from + at), literal });
     }
   }
   return findings;
@@ -83,7 +87,9 @@ export function jsLiterals(js) {
   /** @type {Finding[]} */
   const findings = [];
   for (const { text, at } of stringsOf(js)) {
-    for (const literal of literalsIn(text, false)) findings.push({ line: lineAt(js, at), literal });
+    for (const found of literalsIn(text, false)) {
+      findings.push({ line: lineAt(js, at + found.at), literal: found.literal });
+    }
   }
   for (const match of blank(js, /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g).matchAll(NAMED_PAINT)) {
     findings.push({ line: lineAt(js, match.index), literal: match[2] });

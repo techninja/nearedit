@@ -1,0 +1,80 @@
+{
+  "id": "still",
+  "name": "Still picture",
+  "kind": "image",
+  "backend": "comfyui",
+  "workflow": "workflow.json",
+  "inputs": {
+    "prompt": ["6", "text"],
+    "negative": ["7", "text"],
+    "seed": ["3", "seed"],
+    "width": ["5", "width"],
+    "height": ["5", "height"]
+  },
+  "output": "9",
+  "limits": {
+    "sizes": [
+      [1344, 768],
+      [768, 1344],
+      [1024, 1024],
+      [1152, 896],
+      [896, 1152]
+    ],
+    "multiple": 8,
+    "maxSeconds": 0
+  },
+  "knobs": {
+    "checkpoint": {
+      "input": ["4", "ckpt_name"],
+      "type": "text",
+      "default": "sd_xl_base_1.0.safetensors",
+      "label": "Checkpoint"
+    },
+    "steps": {
+      "input": ["3", "steps"],
+      "type": "number",
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "default": 25,
+      "label": "Steps"
+    },
+    "cfg": {
+      "input": ["3", "cfg"],
+      "type": "number",
+      "min": 0,
+      "max": 20,
+      "step": 0.5,
+      "default": 7,
+      "label": "Guidance"
+    },
+    "sampler": {
+      "input": ["3", "sampler_name"],
+      "type": "select",
+      "options": [
+        "euler",
+        "euler_ancestral",
+        "dpmpp_2m",
+        "dpmpp_2m_sde",
+        "dpmpp_sde",
+        "ddim",
+        "uni_pc"
+      ],
+      "default": "euler",
+      "label": "Sampler"
+    },
+    "scheduler": {
+      "input": ["3", "scheduler"],
+      "type": "select",
+      "options": ["normal", "karras", "exponential", "sgm_uniform", "simple"],
+      "default": "normal",
+      "label": "Scheduler"
+    }
+  },
+  "model": "Stable Diffusion XL 1.0",
+  "license": "CreativeML Open RAIL++-M",
+  "requires": [
+    "A checkpoint in ComfyUI's models/checkpoints — sd_xl_base_1.0.safetensors by default; name another with the Checkpoint setting"
+  ],
+  "note": "The classic ComfyUI text-to-picture graph, written from ComfyUI's own API example. Not yet run on a real ComfyUI — docs/app-spec/GENERATE-SETUP.md says how to check it."
+}

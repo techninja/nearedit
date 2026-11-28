@@ -3,8 +3,9 @@
  * project's brand: the kit's intro before the first picture and its outro
  * after the last, its logo bug over the piece, a lower third where each
  * named speaker first speaks, a stinger on the cuts at named markers, a
- * chapter card at each chapter, the timeline's caption style, and element
- * clips that were out of date brought up to it.
+ * chapter card at each chapter, a sting under the intro and a whoosh under
+ * each stinger, the timeline's caption style, and element clips that were
+ * out of date brought up to it.
  *
  * It is made of the editor's own operations and it is **idempotent**: what
  * it places it marks (`marks.js`), and a later pass finds those clips and
@@ -19,6 +20,7 @@ import { bug, intro, outro } from './passCards.js';
 import { captions, pictures, upToDate } from './passDoc.js';
 import { items, names } from './passNames.js';
 import { chapters } from './passOverlays.js';
+import { sounds } from './passSound.js';
 import { stingers } from './passStingers.js';
 
 /** @typedef {import('#utils/edl/types.js').Edl} Edl */
@@ -27,7 +29,7 @@ import { stingers } from './passStingers.js';
  * @typedef {Object} BrandPlan - A request with its times worked out, in
  *   seconds of the timeline as it was posted
  * @property {Record<string, boolean>} parts - intro, outro, bug, names,
- *   stingers, chapters, captions, restyle
+ *   stingers, chapters, sound, captions, restyle
  * @property {string} title
  * @property {string} subtitle
  * @property {{ title: string, text: string }|null} closing
@@ -76,6 +78,7 @@ export function brandPass(edl, kit, plan) {
     if (parts.names) names(state);
     items(state);
     if (parts.bug) bug(state);
+    if (parts.sound) sounds(state);
   }
   if (parts.captions) captions(state);
   const { doc, log, notes, opened, restyled, lockedStale } = state;

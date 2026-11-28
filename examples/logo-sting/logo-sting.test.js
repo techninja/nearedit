@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { clipKind, normalizeEdl, validateEdl } from '#utils/edl/index.js';
+import { clipKind, isMusicClip, normalizeEdl, validateEdl } from '#utils/edl/index.js';
 import { requirements } from '#utils/compose/index.js';
 import { renderFrame } from '../../src/api/compose/index.js';
 import { documents } from './build.js';
@@ -57,15 +57,20 @@ describe('example: logo sting', () => {
     }
   });
 
-  it('builds valid documents made of shapes and text only: no picture, no footage', () => {
+  it('builds valid documents made of shapes, text and a song only: no picture, no file', () => {
     for (const [name, doc] of Object.entries(built)) {
       const edl = normalizeEdl(doc);
       assert.deepEqual(validateEdl(edl).problems, [], name);
-      const clips = edl.tracks.flatMap((track) => track.clips.map((clip) => ({ clip, track })));
+      const all = edl.tracks.flatMap((track) => track.clips.map((clip) => ({ clip, track })));
       assert.ok(
-        clips.every(({ clip }) => !clip.sourceFile),
+        all.every(({ clip }) => !clip.sourceFile),
         name,
       );
+      // What is heard: one music clip on an audio track of its own, the last one.
+      const sound = all.filter(({ clip }) => isMusicClip(clip));
+      assert.equal(sound.length, 1, name);
+      assert.deepEqual([sound[0].track.type, edl.tracks.at(-1)], ['audio', sound[0].track], name);
+      const clips = all.filter(({ clip }) => !isMusicClip(clip));
       const kinds = new Set(clips.map(({ clip, track }) => clipKind(clip, track)));
       assert.deepEqual([...kinds].sort(), ['generator', 'title'], name);
       assert.deepEqual(requirements(edl).images, [], name);
@@ -95,7 +100,8 @@ describe('example: logo sting', () => {
     it(`${name} ends on the logo: the frame is the wordmark's own drawing`, async () => {
       const frame = await pixels(built[name], OPENING_SECONDS - 0.2);
       // The unit the opening chose, read back from the size of its letters.
-      const fontSize = built[name].tracks.at(-1).clips[0].text.fontSize;
+      const letters = built[name].tracks.filter((track) => track.name.startsWith('Letter '));
+      const fontSize = letters.at(-1).clips[0].text.fontSize;
       const unit = fontSize / ((2048 / 1490) * 100);
       const wanted = await wordmarkOnNavy(frame.width, frame.height, unit);
       let sum = 0;
@@ -117,11 +123,13 @@ describe('example: logo sting', () => {
   }
 
   for (const name of ['wipe.json', 'wipe-tall.json']) {
-    /** The wipe alone, over a ground that is none of its colours. */
+    /** The wipe alone — its picture — over a ground that is none of its colours. */
     const alone = {
       ...built[name],
       background: '#ff00ff',
-      tracks: built[name].tracks.filter((track) => !track.name.startsWith('Scene')),
+      tracks: built[name].tracks.filter(
+        (track) => track.type === 'video' && !track.name.startsWith('Scene'),
+      ),
     };
     const MAGENTA = [255, 0, 255];
 
@@ -139,7 +147,7 @@ describe('example: logo sting', () => {
       const last = (WIPE.frames - 1) / 30;
       assert.equal(share(await pixels(alone, last), MAGENTA, 0), 1, 'nothing on the last');
       const cut = WIPE.cut / 30;
-      const sceneA = built[name].tracks.at(-1).clips[0];
+      const sceneA = built[name].tracks.find((track) => track.name === 'Scenes').clips[0];
       assert.ok(Math.abs(sceneA.timelineEnd - cut) < 1e-9, 'the cut lies under the cover');
     });
   }

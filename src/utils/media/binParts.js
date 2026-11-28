@@ -1,6 +1,7 @@
 /**
- * Parts of the media bin's template: the windowed rows and the quick-look
- * pane, and the rule for when that pane shows.
+ * Parts of the media bin's template: the switch between the project's
+ * files and the picture search, the windowed rows and the quick-look pane,
+ * and the rule for when that pane shows.
  * @module utils/media/binParts
  */
 
@@ -9,6 +10,7 @@ import { ROW_HEIGHT } from '#utils/media/binList.js';
 import { getMediaItem } from '#utils/media/library.js';
 import { getMarks } from '#utils/media/ranges.js';
 import { rowWindow } from '#utils/media/virtualRows.js';
+import { closeFinder, openFinder } from '#utils/stockUi/finder.js';
 
 /** @typedef {import('#utils/media/binEvents.js').MediaBinHost} MediaBinHost */
 /** @typedef {import('#utils/media/library.js').MediaItem} MediaItem */
@@ -81,5 +83,28 @@ export function lookPane(host) {
       : html`<div class="empty-state">
           Select a file to preview it, mark the part to use and see what is known about it.
         </div>`}
+  </div>`;
+}
+
+/**
+ * The switch at the top of the bin: the project's files, or finding pictures.
+ * @param {boolean} finding - The picture search shows
+ * @returns {import('hybrids').UpdateFunctionWithMethods<MediaBinHost>}
+ */
+export function modeSwitch(finding) {
+  const side = (
+    /** @type {boolean} */ on,
+    /** @type {string} */ icon,
+    /** @type {string} */ label,
+  ) =>
+    html`<button
+      type="button"
+      aria-pressed="${on === finding ? 'true' : 'false'}"
+      onclick="${on ? openFinder : closeFinder}"
+    >
+      <app-icon name="${icon}" size="sm"></app-icon> ${label}
+    </button>`;
+  return html`<div class="media-bin-modes seg" role="group" aria-label="What the bin shows">
+    ${side(false, 'folder', 'Project files')} ${side(true, 'search', 'Find pictures')}
   </div>`;
 }

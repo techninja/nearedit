@@ -11,6 +11,7 @@ import { checkWeb } from '#utils/web/field.js';
 import { describePath, keyValue } from './clipPaths.js';
 import { EASINGS } from './easing.js';
 import { EFFECT_ID, MAX_EFFECTS, isTypeName } from './effectList.js';
+import { checkGenerated } from './generatedClip.js';
 import { MAX_DEPTH, MAX_NODES, MAX_STRING, isPlainObject, isSafeKey } from './jsonBag.js';
 import { MAX_KEYS, MAX_PATHS, SAME_T } from './keyList.js';
 import { RANGES } from './sanitize.js';
@@ -20,7 +21,8 @@ import { RANGES } from './sanitize.js';
 /**
  * The description a clip's source is made from: the `web` block of a web
  * clip, the `music` block of a music clip, the `element` block of an
- * element clip — never two of them on one clip.
+ * element clip, the `generate` block of a generated clip — never two of
+ * them on one clip.
  * @param {any} clip
  * @param {string} path - Path of the clip
  * @param {Report} report
@@ -35,6 +37,7 @@ export function checkMade(clip, path, report) {
   if (clip.element !== undefined && (clip.web !== undefined || clip.music !== undefined)) {
     report(`${path}.element`, 'a clip is a web clip, a music clip or an element clip, never two');
   }
+  checkGenerated(clip, path, report);
 }
 
 /**

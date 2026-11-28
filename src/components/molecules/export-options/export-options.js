@@ -10,6 +10,7 @@ import { html, define, dispatch } from 'hybrids';
 import { captionedCount } from '#utils/captionsUi/exportSubtitles.js';
 import { liveDoc } from '#utils/editor/liveDoc.js';
 import { filenameProblem } from '#utils/ui/exportPlan.js';
+import '#molecules/stock-credits-option/stock-credits-option.js';
 
 /**
  * @typedef {Object} ExportOptionsHost
@@ -19,6 +20,7 @@ import { filenameProblem } from '#utils/ui/exportPlan.js';
  * @property {string} rangeId - Selected range id
  * @property {string} filename
  * @property {string} subtitles - The subtitle file chosen: '', `srt` or `vtt`
+ * @property {string} credits - The credits file chosen: '', `txt` or `md`
  * @property {any} doc - The open document: without captions there is nothing to save
  */
 
@@ -44,9 +46,10 @@ export default define({
   rangeId: 'all',
   filename: '',
   subtitles: '',
+  credits: '',
   doc: liveDoc(),
   render: {
-    value: ({ presets, preset, ranges, rangeId, filename, subtitles, doc }) => {
+    value: ({ presets, preset, ranges, rangeId, filename, subtitles, credits, doc }) => {
       // Without captions there is nothing to save: the choice is shown, not offered.
       const captioned = captionedCount(doc) > 0;
       return html`
@@ -136,6 +139,7 @@ export default define({
               : 'No captions are switched on — switch them on in Inspector ▸ Captions first.'}
           </span>
         </fieldset>
+        <stock-credits-option credits="${credits}"></stock-credits-option>
       `;
     },
     shadow: false,

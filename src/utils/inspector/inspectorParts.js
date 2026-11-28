@@ -80,6 +80,7 @@ export function clipsView(model) {
       <music-inspector model="${model}"></music-inspector>
       <element-inspector model="${model}"></element-inspector>
       <captions-inspector model="${model}"></captions-inspector>
+      <credit-inspector model="${model}"></credit-inspector>
       <inspector-timing model="${model}"></inspector-timing>
       <inspector-generator model="${model}"></inspector-generator>
       <inspector-text model="${model}"></inspector-text>

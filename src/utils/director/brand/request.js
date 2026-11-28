@@ -15,7 +15,7 @@ import { listOf, readChapter, readSpeaker } from './people.js';
 /** @typedef {import('#utils/brand/types.js').Kit} Kit */
 
 /** The parts of a brand pass, each a switch of its form. */
-export const PARTS = ['intro', 'outro', 'bug', 'names', 'stingers', 'captions', 'restyle'];
+export const PARTS = ['intro', 'outro', 'bug', 'names', 'stingers', 'sound', 'captions', 'restyle'];
 
 /**
  * @typedef {{ name: string, role: string, at: number|null }} Speaker
@@ -43,6 +43,7 @@ const PART_WORDS = {
   names: ['names', 'name', 'lower third', 'lower thirds', 'speakers'],
   stingers: ['stinger', 'stingers', 'wipe', 'wipes', 'transitions'],
   chapters: ['chapter', 'chapters', 'chapter cards', 'chapter card'],
+  sound: ['sound', 'sounds', 'sound effects', 'sting', 'audio', 'whoosh', 'whooshes'],
   captions: ['captions', 'caption style', 'caption', 'subtitles'],
   restyle: ['restyle', 'update', 'updating', 'restyling'],
 };

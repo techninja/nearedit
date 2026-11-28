@@ -1,14 +1,16 @@
 /**
  * Behaviour of the Brand section of the Create tab (`<brand-create>`): its
  * tiles (press adds, hover or focus plays the thumbnail, drag carries the
- * element to the timeline), the button that opens the Brand dialog and the
- * one that brings out-of-date clips up to date.
+ * element to the timeline), the button that opens the Brand dialog, the
+ * one that brings out-of-date clips up to date and the one that brings the
+ * credits card up to date with what the timeline owes.
  * @module utils/brandUi/createEvents
  */
 
 import { dispatch } from 'hybrids';
 import { CREATE_DRAG_TYPE, beginDrag } from '#utils/create/dragTypes.js';
 import { openBrandDialog } from './dialogState.js';
+import { placeCreditsCard } from '#utils/stockUi/creditsCard.js';
 import { elementsWord, updateToBrand } from './stale.js';
 
 /**
@@ -18,6 +20,7 @@ import { elementsWord, updateToBrand } from './stale.js';
  * @property {import('#store/TimelineState.js').TimelineStateShape} timeline
  * @property {string} hovered - Id of the element whose thumbnail plays
  * @property {string} said - What the last update did
+ * @property {string} credited - What the last update of the credits card did
  */
 
 /** @typedef {BrandCreateHost & HTMLElement} Host */
@@ -55,4 +58,9 @@ export function handleOpen() {
 export function handleUpdate(host) {
   const changed = updateToBrand();
   host.said = changed ? `Updated ${elementsWord(changed)} to the brand` : '';
+}
+
+/** "Update credits": the credits card lists what the timeline owes now. @param {Host} host */
+export function handleCredits(host) {
+  host.credited = placeCreditsCard().message;
 }

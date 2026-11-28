@@ -92,7 +92,8 @@ const counted = (count, one) => `${count.toLocaleString('en')} ${one}${count ===
  * @returns {string} `644 found · page 2 of 33`
  */
 export function foundLine({ total, page, pages, items }) {
-  const count = total > 0 ? `${total.toLocaleString('en')} found` : counted(items.length, 'picture');
+  const count =
+    total > 0 ? `${total.toLocaleString('en')} found` : counted(items.length, 'picture');
   return pages > 1 ? `${count} · page ${page} of ${pages.toLocaleString('en')}` : count;
 }
 
@@ -106,9 +107,7 @@ export function foundLine({ total, page, pages, items }) {
 export function hiddenLine(hidden, asked) {
   if (!(hidden > 0)) return '';
   const licence = 'their licence does not allow use in an edited video';
-  const why = asked?.orientation
-    ? `they are not ${asked.orientation}, or ${licence}`
-    : licence;
+  const why = asked?.orientation ? `they are not ${asked.orientation}, or ${licence}` : licence;
   return `${hidden} hidden on this page because ${why}.`;
 }
 

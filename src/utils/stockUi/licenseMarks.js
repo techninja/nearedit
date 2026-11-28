@@ -70,8 +70,7 @@ export function licenseSentence(id) {
   ];
   if (facts.shareAlike)
     asks.push('Share alike: the finished video has to be published under the same licence.');
-  if (facts.nonCommercial)
-    asks.push('Non-commercial: the video may not be used to earn money.');
+  if (facts.nonCommercial) asks.push('Non-commercial: the video may not be used to earn money.');
   if (facts.noDerivatives)
     asks.push('No derivatives: it may not be cropped, moved over or changed.');
   if (facts.note) asks.push(facts.note);

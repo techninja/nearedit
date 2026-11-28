@@ -1,0 +1,78 @@
+stock-search {
+  display: block;
+  border-bottom: 1px solid var(--color-border);
+
+  & .stock-search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  & .stock-search-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 0;
+  }
+
+  & .stock-search-row > select {
+    flex: 1 1 0;
+    padding-right: 0;
+    font-size: var(--text-xs);
+  }
+
+  & .stock-search-box {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    color: var(--color-text-muted);
+  }
+
+  & .stock-search-box app-icon {
+    position: absolute;
+    left: var(--space-xs);
+    pointer-events: none;
+  }
+
+  & .stock-search-box .field-input {
+    padding-left: 1.5rem;
+  }
+
+  & .stock-search-go {
+    flex: none;
+    gap: var(--space-xs);
+    height: var(--control-h);
+    padding: 0 var(--space-sm);
+  }
+
+  & .stock-search-licences {
+    flex-wrap: wrap;
+    gap: 2px var(--space-md);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  & .stock-search-licences .switch {
+    font-size: var(--text-xs);
+  }
+
+  & .stock-search-licences input {
+    padding: 0;
+  }
+
+  & .stock-search-means,
+  & .stock-search-sent {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+  }
+
+  /* A licence switched in asks for more than a credit: its line says so in the warning tone. */
+  & .stock-search-means strong {
+    color: var(--color-warning);
+  }
+}

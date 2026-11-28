@@ -71,6 +71,15 @@ const FIELDS = [
   },
 ];
 
+/** A colour that is written to be read, not painted with. @type {Allowed[]} */
+const WORDS = [
+  {
+    path: 'src/utils/themeUi/importParts.js',
+    only: ['#1e1e2e'],
+    why: 'a line of a scheme file, as a hint in the box a theme is pasted into',
+  },
+];
+
 /**
  * Not allowed, only known: interface colours written into the music
  * editor's stylesheets, which another hand owns. Each entry goes when its
@@ -96,4 +105,4 @@ const OWED = [
 ];
 
 /** Every place a colour may be written, in the order a reader looks for it. */
-export const ALLOWED = Object.freeze([...THEME, ...PICTURE, ...LOGO, ...FIELDS, ...OWED]);
+export const ALLOWED = Object.freeze([...THEME, ...PICTURE, ...LOGO, ...FIELDS, ...WORDS, ...OWED]);

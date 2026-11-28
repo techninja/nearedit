@@ -22,5 +22,6 @@ export const VEGAS_FX_KEYS = {
   'captions.toggle': ['Alt+C'],
   'captions.all': ['Alt+Shift+C'],
   'cutout.toggle': ['Alt+P'],
+  'stock.find': ['Alt+I'],
   'theme.switch': ['Alt+Shift+T'],
 };

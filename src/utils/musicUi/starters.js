@@ -83,3 +83,12 @@ export function starterSong(id) {
   if (starter && !songs.has(id)) songs.set(id, normalizeSong(starter.song()));
   return songs.get(id) || null;
 }
+
+/**
+ * @param {any} song
+ * @returns {boolean} True for the song of a sound effect's tile — the very
+ *   object `starterSong` gives
+ */
+export function isEffectSong(song) {
+  return STARTERS.some((starter) => starter.kind === 'sfx' && songs.get(starter.id) === song);
+}

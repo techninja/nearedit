@@ -4,7 +4,8 @@
  * overlay above the picture at the edit cursor, a segment rippled in, a
  * transition centred on the nearest cut (`insertElement` does the placing)
  * — as one undo step, selected, and the inspector comes up with its first
- * blank ready to type into.
+ * blank ready to type into. The credits card is the one exception: it is
+ * placed after everything else and filled in from the timeline's credits.
  * @module utils/brandUi/addElement
  */
 
@@ -15,6 +16,7 @@ import { newClipIds } from '#utils/edl/selection.js';
 import { edit, getDoc } from '#utils/editor/session.js';
 import { getView, setSelection } from '#utils/editor/view.js';
 import { formatTimecode } from '#utils/playback/timecode.js';
+import { CREDITS_ELEMENT, placeCreditsCard } from '#utils/stockUi/creditsCard.js';
 import { elementItems, starterSlots } from './elementList.js';
 import { currentKit } from './kitState.js';
 import { requestSlotFocus } from './slotFocus.js';
@@ -28,6 +30,8 @@ import { requestSlotFocus } from './slotFocus.js';
  */
 export function addElementItem(elementId, at = {}) {
   const kit = currentKit();
+  // The credits card is not typed in: it fills itself from what the timeline owes.
+  if (elementId === CREDITS_ELEMENT) return placeCreditsCard();
   const item = elementItems(kit).find((entry) => entry.id === elementId);
   if (!item) return { clipId: '', message: 'The brand has no such element' };
   const view = getView();

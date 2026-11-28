@@ -46,6 +46,11 @@ theme-import {
     text-align: center;
   }
 
+  & .theme-import-drop small {
+    display: block;
+    font-size: var(--text-xs);
+  }
+
   & .theme-import-drop-over {
     border-color: var(--color-focus);
     border-style: solid;
@@ -146,12 +151,15 @@ theme-import {
     border-radius: 2px;
   }
 
+  /* Text on the ground with a red edge: it reads in any theme. */
   & .theme-import-alert {
     display: flex;
     gap: var(--space-sm);
     padding: var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-danger);
     border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+    background: var(--color-bg);
     color: var(--color-text);
     font-size: var(--text-xs);
     overflow-wrap: anywhere;

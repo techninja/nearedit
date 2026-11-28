@@ -2,7 +2,8 @@
  * The opening: on the navy ground the logo builds itself and holds. The
  * playhead comes in from the left and stops; the E's three clips slide out
  * from behind it, one after another; the other letters settle into place,
- * nearest the E first. Shapes, text and keyframes only — no picture.
+ * nearest the E first. Shapes, text and keyframes only — no picture — and
+ * the audio logo, a song for NearEdit's own synth, under it.
  * @module examples/logo-sting/opening
  */
 
@@ -18,6 +19,8 @@ import {
   playheadParts,
 } from './logo.js';
 import { keys, layer, rectangle, space } from './sheet.js';
+import { LOGO_SOUND, logoSong } from './sound.js';
+import { soundTrack } from './soundKit.js';
 
 /** One frame at 30 a second. */
 const F = 1 / 30;
@@ -117,6 +120,12 @@ export function buildOpening({ width, height }) {
     fps: 30,
     resolution: `${width}x${height}`,
     background: INK.navy,
-    tracks: [...playhead.reverse(), ...clips, ...letters],
+    tracks: [
+      ...playhead.reverse(),
+      ...clips,
+      ...letters,
+      // What it sounds like: the audio logo starts with the playhead (`sound.js`).
+      soundTrack('Audio logo', [LOGO_SOUND.from * F, D], logoSong()),
+    ],
   };
 }

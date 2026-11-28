@@ -25,6 +25,8 @@ const KINDS = [
   ['Lower third', 'lower third', 'lower thirds'],
   ['Chapter card', 'chapter card', 'chapter cards'],
   ['Stinger', 'stinger', 'stingers'],
+  ['Sting under', 'sting', 'stings'],
+  ['Whoosh', 'whoosh', 'whooshes'],
 ];
 
 /**

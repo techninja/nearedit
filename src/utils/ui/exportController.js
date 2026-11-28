@@ -13,6 +13,7 @@ import { api } from '#utils/api/http.js';
 import { rememberSubtitles, rememberedSubtitles } from '#utils/captionsUi/exportSubtitles.js';
 import { subtitleChoice } from '#utils/captionsUi/exportSubtitles.js';
 import { getDoc } from '#utils/editor/session.js';
+import { creditsChoice, rememberFormat, startingCredits } from '#utils/stockUi/exportCredits.js';
 import { defaultFilename, rangeChoices, renderRequest } from '#utils/ui/exportPlan.js';
 import { createObservable } from '#utils/ui/observable.js';
 
@@ -25,6 +26,8 @@ import { createObservable } from '#utils/ui/observable.js';
  * @property {string} filename
  * @property {string} subtitles - The subtitle file a render saves beside the video: '', `srt`
  *   or `vtt`. Remembered on this computer, and kept from one adaptation to the next
+ * @property {string} credits - The credits file a render writes beside the video: '', `txt` or
+ *   `md`. On by itself, each time the dialog opens, when the timeline owes any credit (STOCK.md)
  * @property {any} plan - `{ width, height, fps, duration, warnings }` from `/render/plan`; null = unknown
  * @property {string} planError - Why this cannot be rendered
  * @property {import('#utils/api/jobs.js').JobSummary|null} job - The running render
@@ -41,6 +44,7 @@ const EMPTY = {
   rangeId: /** @type {'all'|'loop'} */ ('all'),
   filename: '',
   subtitles: '',
+  credits: '',
   plan: null,
   planError: '',
   job: null,
@@ -61,11 +65,12 @@ export const currentRanges = () => rangeChoices(getDoc(), store.get(ViewState));
 /** @returns {Record<string, any>} The render request for the options as they stand */
 export function exportRequest() {
   const { projectId, adaptationId } = store.get(ProjectState);
-  const { preset, rangeId, filename, subtitles } = exportState.get();
+  const { preset, rangeId, filename, subtitles, credits } = exportState.get();
   const ranges = currentRanges();
   const range = ranges.find((r) => r.id === rangeId && r.available) || ranges[0];
   const doc = getDoc();
-  return renderRequest({ projectId, adaptationId, doc, preset, range, filename, subtitles });
+  const options = { projectId, adaptationId, doc, preset, range, filename, subtitles, credits };
+  return renderRequest(options);
 }
 
 /** Ask the server what the render would be (size, rate, length, warnings). */
@@ -93,6 +98,9 @@ export async function openExport() {
   }
   if (!currentRanges().find((r) => r.id === exportState.get().rangeId)?.available)
     exportState.set({ rangeId: 'all' });
+  // A timeline that owes credits starts with the credits file on: it is hard to forget.
+  if (!exportState.get().job && !exportState.get().result)
+    exportState.set({ credits: startingCredits(getDoc()) });
   if (!exportState.get().presets.length) {
     try {
       const presets = (await api('/render/presets')).data;
@@ -111,10 +119,14 @@ export async function openExport() {
  * Change an option. The preset and the range change what will be rendered,
  * so the server is asked again; the file's name and the subtitle file do
  * not. The subtitle choice is remembered on this computer.
- * @param {'preset'|'rangeId'|'filename'|'subtitles'} key
+ * @param {'preset'|'rangeId'|'filename'|'subtitles'|'credits'} key
  * @param {string} value
  */
 export function setExportOption(key, value) {
+  if (key === 'credits') {
+    exportState.set({ credits: creditsChoice(value), error: '' });
+    return rememberFormat(value);
+  }
   if (key === 'subtitles') {
     exportState.set({ subtitles: subtitleChoice(value), error: '' });
     rememberSubtitles(value);

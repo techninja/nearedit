@@ -21,6 +21,7 @@ import { exportBody } from '#utils/ui/exportViews.js';
 import { liveDoc } from '#utils/editor/liveDoc.js';
 import { webExportNote } from '#utils/webUi/exportNote.js';
 import { recordingState } from '#utils/webUi/recording.js';
+import { creditsExportNote, creditsResult } from '#utils/stockUi/exportParts.js';
 import '#atoms/app-dialog/index.js';
 import '#atoms/app-icon/index.js';
 import '#molecules/export-options/index.js';
@@ -98,8 +99,10 @@ export default define({
               body: html`${exportBody(state, currentRanges(), [
                 webExportNote(doc, recordings),
                 cutoutExportNote(doc, cutouts),
+                creditsExportNote(doc, state.credits),
               ])}
-              ${state.job || state.starting ? html`` : subtitleResult(state.result)}`,
+              ${state.job || state.starting ? html`` : subtitleResult(state.result)}
+              ${state.job || state.starting ? html`` : creditsResult(state.result)}`,
               footer: footer(state),
               onClose: handleClose,
             })}

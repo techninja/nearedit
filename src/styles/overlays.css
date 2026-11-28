@@ -77,6 +77,12 @@
   outline: none;
 }
 
+/* The quiet fill alone is too close to the menu to find by keyboard. */
+.menu-item:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
 .menu-item:disabled {
   color: var(--color-text-muted);
   opacity: var(--opacity-dim);

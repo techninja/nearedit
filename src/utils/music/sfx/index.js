@@ -18,6 +18,12 @@ export { SFX_SETTINGS } from './settings.js';
 /** @typedef {import('./settings.js').SfxSettings} SfxSettings */
 
 /**
+ * What a clip that is a sound effect is marked with (`clip.intent`), so it
+ * is not taken for the music of a timeline — the bed a cut is synced to.
+ */
+export const SFX_INTENT = 'sfx';
+
+/**
  * @typedef {Object} Sfx
  * @property {string} id
  * @property {string} label

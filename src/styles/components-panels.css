@@ -12,6 +12,16 @@
 @import '../components/molecules/media-quicklook/media-quicklook.css';
 @import '../components/molecules/media-details/media-details.css';
 @import '../components/organisms/media-bin/media-bin.css';
+
+/* Found pictures: the search inside the media bin, and the inspector's Credit group. */
+@import '../components/atoms/stock-mark/stock-mark.css';
+@import '../components/molecules/stock-tile/stock-tile.css';
+@import '../components/molecules/stock-search/stock-search.css';
+@import '../components/molecules/stock-results/stock-results.css';
+@import '../components/molecules/stock-detail/stock-detail.css';
+@import '../components/organisms/stock-panel/stock-panel.css';
+@import '../components/molecules/credit-inspector/credit-inspector.css';
+
 @import '../components/molecules/inspector-clip/inspector-clip.css';
 @import '../components/molecules/inspector-timing/inspector-timing.css';
 @import '../components/molecules/inspector-transform/inspector-transform.css';

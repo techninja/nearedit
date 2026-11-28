@@ -15,8 +15,9 @@ export const BRAND_PASS = {
   run: 'Apply brand',
   description:
     'Dress the timeline in the project’s brand kit: its intro and outro, its logo over the ' +
-    'piece, a name for each speaker, a stinger at named markers, its caption style — and ' +
-    'element clips brought up to date. Running it again changes only what is new.',
+    'piece, a name for each speaker, a stinger at named markers, a sting and whooshes in ' +
+    'its key, its caption style — and element clips brought up to date. Running it again ' +
+    'changes only what is new.',
   brand: 'Places the brand kit’s own elements; run it again after the kit or the edit changes.',
   llm: 'optional',
   noLlmNote:
@@ -57,6 +58,12 @@ export const BRAND_PASS = {
       'Stingers and chapter cards',
       true,
       'A stinger on the cut at each named marker; a card for each chapter the brief lists.',
+    ),
+    toggle(
+      'sound',
+      'Sound: a sting under the intro, a whoosh under each stinger',
+      true,
+      'Effects from NearEdit’s own synth in the kit’s key, on an audio track of their own.',
     ),
     toggle('captions', 'Caption style from the kit', true),
     toggle('restyle', 'Update elements that are out of date', true),

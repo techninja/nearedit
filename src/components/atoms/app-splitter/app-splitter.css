@@ -38,8 +38,13 @@ app-splitter {
     opacity: 1;
   }
 
+  /* Under the keyboard the line is the focus colour, as every ring is. */
   & .app-splitter-grip:focus-visible {
     outline: none;
+  }
+
+  & .app-splitter-grip:focus-visible::after {
+    background: var(--color-focus);
   }
 }
 

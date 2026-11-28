@@ -25,3 +25,11 @@ textarea {
     opacity: 1;
   }
 }
+
+/* A checkbox, a radio button, a slider, a colour well: no border to colour
+   and a halo too faint to find — the keyboard's focus is the ring itself. */
+input:is([type='checkbox'], [type='radio'], [type='range'], [type='color']):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}

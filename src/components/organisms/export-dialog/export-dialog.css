@@ -15,13 +15,11 @@ export-dialog {
     font-size: var(--text-sm);
   }
 
+  /* Red letters on a red tint do not read in every theme: an edge says it. */
   & .export-dialog-blocked {
     background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+    box-shadow: inset 3px 0 0 var(--color-danger);
     overflow-wrap: anywhere;
-  }
-
-  & .export-dialog-blocked strong {
-    color: var(--color-danger);
   }
 
   & .export-dialog-facts {
@@ -29,11 +27,16 @@ export-dialog {
     font-variant-numeric: tabular-nums;
   }
 
+  /* On the quiet fill the amber is for the bullets; the words are text. */
   & .export-dialog-warnings {
     margin: var(--space-xs) 0 0;
     padding-left: var(--space-md);
-    color: var(--color-warning);
+    color: var(--color-text);
     font-size: var(--text-xs);
+  }
+
+  & .export-dialog-warnings li::marker {
+    color: var(--color-warning);
   }
 
   & .export-dialog-warning {

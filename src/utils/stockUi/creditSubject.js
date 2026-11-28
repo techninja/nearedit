@@ -66,7 +66,9 @@ export function creditSubject(model, sourceOf = () => null) {
   const withCredit = refs.filter((ref) => ref.clip.credit);
   const fields = creditFields(refs);
   const restorable = refs
-    .filter(({ clip }) => !clip.credit && clip.sourceFile && creditFromSource(sourceOf(clip.sourceFile)))
+    .filter(
+      ({ clip }) => !clip.credit && clip.sourceFile && creditFromSource(sourceOf(clip.sourceFile)),
+    )
     .map((ref) => ref.clip.clipId);
   const base = { clipIds: refs.map((ref) => ref.clip.clipId), credited: withCredit.length };
   if (!withCredit.length) {

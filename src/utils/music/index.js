@@ -82,7 +82,15 @@ export { isMusicClip, isStaleMusic, musicDuration } from './clip.js';
 export { checkMusic, cleanMusic, refitSong } from './field.js';
 
 // Sound effects: one-shots as tiny songs
-export { SFX, SFX_KINDS, SFX_SETTINGS, sfxMoment, sfxOf, sfxSong } from './sfx/index.js';
+export {
+  SFX,
+  SFX_INTENT,
+  SFX_KINDS,
+  SFX_SETTINGS,
+  sfxMoment,
+  sfxOf,
+  sfxSong,
+} from './sfx/index.js';
 
 // Theory helpers that write notes, and MIDI
 export * from './theory/index.js';

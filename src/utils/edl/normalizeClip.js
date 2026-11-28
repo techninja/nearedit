@@ -7,6 +7,7 @@
 
 import { cleanElement } from '#utils/brand/field.js';
 import { cleanCutout } from '#utils/cutout/block.js';
+import { cleanGenerate } from '#utils/generate/block.js';
 import { cleanMusic } from '#utils/music/field.js';
 import { cleanCredit } from '#utils/stock/credit.js';
 import { cleanWeb, fitWindow } from '#utils/web/field.js';
@@ -15,6 +16,7 @@ import { clipKind } from './clipKind.js';
 import { tidyKeyframes } from './clipPaths.js';
 import { fitFades } from './fades.js';
 import { createClip } from './factory.js';
+import { withGenerate } from './generatedClip.js';
 import { isTimed } from './immutable.js';
 import { snapToFrame } from './query.js';
 import { isObject, mergeShape, toNumber } from './sanitize.js';
@@ -54,7 +56,10 @@ function migrateKenBurns(kenBurns, raw) {
  *   file. A `captions` block is kept on a clip that plays video or sound,
  *   when captions are on or the clip carries words of its own, and a
  *   `cutout` block on a clip that plays a video file (`cleanCutout`). A
- *   `credit` is kept on any clip, as `cleanCredit` reads it.
+ *   `credit` is kept on any clip, as `cleanCredit` reads it. A `generate`
+ *   block is kept on a clip that is none of web, music and element
+ *   (`cleanGenerate`); such a clip plays its playing take's file — or
+ *   nothing yet — and a take with a length bounds its source window.
  * - Timeline times snap to the frame grid. A missing `timelineEnd` is derived
  *   from the source range; a clip that starts before 0 is trimmed to 0.
  * - Every clip plays at speed 1 (invariant 1). Video/audio: when the
@@ -87,8 +92,11 @@ export function normalizeClip(raw, fps, trackType, opts = {}) {
   // Nor is a clip an element and one of those: an element draws its design, not a file.
   const element = web || music ? null : cleanElement(raw.element);
   const made = element ? { ...filled, sourceFile: '', placeholder: false, element } : filled;
+  // A described clip plays what was made for it: its file is its playing take's.
+  const generate = web || music || element ? null : cleanGenerate(raw.generate);
+  const plain = generate ? withGenerate(made, generate) : made;
   /** @type {any} */
-  const clip = tidyKeyframes(web ? { ...filled, web } : music ? { ...filled, music } : made);
+  const clip = tidyKeyframes(web ? { ...filled, web } : music ? { ...filled, music } : plain);
   const timed = isTimed(clip, /** @type {any} */ ({ type: trackType }));
   const captions = timed ? cleanCaptions(raw.captions) : null;
   const filmed = clipKind(clip, { type: trackType }) === 'video';

@@ -17,7 +17,8 @@ import { pinTranscript } from '#utils/transcript/pin.js';
 /**
  * @typedef {import('#utils/media/binList.js').BinListHost & {
  *   job: Record<string, any>, notice: Record<string, any>, status: Record<string, any>,
- *   revision: number, look: 'auto'|'open'|'closed', compact: boolean }} MediaBinHost
+ *   revision: number, look: 'auto'|'open'|'closed', compact: boolean,
+ *   finder: { open: boolean } }} MediaBinHost
  */
 
 /** @typedef {MediaBinHost & HTMLElement} Host */

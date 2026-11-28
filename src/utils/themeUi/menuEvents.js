@@ -1,28 +1,24 @@
 /**
  * What the theme menu does when it is used (`<theme-menu>`): opening and
  * closing, the keyboard, choosing a theme, removing one. Trying a theme
- * while the pointer or the focus is on it is in `menuTrying.js`.
+ * while the pointer or the focus is on it is in `menuTrying.js`; where the
+ * focus goes when the menu opens and closes, in `menuFocus.js`.
  * @module utils/themeUi/menuEvents
  */
 
-import { trapTab } from '#utils/ui/focus.js';
 import { cancelImport, startImport } from './importRun.js';
 import { loadThemes, removeLibraryTheme } from './library.js';
 import { closeThemeMenu, toggleThemeMenu } from './menu.js';
-import { entryOf, find, options, tabStop } from './menuDom.js';
+import { entryOf, find, keepTab, options, tabStop } from './menuDom.js';
 import { chooseTheme } from './tryOn.js';
 
 /** @typedef {import('./menuDom.js').ThemeMenuHost} ThemeMenuHost */
 
 const STEPS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
-/**
- * Close the menu and give the focus back to its button.
- * @param {ThemeMenuHost} host
- */
-export function close(host) {
+/** Close the menu (the focus goes back to where it was: `menuFocus.js`). */
+export function close() {
   closeThemeMenu();
-  find(host, '.theme-menu-button')?.focus();
 }
 
 /** The button: open the menu, or close it. */
@@ -31,34 +27,11 @@ export function handleToggle() {
 }
 
 /**
- * The menu opened: the focus goes to the chosen theme.
- * @param {ThemeMenuHost} host
- * @param {boolean} open
- */
-export function handleOpened(host, open) {
-  if (!open) return;
-  requestAnimationFrame(() => {
-    if (host.menu.open) (tabStop(host) || find(host, '.theme-menu-panel'))?.focus();
-  });
-}
-
-/**
- * After a render: focus that fell out of the menu because its row went
- * away (a removed theme) comes back in.
- * @param {ThemeMenuHost} host
- */
-export function keepFocus(host) {
-  const active = host.ownerDocument.activeElement;
-  if (!host.menu.open || host.menu.view !== 'list') return;
-  if (!active || active === host.ownerDocument.body) find(host, '.theme-menu-panel')?.focus();
-}
-
-/**
  * Leave one level: from a file back to the list, from the list out.
  * @param {ThemeMenuHost} host
  */
 export function leave(host) {
-  if (host.menu.view !== 'import') return close(host);
+  if (host.menu.view !== 'import') return close();
   cancelImport();
   return requestAnimationFrame(() => find(host, '.theme-menu-import')?.focus());
 }
@@ -92,7 +65,7 @@ export function handleKeydown(host, event) {
   if (event.key === 'Escape') {
     event.preventDefault();
     leave(host);
-  } else if (!panel || trapTab(panel, event) || host.menu.view !== 'list') {
+  } else if (!panel || keepTab(panel, event) || host.menu.view !== 'list') {
     return;
   } else if (STEPS.includes(event.key)) step(host, event);
   else if (event.key === 'Delete') {
@@ -110,7 +83,7 @@ export function handleKeydown(host, event) {
  * @param {Event} event
  */
 export async function handleChoose(host, event) {
-  if (await chooseTheme(entryOf(event.currentTarget))) close(host);
+  if (await chooseTheme(entryOf(event.currentTarget))) close();
   else loadThemes();
 }
 

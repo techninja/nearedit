@@ -57,17 +57,26 @@ transcript-paragraph {
     outline-offset: -1px;
   }
 
+  /* Marked words lie on a tint of the selection colour, the word being said
+     on the playhead's. No theme gives an ink for those two grounds, so it
+     is found here by the rule a theme uses for letters on a colour: black
+     or white, whichever reads — they read equally at a CIE lightness of
+     49.4. A browser that cannot do this keeps the line before. */
   & .transcript-paragraph-selected,
   & .transcript-paragraph-selected:hover {
+    --marked: color-mix(in srgb, var(--color-selection) 45%, var(--color-surface));
+
     border-radius: 0;
-    background: color-mix(in srgb, var(--color-selection) 45%, transparent);
+    background: var(--marked);
     color: var(--color-text);
+    color: lab(from var(--marked) calc((49.4 - l) * 1000) 0 0);
   }
 
   & .transcript-paragraph-current,
   & .transcript-paragraph-current:hover {
     background: var(--color-playhead);
     color: var(--color-clip-text);
+    color: lab(from var(--color-playhead) calc((49.4 - l) * 1000) 0 0);
     opacity: 1;
   }
 

@@ -17,9 +17,9 @@ import { riserInto, tuned } from './soundParts.js';
  * @typedef {Object} Cue - Something in the picture that may be heard
  * @property {'transition'|'title'} what
  * @property {number} scene - The scene it belongs to, from 0
- * @property {number} frame - A transition's first frame; the frame a title
- *   starts to arrive on
- * @property {number} [frames] - A transition's length
+ * @property {number} frame - A transition's first frame — where its scene
+ *   begins; the frame a title starts to arrive on
+ * @property {number} [frames] - A transition's length; 0 for a cut
  * @property {string} [style] - A transition's kind (`fade`, `wipe`…), or
  *   the animation a title arrives with (`slide-up`, `scale`…)
  * @property {string} [kind] - A title's scene: `intro`, `outro`… (a card

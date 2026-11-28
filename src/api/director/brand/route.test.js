@@ -130,8 +130,9 @@ test('the score and the brand pass over HTTP: the kit’s sound, its elements, a
   const passed = await direct(directive, edl);
   assert.match(
     passed.summary,
-    /^Brand “Acme”: placed intro, outro, logo bug and lower third; caption style Boxed$/,
+    /^Brand “Acme”: placed intro, outro, logo bug, lower third and sting; caption style Boxed$/,
   );
+  assert.match(passed.notes.join('\n'), /Placed: Sting under the intro at 0:00\./);
   assert.equal(passed.plan.title, 'Director test');
   const out = applyDirected(edl, passed);
   assert.deepEqual(validateEdl(out).problems, []);
@@ -141,6 +142,14 @@ test('the score and the brand pass over HTTP: the kit’s sound, its elements, a
     [join(kitDir, 'Acme.woff2')],
   );
   assert.ok(elementClips(out).every(({ clip: c }) => c.element.kit.id === 'acme'));
+  // The sting: a music clip on the pass's own audio track, in the kit's key.
+  const sound = out.tracks.find((track) => track.name === 'Brand sound');
+  assert.deepEqual([sound.type, sound.clips.length], ['audio', 1]);
+  const [sting] = sound.clips;
+  assert.deepEqual(
+    [sting.intent, sting.label, sting.music.song.key, sting.music.song.scale],
+    ['brand:sting', 'Sting', 'A', 'minor'],
+  );
   const again = await direct(directive, out);
   assert.match(again.summary, /nothing to change — the timeline already carries it/);
   const strip = (value) => JSON.stringify(value, (key, v) => (key === 'markerId' ? '' : v));

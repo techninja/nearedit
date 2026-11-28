@@ -7,6 +7,7 @@
 
 import { captionedCount, withSubtitles } from '#utils/captionsUi/exportSubtitles.js';
 import { timelineDuration } from '#utils/edl/query.js';
+import { withCredits } from '#utils/stockUi/exportCredits.js';
 import { formatDuration } from '#utils/ui/format.js';
 
 /**
@@ -93,9 +94,11 @@ export function filenameProblem(filename) {
 /**
  * Body of `POST /api/render` (and `/api/render/plan`).
  * @param {{ projectId: string, adaptationId: string, doc: any, preset: string,
- *   range: RangeChoice, filename: string, subtitles?: string }} options -
+ *   range: RangeChoice, filename: string, subtitles?: string, credits?: string }} options -
  *   `subtitles`: the subtitle file to save beside the video ('', `srt` or
- *   `vtt`); it is asked for only when the document has captions to write
+ *   `vtt`); it is asked for only when the document has captions to write.
+ *   `credits`: the credits file ('', `txt` or `md`); asked for only when the
+ *   part that is rendered owes any
  * @returns {Record<string, any>}
  */
 export function renderRequest(options) {
@@ -104,7 +107,7 @@ export function renderRequest(options) {
   if (range.id === 'loop') body.range = { start: range.start, end: range.end };
   const name = filename.trim().replace(/\.mp4$/i, '');
   if (name) body.filename = name;
-  return withSubtitles(body, subtitles, captionedCount(doc));
+  return withCredits(withSubtitles(body, subtitles, captionedCount(doc)), options.credits || '');
 }
 
 /**

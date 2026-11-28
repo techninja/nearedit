@@ -47,7 +47,24 @@ export function patchOf(values) {
   /** @type {Record<string, any>} */
   const params = {};
   for (const name of Object.keys(PRESETS[BASE].params)) params[name] = SYNTH_PARAMS[name].default;
-  return { ...params, ...values };
+  return tidy({ ...params, ...values });
+}
+
+/**
+ * Values as a person would set them: a cutoff in whole hertz, times in
+ * tenths of a millisecond — a setting may put them anywhere in between.
+ * @param {Record<string, any>} params
+ * @returns {Record<string, any>}
+ */
+function tidy(params) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const [name, value] of Object.entries(params)) {
+    const unit = typeof value === 'number' ? SYNTH_PARAMS[name]?.unit : '';
+    if (unit === 'Hz') out[name] = Math.round(value);
+    else out[name] = unit === 's' ? Math.round(value * 1e4) / 1e4 : value;
+  }
+  return out;
 }
 
 /**
@@ -72,7 +89,7 @@ export function partOf(name, patch, notes, mix = {}) {
  * @returns {Record<string, any>}
  */
 export function presetPart(name, preset, params, notes, mix = {}) {
-  return { kind: 'synth', name, preset, params, bars: 1, notes, ...mix };
+  return { kind: 'synth', name, preset, params: tidy(params), bars: 1, notes, ...mix };
 }
 
 /**

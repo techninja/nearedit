@@ -69,8 +69,8 @@
   background: color-mix(in srgb, var(--color-danger) 10%, transparent);
 }
 
-.app-callout-error > app-icon,
-.app-callout-error strong {
+/* The icon carries the red; the words stay text, which reads on the tint. */
+.app-callout-error > app-icon {
   color: var(--color-danger);
 }
 

@@ -76,7 +76,7 @@ export function pickView({ state }) {
     <div class="theme-import-body">
       <div class="theme-import-drop ${state.dragging ? 'theme-import-drop-over' : ''}">
         <app-icon name="file-down" size="lg"></app-icon>
-        <p>Drop a theme file here, or anywhere on the page</p>
+        <p>Drop a theme file here <small>or anywhere on the page</small></p>
         <button
           type="button"
           class="btn btn-secondary"

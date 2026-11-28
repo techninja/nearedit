@@ -7,7 +7,9 @@
  * closer on what it shows (in a vertical or square timeline, the band of
  * the frame an overlay sits in). Pressing a tile asks to add it with a bubbling
  * `brand-add` event (`detail: { element }`); a tile can also be dragged
- * onto the timeline.
+ * onto the timeline. The Credits tile places the credits card, which fills
+ * itself in from the timeline; when the card there falls behind what is
+ * owed, a notice offers "Update credits".
  * @module components/molecules/brand-create
  */
 
@@ -21,6 +23,8 @@ import { elementGroups } from '#utils/brandUi/elementList.js';
 import { elementThumb } from '#utils/brandUi/elementThumb.js';
 import { kitState } from '#utils/brandUi/kitState.js';
 import { staleInfo } from '#utils/brandUi/stale.js';
+import { CREDITS_ELEMENT, cardInfo } from '#utils/stockUi/creditsCard.js';
+import { CREDITS_TILE_TITLE, creditsNotice } from '#utils/stockUi/creditsCardParts.js';
 import { watch } from '#utils/ui/observable.js';
 import '#atoms/app-icon/app-icon.js';
 import '#atoms/brand-frame/brand-frame.js';
@@ -38,7 +42,7 @@ const tile = (item, { kit, timeline, hovered }) =>
     class="create-panel-tile"
     data-element="${item.id}"
     data-label="${item.label}"
-    title="${`Add ${item.description}`}"
+    title="${item.id === CREDITS_ELEMENT ? CREDITS_TILE_TITLE : `Add ${item.description}`}"
     draggable="true"
     onclick="${on.handleAdd}"
     onpointerenter="${on.handleHover}"
@@ -65,9 +69,10 @@ export default define({
   timeline: store(TimelineState),
   hovered: '',
   said: '',
+  credited: '',
   render: {
     value: (host) => {
-      const { kit, doc, said } = host;
+      const { kit, doc, said, credited } = host;
       const groups = elementGroups(kit.effective);
       return html`
         <div class="brand-create-kit">
@@ -86,6 +91,7 @@ export default define({
           </button>
         </div>
         ${kitTrouble(kit)} ${staleNotice(staleInfo(doc, kit.effective), on.handleUpdate, said)}
+        ${creditsNotice(cardInfo(doc, kit.effective), on.handleCredits, credited)}
         ${groups.map(
           (group) => html`
             <div class="field-group-title">${group.label}</div>

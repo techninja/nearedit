@@ -81,3 +81,24 @@ media-details {
     color: var(--color-text);
   }
 }
+
+/* Where the file is from and what it owes (a found picture). */
+media-details .media-details-source {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: var(--space-sm);
+  border-left: 2px solid var(--color-info);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+media-details .media-details-source-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+media-details .media-details-source-note {
+  color: var(--color-text-muted);
+}

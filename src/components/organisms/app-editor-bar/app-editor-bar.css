@@ -40,7 +40,7 @@ app-editor-bar {
     flex: none;
     padding: 0 var(--space-sm);
     background: color-mix(in srgb, var(--color-info) 15%, transparent);
-    color: var(--color-info);
+    color: var(--color-text);
     font-weight: 600;
   }
 
@@ -62,10 +62,15 @@ app-editor-bar {
     color: var(--color-success);
   }
 
+  /* The icon carries the red; the words are text, which reads on the tint. */
   & .app-editor-bar-save-error {
     background: color-mix(in srgb, var(--color-danger) 14%, transparent);
-    color: var(--color-danger);
+    color: var(--color-text);
     font-weight: 600;
+  }
+
+  & .app-editor-bar-save-error app-icon {
+    color: var(--color-danger);
   }
 
   & .app-editor-bar-retry {

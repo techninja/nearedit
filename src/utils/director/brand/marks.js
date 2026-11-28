@@ -5,7 +5,8 @@
  * brings them up to date instead of adding them again, and never touches
  * an element somebody placed by hand. The pass keeps its overlays on two
  * tracks of its own, in front of the picture: `Brand` (cards, names,
- * stingers) and, behind it, `Logo` (the bug).
+ * stingers) and, behind it, `Logo` (the bug) — and its sound on an audio
+ * track, `Brand sound`.
  * Isomorphic and pure.
  * @module utils/director/brand/marks
  */
@@ -23,12 +24,14 @@ export const MARKS = Object.freeze({
   stinger: 'brand:stinger',
   name: 'brand:name',
   item: 'brand:item',
+  sting: 'brand:sting',
+  whoosh: 'brand:whoosh',
 });
 
-/** The tracks of the pass, front first. */
-export const TRACKS = Object.freeze({ brand: 'Brand', logo: 'Logo' });
+/** The tracks of the pass, front first; `sound` is its audio track (`passSound.js`). */
+export const TRACKS = Object.freeze({ brand: 'Brand', logo: 'Logo', sound: 'Brand sound' });
 /** The marks whose clips live on each. */
-/** @type {Record<keyof typeof TRACKS, string[]>} */
+/** @type {Record<'brand'|'logo', string[]>} */
 const HOLDS = { brand: [MARKS.chapter, MARKS.stinger, MARKS.name, MARKS.item], logo: [MARKS.bug] };
 
 /**
@@ -53,7 +56,7 @@ export function marked(edl, mark) {
  * an unlocked, empty track of that name, else a new one in front — the
  * logo's right behind the brand's.
  * @param {Edl} edl
- * @param {keyof typeof TRACKS} which
+ * @param {'brand'|'logo'} which
  * @returns {{ edl: Edl, trackId: string }}
  */
 export function brandTrack(edl, which) {

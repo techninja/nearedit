@@ -32,7 +32,7 @@ adaptation-row {
   & .adaptation-row-aspect {
     padding: 0 var(--space-sm);
     background: color-mix(in srgb, var(--color-info) 15%, transparent);
-    color: var(--color-info);
+    color: var(--color-text);
     font-weight: 600;
   }
 

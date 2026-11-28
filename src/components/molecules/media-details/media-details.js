@@ -10,8 +10,10 @@ import { define, dispatch, html } from 'hybrids';
 import { analysisBadges } from '#utils/media/analysis.js';
 import { NO_ITEM, formatSize, metaParts } from '#utils/media/format.js';
 import { loadSidecar, onSidecarChange } from '#utils/media/sidecars.js';
+import { sourceBlock } from '#utils/media/sourceParts.js';
 import { onPinChange, pinnedTranscript } from '#utils/transcript/pin.js';
 import '#atoms/app-icon/app-icon.js';
+import '#atoms/stock-mark/stock-mark.js';
 
 /**
  * @typedef {Object} MediaDetailsHost
@@ -89,6 +91,7 @@ export default define({
               .filter((fact) => fact && fact !== 'text')
               .map((fact) => html`<span class="chip">${fact}</span>`)}
           </div>
+          ${sourceBlock(/** @type {any} */ (item).source)}
           ${tags.length > 0 &&
           html`<div class="media-details-tags">
             ${tags.map((tag) => html`<span class="chip media-details-tag">${tag}</span>`)}

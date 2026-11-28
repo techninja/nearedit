@@ -101,3 +101,38 @@ media-bin .media-bin-compact media-status {
     --control-h: 2.25rem;
   }
 }
+
+/* The switch between the project's files and the search for pictures. */
+media-bin .media-bin-modes {
+  display: flex;
+  flex: none;
+  margin: var(--space-xs) var(--space-sm) 0;
+}
+
+media-bin .media-bin-modes > button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+media-bin .media-bin-modes > button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* While it finds pictures the bin is the switch and the search, whatever its width. */
+@container media-bin (width >= 40rem) {
+  media-bin .media-bin.media-bin-finding {
+    display: flex;
+  }
+
+  media-bin .media-bin-modes {
+    grid-column: 1;
+    max-width: 24rem;
+  }
+}

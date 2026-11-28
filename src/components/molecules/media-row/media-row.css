@@ -98,7 +98,6 @@ media-row {
 
   & .media-row-badge-unavailable {
     color: var(--color-warning);
-    opacity: var(--opacity-dim);
   }
 
   & .media-row-add {
@@ -111,4 +110,13 @@ media-row {
   media-row .media-row-badges {
     display: none;
   }
+}
+
+/* Where a file is from (a found picture): its clips carry a credit. */
+media-row .media-row-source {
+  margin-left: var(--space-xs);
+  background: color-mix(in srgb, var(--color-info) 18%, transparent);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
 }

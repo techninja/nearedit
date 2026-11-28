@@ -278,6 +278,69 @@ Then the theme is made to read, with nothing tuned by hand:
 `fromBase16` answers the theme and `notes`: each colour that was moved,
 from what to what.
 
+## In the editor
+
+Every bar — home, a project, the editor, the not-found page — has the
+**theme menu**: a button with a sun while the theme showing is light and
+a moon while it is dark. In the editor the command *Switch theme…*
+(`theme.switch`, `Alt+Shift+T` in both keymaps, in the shortcuts list)
+opens it. The interface is `src/utils/themeUi/` with `<theme-menu>`,
+`<theme-import>` and `<theme-swatch>`.
+
+**The list**: *Follow the system* — saying which theme that is right now
+— the built-in themes, then *Your library*. Each theme is shown by its
+own colours (the `swatches` of `GET /themes`, as a miniature: ground,
+a panel with letters, the accent, three clips), its name and its scheme;
+the chosen one is checked. The built-in themes come from the model the
+page has, so the menu has them before the list arrives and when the
+library cannot be read.
+
+| What one does | What happens |
+| ------------- | ------------ |
+| The mouse over a theme; `↑` `↓` `Home` `End` | The whole page shows it at once (`previewTheme`). Nothing is stored |
+| The mouse off the list; the focus on anything else; `Escape`; a click outside | The chosen theme is back |
+| A click, `Enter` or `Space` on a theme | It is chosen: the page keeps it, the preference is stored, a library theme is kept for the next load; the menu closes |
+| `Tab` | To *download* and *remove* of the row one is on, then to *Import a theme…*; stays in the menu |
+| *Download* (every theme) | Its Design Tokens file, `GET /themes/:id/tokens` |
+| *Remove* (library themes), or `Delete` on its row | After a confirm that names the themes built on it: `DELETE /themes/:id`. If it was the chosen theme the editor follows the system again |
+
+One theme is tried at a time — the one the focus is on; the mouse moving
+over a row takes the focus there. A finger scrolling the list tries
+nothing: on a touch screen a tap chooses.
+
+**Import a theme…** takes a Base16 scheme (YAML or JSON) or a Design
+Tokens file: dropped on the menu or anywhere on the page behind it,
+picked, or pasted as text (pasting looks at it straight away).
+
+1. The text goes to `POST /themes/import` without `store`. A text that is
+   neither kind of file is refused in the server's words, made into
+   sentences (`plainWords.js`).
+2. The whole page shows the theme (`previewTheme` with the answer) while
+   the panel says what it is: its colours, its kind, *n colours were
+   moved to stay readable* (each from what to what), what else is worth
+   knowing (contrast below AA, one line an ink), and — when the theme
+   has an error — what is missing, by the role's name and what it
+   colours. Nothing lies over the page in this step: it can be used.
+3. **Name**: the file's own, or the file's name. The id is made from it
+   as the server would (`themeIdFrom`), and the panel says the file it
+   will be kept as. A name that makes no id, or the id of a built-in
+   theme, cannot be kept; a library theme under that id is named, and
+   replacing it is asked first (the server's `409`, then `replace`).
+4. **Keep** stores it (`store: true`) and chooses it; **Cancel**,
+   `Escape` or closing the menu puts the page back. Nothing is written
+   before Keep.
+
+**A chosen theme that is gone** — deleted in another window, or by hand —
+is noticed once a page load (`GET /themes/:id` answers `404`) and whenever
+the list is read: the preference goes back to `system` and a toast says
+so.
+
+For authors: an element whose tag starts like a table's (`<theme-…>`,
+`<track-…>`) must not be followed by expressions in the same hybrids
+template — the template is then compiled in table mode and expressions in
+attributes break. `swatch.js` holds `<theme-swatch>` in a template of its
+own for that reason.
+
 ## In the page
 
 - **Built-in themes are stylesheets.** `scripts/build-themes.js` writes

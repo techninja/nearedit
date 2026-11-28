@@ -45,7 +45,7 @@ describe('a kit’s elements for the Create tab', () => {
       groups.map((group) => `${group.label}:${group.items.map((item) => item.id)}`),
       [
         'Overlays:lower-third,title,caption,quote,bug',
-        'Segments:chapter,intro,outro',
+        'Segments:chapter,intro,outro,credits',
         'Transitions:stinger',
       ],
     );

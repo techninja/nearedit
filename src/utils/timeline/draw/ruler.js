@@ -7,6 +7,7 @@
 
 import { LOOP_BAND_H, RULER_H } from '#utils/timeline/layout.js';
 import { timeToX } from '#utils/timeline/viewport.js';
+import { labelInk } from './clipFace.js';
 import { drawRegionTags } from './regions.js';
 
 /** @typedef {import('./scene.js').Scene} Scene */
@@ -59,7 +60,7 @@ function drawMarkerFlags(scene) {
     ctx.closePath();
     ctx.fill();
     if (label) {
-      ctx.fillStyle = palette.clipText;
+      ctx.fillStyle = labelInk(palette, marker.color);
       ctx.fillText(label, x + 4, top + 6);
     }
   }

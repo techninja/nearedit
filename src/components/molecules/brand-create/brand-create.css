@@ -124,3 +124,11 @@ brand-create {
     }
   }
 }
+
+/* The timeline owes credits and has no card yet: where to get one. */
+brand-create .brand-credits-hint {
+  margin: 0 var(--space-sm) var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}

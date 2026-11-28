@@ -20,6 +20,7 @@ import { themeImport } from '#utils/themeUi/importState.js';
 import { checkChosen } from '#utils/themeUi/library.js';
 import { closeThemeMenu } from '#utils/themeUi/menu.js';
 import * as on from '#utils/themeUi/menuEvents.js';
+import * as focus from '#utils/themeUi/menuFocus.js';
 import { listView } from '#utils/themeUi/menuParts.js';
 import { themeMenu } from '#utils/themeUi/menuState.js';
 import { watch } from '#utils/ui/observable.js';
@@ -69,7 +70,7 @@ export default define({
   menu: watch(themeMenu),
   file: watch(themeImport),
   system: watch({ get: systemLook, subscribe: onSystemThemeChange }),
-  opened: { value: ({ menu }) => menu.open, observe: on.handleOpened },
+  opened: { value: ({ menu }) => menu.open, observe: focus.handleOpened },
   watching: { value: true, connect: connectMenu },
   render: {
     value: (host) => {
@@ -105,6 +106,6 @@ export default define({
       `;
     },
     shadow: false,
-    observe: on.keepFocus,
+    observe: focus.keepFocus,
   },
 });

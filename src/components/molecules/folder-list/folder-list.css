@@ -56,6 +56,10 @@ folder-list {
     gap: var(--space-xs);
     padding: 0 var(--space-sm);
     background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    color: var(--color-text);
+  }
+
+  & .folder-list-project app-icon {
     color: var(--color-primary);
   }
 

@@ -4,6 +4,8 @@
  * timeline by drag, double-click, Enter or the add button; and a quick
  * look with in/out marks (under the list in a tall bin, in its place — on
  * request — in a short one). The list renders only the rows in view.
+ * A switch at the top turns the bin into the search for pictures in open
+ * collections (`<stock-panel>`); what is picked there arrives here as files.
  * @module components/organisms/media-bin
  */
 
@@ -11,14 +13,17 @@ import { define, html } from 'hybrids';
 import * as on from '#utils/media/binEvents.js';
 import { emptyMessage, handleListKeydown, handlePick, listedItems } from '#utils/media/binList.js';
 import { typeCounts } from '#utils/media/filter.js';
-import { lookIsOpen, lookPane, rows } from '#utils/media/binParts.js';
+import { lookIsOpen, lookPane, modeSwitch, rows } from '#utils/media/binParts.js';
 import { getLibrary, libraryStatus } from '#utils/media/library.js';
+import { finderState } from '#utils/stockUi/finder.js';
+import { watch } from '#utils/ui/observable.js';
 import '#molecules/media-details/media-details.js';
 import '#molecules/media-footer/media-footer.js';
 import '#molecules/media-quicklook/media-quicklook.js';
 import '#molecules/media-row/media-row.js';
 import '#molecules/media-status/media-status.js';
 import '#molecules/media-toolbar/media-toolbar.js';
+import '#organisms/stock-panel/stock-panel.js';
 
 /** @typedef {import('#utils/media/binEvents.js').MediaBinHost} MediaBinHost */
 
@@ -40,9 +45,14 @@ export default define({
   status: { value: {} },
   look: 'auto',
   compact: false,
+  finder: watch(finderState),
   render: {
     value: (host) => {
       const { library, selected, job, notice } = host;
+      if (host.finder.open)
+        return html`<div class="media-bin media-bin-finding panel">
+          ${modeSwitch(true)}<stock-panel></stock-panel>
+        </div>`;
       const items = listedItems(host);
       const open = lookIsOpen(host);
       return html`
@@ -60,6 +70,7 @@ export default define({
           onmedia-add-selected="${on.handleAddSelected}"
           onmedia-toggle-look="${on.handleToggleLook}"
         >
+          ${modeSwitch(false)}
           <media-toolbar
             query="${host.query}"
             type="${host.type}"

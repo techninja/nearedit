@@ -1,8 +1,10 @@
 /**
- * A page for the Node tests of the theme menu's state: a root element, a
- * localStorage and a system look to paint on (`#utils/theme/testPage.js`),
- * the app state read anew, and the stand-in theme server. Not a test file
- * itself, and not part of the runtime API.
+ * A clean start for the tests of the theme menu: the stand-in theme
+ * server, the app state read anew, nothing tried, nothing open. In a
+ * browser test (`startThemes`) the page itself is painted; a Node test
+ * (`testPage`) first gets a root element, a localStorage and a system look
+ * to paint on (`#utils/theme/testPage.js`). Not a test file itself, and not
+ * part of the runtime API.
  * @module utils/themeUi/testPage
  */
 
@@ -18,26 +20,35 @@ import { fakeThemeServer } from './fakeThemeServer.js';
 import { NO_IMPORT, themeImport } from './importState.js';
 import { themeMenu } from './menuState.js';
 
-/** Let stored writes and answered requests land. @returns {Promise<void>} */
-export const settled = () => new Promise((resolve) => setTimeout(resolve, 10));
+/** Let stored writes and answered requests land. @param {number} [ms] @returns {Promise<void>} */
+export const settled = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** @type {(key: string) => any} What is stored under a key, parsed */
+const read = (key) => JSON.parse(globalThis.localStorage.getItem(key) ?? 'null');
 
 /**
- * Set the page up for one test.
- * @param {{ library?: Record<string, string>, down?: boolean, dark?: boolean,
- *   theme?: string }} [start] - The server's library, the system's look, and the
- *   stored preference
- * @returns {{ root: ReturnType<typeof fakeRoot>, server: ReturnType<typeof fakeThemeServer>,
- *   shown: () => string, stored: () => string, kept: () => any, toasts: () => string[],
- *   answer: (yes: boolean) => Promise<string>, close: () => void }}
+ * @typedef {Object} ThemeTest
+ * @property {ReturnType<typeof fakeThemeServer>} server
+ * @property {() => string} shown - The theme on the page (`data-theme`)
+ * @property {() => string} stored - The stored preference
+ * @property {() => any} kept - The library theme the browser keeps
+ * @property {() => string[]} toasts - The titles of the toasts on screen
+ * @property {(yes: boolean) => Promise<string>} answer - Answer the confirm question on
+ *   screen; resolves with its title
+ * @property {() => void} close - Put everything back
  */
-export function testPage(start = {}) {
-  const root = fakeRoot();
-  const globals = /** @type {any} */ (globalThis);
-  globals.document = { documentElement: root };
-  globals.localStorage = fakeStorage(
-    start.theme ? { [APP_STATE_KEY]: { theme: start.theme } } : {},
-  );
-  globals.matchMedia = fakeMatchMedia({ dark: start.dark ?? true });
+
+/**
+ * Start from a clean state on the page there is.
+ * @param {{ library?: Record<string, string>, down?: boolean, theme?: string }} [start] - The
+ *   server's library (id → the text of a file) and the stored preference
+ * @returns {ThemeTest}
+ */
+export function startThemes(start = {}) {
+  const storage = globalThis.localStorage;
+  storage.removeItem(STORED.theme);
+  if (start.theme) storage.setItem(APP_STATE_KEY, JSON.stringify({ theme: start.theme }));
+  else storage.removeItem(APP_STATE_KEY);
   const server = fakeThemeServer(start);
   store.clear(AppState);
   // Read it at once: hybrids cannot clear a model twice without a read in between.
@@ -51,13 +62,11 @@ export function testPage(start = {}) {
   applyTheme(start.theme === 'paper' ? 'midnight' : 'paper');
   applyTheme(start.theme || 'system');
   return {
-    root,
     server,
-    shown: () => root.attrs['data-theme'],
-    stored: () => globals.localStorage.read(APP_STATE_KEY)?.theme,
-    kept: () => globals.localStorage.read(STORED.theme),
+    shown: () => globalThis.document.documentElement.getAttribute('data-theme'),
+    stored: () => read(APP_STATE_KEY)?.theme,
+    kept: () => read(STORED.theme),
     toasts: () => toastState.get().toasts.map((toast) => toast.title),
-    /** Answer the confirm question on screen; resolves with its title. */
     async answer(yes) {
       await settled();
       const title = confirmState.get().request?.title || '';
@@ -66,9 +75,32 @@ export function testPage(start = {}) {
       return title;
     },
     close() {
+      themeMenu.set({ open: false, view: 'list', active: '' });
       previewTheme(null);
       clearToasts();
       server.restore();
+    },
+  };
+}
+
+/**
+ * The same in Node, on a stand-in for the page.
+ * @param {{ library?: Record<string, string>, down?: boolean, dark?: boolean,
+ *   theme?: string }} [start] - `dark`: what the system asks for (default: dark)
+ * @returns {ThemeTest & { root: ReturnType<typeof fakeRoot> }}
+ */
+export function testPage(start = {}) {
+  const root = fakeRoot();
+  const globals = /** @type {any} */ (globalThis);
+  globals.document = { documentElement: root };
+  globals.localStorage = fakeStorage();
+  globals.matchMedia = fakeMatchMedia({ dark: start.dark ?? true });
+  const test = startThemes(start);
+  return {
+    ...test,
+    root,
+    close() {
+      test.close();
       for (const name of ['document', 'localStorage', 'matchMedia']) delete globals[name];
     },
   };

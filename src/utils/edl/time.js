@@ -4,6 +4,7 @@
  * @module utils/edl/time
  */
 
+import { takeDuration } from '#utils/generate/takes.js';
 import { isMusicClip, musicDuration } from '#utils/music/clip.js';
 import { isWebClip, webDuration } from '#utils/web/clip.js';
 import { snapToFrame } from './query.js';
@@ -96,13 +97,14 @@ export function hasMadeSource(clip) {
  * How long the source of a clip is. A web clip's source is its score and a
  * music clip's its song — the length the recording or rendering has, known
  * before anything is made — whatever the map says about the file it points
- * at; any other clip's is looked up.
+ * at; a generated clip's is the length its playing take says it has (a
+ * video, narration); any other clip's is looked up.
  * @param {{ fps?: number }} edl
- * @param {{ sourceFile?: string, web?: any, music?: any }} clip
+ * @param {{ sourceFile?: string, web?: any, music?: any, generate?: any }} clip
  * @param {SourceDurations} [durations]
  * @returns {number|undefined} Seconds, or undefined when unknown
  */
 export function sourceLimit(edl, clip, durations) {
-  const made = webDuration(clip, fpsOf(edl)) ?? musicDuration(clip);
+  const made = webDuration(clip, fpsOf(edl)) ?? musicDuration(clip) ?? takeDuration(clip);
   return made ?? sourceDurationOf(durations, clip.sourceFile);
 }

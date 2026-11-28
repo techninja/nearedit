@@ -4,6 +4,8 @@
  * @module utils/themeUi/menuDom
  */
 
+import { focusables } from '#utils/ui/focus.js';
+
 /**
  * @typedef {Object} ThemeMenuProps
  * @property {string} shortcut - The shortcut that opens the menu, for the tooltip
@@ -48,3 +50,23 @@ export const options = (host) => [...host.querySelectorAll('[role="radio"]')].ma
 
 /** @type {(node: Element) => HTMLElement} */
 const asElement = (node) => /** @type {HTMLElement} */ (node);
+
+/**
+ * Keep Tab and Shift+Tab inside the open menu, wrapping at both ends. The
+ * rows the Tab key does not stop on (every theme but one, and the buttons
+ * of the rows one is not on) are skipped — the arrow keys reach them.
+ * @param {HTMLElement} panel
+ * @param {KeyboardEvent} event - A keydown event
+ * @returns {boolean} true when the event was a Tab that had to be redirected
+ */
+export function keepTab(panel, event) {
+  if (event.key !== 'Tab') return false;
+  const stops = focusables(panel).filter((control) => control.tabIndex >= 0);
+  const active = panel.ownerDocument.activeElement;
+  const [first, last] = [stops[0], stops[stops.length - 1]];
+  const inside = panel.contains(active) && active !== panel;
+  if (inside && active !== (event.shiftKey ? first : last)) return false;
+  event.preventDefault();
+  ((event.shiftKey ? last : first) || panel).focus();
+  return true;
+}
