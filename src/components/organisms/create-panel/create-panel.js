@@ -48,7 +48,7 @@ const HINTS = {
   effects: 'Effects apply to the selected clips',
   web: 'A web clip is added at the edit cursor and opens for its steps',
   music: 'Music is added at the edit cursor, on an audio track',
-  generate: 'A described clip is added at the edit cursor: a stand-in until it is generated',
+  generate: 'Added at the edit cursor — a stand-in until it is generated',
 };
 
 /** What each section shows, as a template of the panel. */

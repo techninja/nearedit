@@ -78,7 +78,10 @@ export function statusRow(view) {
           aria-valuemax="100"
           aria-valuenow="${status.counted ? Math.round(status.progress) : false}"
         >
-          <div class="progress-bar" style="${{ width: `${status.progress}%` }}"></div>
+          <div
+            class="progress-bar"
+            style="${{ width: status.counted ? `${status.progress}%` : '' }}"
+          ></div>
         </div>`
       : html``}
     ${status.why ? whyNote(view) : html``}

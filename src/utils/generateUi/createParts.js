@@ -7,7 +7,6 @@
  */
 
 import { html } from 'hybrids';
-import { SETUP_GUIDE } from './can.js';
 import * as on from './createEvents.js';
 
 /** @typedef {import('hybrids').UpdateFunctionWithMethods<any>} Template */
@@ -18,7 +17,7 @@ const LENGTH_SPEC = { min: 1, max: 30, step: 0.5, decimals: 1, unit: 's' };
 
 /**
  * Nothing connected can make it: why, in the server's words, and what
- * happens instead.
+ * happens instead. (How to get one is said once, under "What is connected".)
  * @param {CreateView} view
  * @returns {Template} Nothing when something can
  */
@@ -30,12 +29,6 @@ export function cannotNote(view) {
       <strong>${view.cannot.title}</strong>
       <span class="generate-create-reason">${view.cannot.reason}</span>
       <span>${view.cannot.then}</span>
-      ${view.kind === 'speech'
-        ? html`<span
-            >To get a voice, run <code>npm run install-speech</code> on the machine NearEdit runs
-            on.</span
-          >`
-        : html`<span>How to connect a generator: <code>${SETUP_GUIDE}</code>.</span>`}
     </div>
   </div>`;
 }

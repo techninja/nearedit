@@ -17,8 +17,9 @@
  */
 
 import { createCards } from './cards.js';
+import { createEnded } from './ended.js';
 import { STARTING, runFlight } from './flight.js';
-import { flightKey, groupNeeds } from './needs.js';
+import { groupNeeds } from './needs.js';
 
 /** @typedef {import('./flight.js').Flight} Flight */
 /** @typedef {import('./flight.js').LifecycleDeps} LifecycleDeps */
@@ -44,14 +45,11 @@ export function createLifecycle(deps) {
   const delay = deps.delay ?? 400;
   /** @type {Map<string, Flight>} By what is asked for */
   const flying = new Map();
-  /** @type {Map<string, string>} Clip → the request whose end is still said about it */
-  const held = new Map();
-  /** @type {Map<string, any>} What was made while this page was open, by what was asked */
-  const known = new Map();
   /** @type {ReturnType<typeof setTimeout>|null} */
   let timer = null;
   let stopped = false;
   const cards = createCards(deps, () => stopped);
+  const ended = createEnded(deps);
 
   /** @param {number} [ms] */
   function schedule(ms = delay) {
@@ -81,16 +79,7 @@ export function createLifecycle(deps) {
       leave(clipId);
       deps.note(clipId, null);
     }
-    for (const [clipId, key] of [...held]) {
-      const need = wanted.get(clipId);
-      if (need && flightKey(need) === key) continue;
-      held.delete(clipId);
-      deps.note(clipId, null);
-    }
-    for (const need of needs) {
-      const made = known.get(flightKey(need));
-      if (made) deps.restore?.(need, made);
-    }
+    ended.check(needs);
     cards.check(needs);
   }
 
@@ -110,10 +99,10 @@ export function createLifecycle(deps) {
       stopped: () => stopped,
     });
     flying.delete(key);
-    if (flight.made) known.set(key, flight.made);
+    if (flight.made) ended.remember(key, flight.made);
     if (stopped) return;
     for (const clipId of flight.clipIds) {
-      if (hold) held.set(clipId, key);
+      if (hold) ended.hold(clipId, key);
       else deps.note(clipId, null);
     }
     schedule(0);
@@ -128,7 +117,7 @@ export function createLifecycle(deps) {
       for (const [key, group] of groups) {
         for (const { clipId } of group) {
           leave(clipId, key);
-          held.delete(clipId);
+          ended.release(clipId);
         }
         const flight = flying.get(key);
         if (!flight) fly(key, group);
@@ -146,9 +135,7 @@ export function createLifecycle(deps) {
       for (const flight of flying.values())
         if (flight.clipIds.has(clipId)) flight.controller.abort();
     },
-    forget(takeKey) {
-      for (const [key, made] of [...known]) if (made.key === takeKey) known.delete(key);
-    },
+    forget: ended.forget,
     idle: () => timer === null && flying.size === 0,
     stop() {
       stopped = true;

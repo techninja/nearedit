@@ -13,6 +13,7 @@
 import { existsSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileDigest } from '../../cutout/probeBuiltin.js';
+import { jsonLine } from '../../generate/backends/commandProcess.js';
 import { run } from '../../lib/ffmpeg.js';
 import { HttpError } from '../../lib/httpErrors.js';
 import { WORKER_SCRIPT, WORKER_VERSION, kokoroFailure, kokoroFiles } from './kokoroFiles.js';
@@ -48,10 +49,10 @@ function stamp(file) {
  *   are there and do not load (as opposed to a Python that lacks something)
  */
 export async function probeKokoro(files) {
-  for (const code of [existsSync(files.model) ? 0 : 4, existsSync(files.voices) ? 0 : 4]) {
-    const missing = existsSync(files.model) ? 'no voices file' : 'no model';
-    if (code) return unavailable(kokoroFailure({ code, stderr: missing }, files).reason);
-  }
+  const lacking = !existsSync(files.model)
+    ? 'no model'
+    : !existsSync(files.voices) && 'no voices file';
+  if (lacking) return unavailable(kokoroFailure({ code: 4, stderr: lacking }, files).reason);
   try {
     const args = [WORKER_SCRIPT, '--model', files.model, '--voices', files.voices, '--check'];
     const { stdout } = await run(files.python, args, { timeout: CHECK_SECONDS * 1000 });
@@ -100,10 +101,9 @@ export const kokoro = {
     const onStdout = (/** @type {Buffer} */ chunk) => {
       const lines = (pending + chunk).split('\n');
       pending = lines.pop() || '';
-      for (const line of lines.filter((one) => one.trim().startsWith('{'))) {
-        const said = JSON.parse(line);
-        if (said.done) done = said;
-        else if (Number.isFinite(said.progress)) onProgress?.(said.progress, said.message);
+      for (const said of lines.map(jsonLine)) {
+        if (said?.done) done = said;
+        else if (Number.isFinite(said?.progress)) onProgress?.(said.progress, said.message);
       }
     };
     onProgress?.(0.01, 'Loading the voice model');

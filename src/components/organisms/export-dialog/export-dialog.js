@@ -15,6 +15,7 @@ import { filenameProblem } from '#utils/ui/exportPlan.js';
 import { subtitleResult } from '#utils/captionsUi/exportParts.js';
 import { dialogFrame } from '#utils/ui/dialogFrame.js';
 import { cutoutExportNote, cutoutJobs } from '#utils/cutoutUi/exportNote.js';
+import { generateExportNote, generateUi } from '#utils/generateUi/exportNote.js';
 import { watch } from '#utils/ui/observable.js';
 import { cancelExport, startExport } from '#utils/ui/exportRun.js';
 import { exportBody } from '#utils/ui/exportViews.js';
@@ -33,6 +34,7 @@ import '#molecules/export-options/index.js';
  * @property {any} doc - The open document (for the note about web clips)
  * @property {{ byClip: Record<string, any> }} recordings - Web clips being recorded
  * @property {import('#utils/cutoutUi/state.js').CutoutJobs} cutouts - Cutouts being made
+ * @property {import('#utils/generateUi/state.js').GenerateUi} generated - Takes being generated
  */
 
 /** @param {ExportDialogHost & HTMLElement} host */
@@ -90,8 +92,9 @@ export default define({
   doc: liveDoc(),
   recordings: watch(recordingState),
   cutouts: watch(cutoutJobs),
+  generated: watch(generateUi),
   render: {
-    value: ({ open, state, doc, recordings, cutouts }) =>
+    value: ({ open, state, doc, recordings, cutouts, generated }) =>
       open
         ? html`<app-dialog open onclose="${handleClose}" onfieldchange="${handleField}">
             ${dialogFrame({
@@ -99,6 +102,7 @@ export default define({
               body: html`${exportBody(state, currentRanges(), [
                 webExportNote(doc, recordings),
                 cutoutExportNote(doc, cutouts),
+                generateExportNote(doc, generated),
                 creditsExportNote(doc, state.credits),
               ])}
               ${state.job || state.starting ? html`` : subtitleResult(state.result)}

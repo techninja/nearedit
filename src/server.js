@@ -25,6 +25,7 @@ import { pickerRouter } from './api/picker.js';
 import { previewsRouter } from './api/previews.js';
 import { projectsRouter } from './api/projects.js';
 import { renderRouter } from './api/render.js';
+import { speechRouter } from './api/speech.js';
 import { stockRouter } from './api/stock.js';
 import { themesRouter } from './api/themes.js';
 import { transcodeRouter } from './api/transcode.js';
@@ -66,6 +67,7 @@ const routers = [
   themesRouter,
   stockRouter,
   generateRouter,
+  speechRouter,
 ];
 for (const router of routers) app.use('/api', router);
 app.use('/api', apiNotFound);

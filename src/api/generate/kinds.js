@@ -2,12 +2,13 @@
  * How each kind of generated clip finds what makes it: the generator for a
  * description, and what stands in until something is generated. Pictures
  * and videos are made by a preset on a generator and stood in for by the
- * card. A further kind — narration (docs/app-spec/SPEECH.md) — adds its
- * entry here: its engines behind the same `Backend` interface, and a
- * stand-in of its own.
+ * card. Narration (docs/app-spec/SPEECH.md) is made by a speech engine —
+ * `../speech/` puts its engines behind the same `Backend` interface — and
+ * stood in for by silence of the length its text would take.
  * @module api/generate/kinds
  */
 
+import { speechMaker } from '../speech/maker.js';
 import { BACKENDS } from './backends/index.js';
 import { standinPreset } from './backends/standin.js';
 import { chooseGenerator } from './choose.js';
@@ -30,4 +31,4 @@ const pictured = {
 };
 
 /** @type {Record<string, Maker>} By kind */
-export const MAKERS = { image: pictured, video: pictured };
+export const MAKERS = { image: pictured, video: pictured, speech: speechMaker };

@@ -52,7 +52,7 @@ export function kokoroVoice(id) {
  * @returns {Voice[]} By language — American English first — then by grade, then by name
  */
 export function kokoroVoices(ids) {
-  const languages = Object.values(LANGUAGES);
+  const languages = /** @type {string[]} */ (Object.values(LANGUAGES));
   const rank = (/** @type {Voice} */ voice) => {
     const grade = ORDER.indexOf(voice.grade || '');
     return languages.indexOf(voice.language) * 100 + (grade < 0 ? ORDER.length : grade);

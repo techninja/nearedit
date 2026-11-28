@@ -15,9 +15,10 @@
 import { define, html, store } from 'hybrids';
 import ProjectState from '#store/ProjectState.js';
 import { ensureConnected } from '#utils/generateUi/connected.js';
-import { presetRow, settingsFold, voiceRows } from '#utils/generateUi/inspectorChoices.js';
+import { presetRow, voiceRows } from '#utils/generateUi/inspectorChoices.js';
 import * as on from '#utils/generateUi/inspectorEvents.js';
 import { statusRow, wordsBox } from '#utils/generateUi/inspectorParts.js';
+import { settingsFold } from '#utils/generateUi/inspectorSettings.js';
 import { generateView, generatedOf, staleTakeKey } from '#utils/generateUi/inspectorView.js';
 import { madeFrom, takeMeta } from '#utils/generateUi/meta.js';
 import { generateUi } from '#utils/generateUi/state.js';

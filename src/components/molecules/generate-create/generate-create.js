@@ -16,6 +16,7 @@ import { ensureConnected } from '#utils/generateUi/connected.js';
 import * as on from '#utils/generateUi/createEvents.js';
 import { cannotNote, pictureChoices, speechChoices } from '#utils/generateUi/createParts.js';
 import { CREATE_KINDS, createView } from '#utils/generateUi/createView.js';
+import { createIntent } from '#utils/generateUi/intent.js';
 import { generateUi } from '#utils/generateUi/state.js';
 import { watch } from '#utils/ui/observable.js';
 import '#atoms/app-icon/app-icon.js';
@@ -37,6 +38,11 @@ export default define({
   captions: true,
   busy: false,
   problem: '',
+  intent: {
+    ...watch(createIntent),
+    // A command asked for a kind: the section shows it.
+    observe: (host, intent) => void (intent.kind && Object.assign(host, { kind: intent.kind })),
+  },
   ui: {
     ...watch(generateUi),
     connect: (host, key, invalidate) => {
@@ -82,7 +88,6 @@ export default define({
         <div class="generate-create-choices" onfield-change="${on.handleField}">
           ${speech ? speechChoices(view, host) : pictureChoices(view, host)}
         </div>
-        ${cannotNote(view)}
         ${host.problem &&
         html`<p class="error-message generate-create-problem" role="alert">${host.problem}</p>`}
         <button
@@ -95,6 +100,7 @@ export default define({
           <app-icon name="${view.can ? 'sparkle' : 'plus'}" size="sm"></app-icon>
           ${host.busy ? 'Adding…' : view.action}
         </button>
+        ${cannotNote(view)}
         <generate-connected></generate-connected>
       `;
     },

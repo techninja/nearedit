@@ -19,9 +19,12 @@ export const CREATE_KINDS = Object.freeze([
 ]);
 
 const BOXES = {
-  image: { label: 'Describe the picture', hint: 'a foggy pine forest at dawn, wide shot' },
-  video: { label: 'Describe the clip', hint: 'waves rolling onto a beach at sunset, slow pan' },
-  speech: { label: 'What should be said', hint: 'Every edit starts with a cut.' },
+  image: { label: 'Describe the picture', hint: 'For example: a foggy pine forest at dawn' },
+  video: { label: 'Describe the clip', hint: 'For example: waves rolling onto a beach, slow pan' },
+  speech: {
+    label: 'What should be said',
+    hint: 'Type or paste a script. An empty line starts a new clip.',
+  },
 };
 const MISSING = {
   image: 'Nothing connected can make a picture yet',

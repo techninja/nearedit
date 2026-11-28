@@ -26,8 +26,10 @@ import { forgetTake } from './runtime.js';
 /** @typedef {GenerateTakesHost & HTMLElement} Host */
 
 /** @type {(event: Event) => number} The take a button is about */
-const indexOf = (event) =>
-  Number(/** @type {HTMLElement} */ (event.currentTarget).closest('[data-take]').dataset.take);
+const indexOf = (event) => {
+  const button = /** @type {HTMLElement} */ (event.currentTarget);
+  return Number(/** @type {HTMLElement} */ (button.closest('[data-take]')).dataset.take);
+};
 
 /** @returns {{ ripple: boolean, autoCrossfade: boolean }} How a changed length is taken */
 function lengthOptions() {

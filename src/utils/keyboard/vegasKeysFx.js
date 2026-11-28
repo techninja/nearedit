@@ -23,5 +23,8 @@ export const VEGAS_FX_KEYS = {
   'captions.all': ['Alt+Shift+C'],
   'cutout.toggle': ['Alt+P'],
   'stock.find': ['Alt+I'],
+  'generate.new': ['Alt+N'],
+  'speech.narrate': ['Alt+Shift+N'],
+  'generate.run': ['Alt+Shift+G'],
   'theme.switch': ['Alt+Shift+T'],
 };

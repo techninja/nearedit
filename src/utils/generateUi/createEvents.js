@@ -22,6 +22,7 @@ import { addNarration } from './narrate.js';
  * @property {boolean} captions - Narration gets captions
  * @property {boolean} busy - A clip is being added
  * @property {string} problem - Why nothing was added
+ * @property {{ kind: string, serial: number }} intent - What a command asked to show
  * @property {import('./state.js').GenerateUi} ui
  */
 
@@ -79,7 +80,8 @@ export async function add(host) {
   }
   Object.assign(host, { busy: true, problem: '' });
   try {
-    const { voice, captions, kind, preset, seconds } = host;
+    const { voice, captions, preset, seconds } = host;
+    const kind = host.kind === 'video' ? 'video' : 'image';
     const added = speech
       ? await addNarration({ text: host.script, voice, captions })
       : await addGenerated({ kind, prompt: words, preset, seconds });

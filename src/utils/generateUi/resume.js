@@ -29,6 +29,7 @@ export function resumePlan(jobs, needs) {
   const active = new Set(
     mine.filter((job) => ['queued', 'running'].includes(job.status)).map((job) => job.label),
   );
+  /** @type {any[]} */
   const finished = mine.filter((job) => job.status === 'complete').map((job) => job.result || {});
   const usable = (/** @type {any} */ made) =>
     typeof made.file === 'string' && typeof made.key === 'string' && !made.standIn;
