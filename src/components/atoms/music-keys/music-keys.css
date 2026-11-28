@@ -1,5 +1,6 @@
 /* A column of piano keys, one to a pitch row of the roll beside it. Keys
-   are black and white whatever the theme. */
+   are black and white whatever the theme: a picture of a piano, with its
+   colours kept in styles/picture.css. */
 music-keys {
   display: flex;
   flex: none;
@@ -13,9 +14,9 @@ music-keys {
     height: 12px;
     padding: 0 3px;
     border: 0;
-    border-bottom: 1px solid #cbd5e1;
-    background: #f8fafc;
-    color: #475569;
+    border-bottom: 1px solid var(--picture-key-edge);
+    background: var(--picture-key-white);
+    color: var(--picture-key-ink);
     font-size: 9px;
     line-height: 11px;
     text-align: right;
@@ -24,7 +25,7 @@ music-keys {
 
   & button[data-black='true'] {
     width: 62%;
-    background: #1e293b;
+    background: var(--picture-key-black);
   }
 
   /* Keys of the song's scale carry a mark. */

@@ -34,6 +34,13 @@
   /* The title-safe area: yellow, as monitors and broadcast charts draw it. */
   --picture-title-safe: rgb(250 204 21 / 80%);
 
+  /* The keys of a piano beside the music editor's roll: white and black,
+     with the note names in grey, like the instrument. */
+  --picture-key-white: #f8fafc;
+  --picture-key-black: #1e293b;
+  --picture-key-edge: #cbd5e1;
+  --picture-key-ink: #475569;
+
   /* The sample picture behind a caption style, before it is drawn: the top
      of its sky (utils/captionsUi/sample.js). */
   --picture-sample: #27506b;

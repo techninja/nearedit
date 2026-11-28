@@ -99,12 +99,13 @@ music-create {
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 50%;
-    background: rgb(0 0 0 / 45%);
+    background: var(--color-clip-shade);
     color: var(--color-clip-text);
 
     &:hover,
     &[aria-pressed='true'] {
-      background: rgb(0 0 0 / 75%);
+      background: var(--color-clip-text);
+      color: var(--color-clip-text-inverse);
     }
   }
 

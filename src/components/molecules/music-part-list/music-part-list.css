@@ -48,7 +48,7 @@ music-part-list {
 
     & app-icon {
       flex: none;
-      color: var(--color-clip-music);
+      color: var(--color-text-muted);
     }
 
     & span {

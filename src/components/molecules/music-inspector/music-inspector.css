@@ -23,7 +23,7 @@ music-inspector {
 
     & li > app-icon {
       flex: none;
-      color: var(--color-clip-music);
+      color: var(--color-text-muted);
     }
 
     & .icon-btn[aria-pressed='true'] {

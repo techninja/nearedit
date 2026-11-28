@@ -86,7 +86,7 @@ music-piano-roll {
     position: absolute;
     box-sizing: border-box;
     height: 11px;
-    border: 1px solid color-mix(in srgb, var(--color-clip-music) 70%, #000);
+    border: 1px solid color-mix(in srgb, var(--color-clip-music) 70%, var(--color-clip-text));
     border-radius: 2px;
     background: var(--color-clip-music);
     overflow: hidden;
@@ -105,7 +105,7 @@ music-piano-roll {
       bottom: 0;
       left: 0;
       height: 3px;
-      background: rgb(255 255 255 / 75%);
+      background: color-mix(in srgb, var(--color-clip-text) 75%, transparent);
     }
   }
 

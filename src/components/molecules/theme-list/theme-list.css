@@ -16,6 +16,12 @@ theme-list {
     background: var(--color-surface-3);
   }
 
+  /* On that fill the quiet text of some imported themes no longer reads. */
+  & .theme-list-row:hover .theme-list-scheme,
+  & .theme-list-row:focus-within .theme-list-scheme {
+    color: var(--color-text);
+  }
+
   & .theme-list-option {
     display: flex;
     flex: 1;

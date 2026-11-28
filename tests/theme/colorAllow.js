@@ -80,29 +80,5 @@ const WORDS = [
   },
 ];
 
-/**
- * Not allowed, only known: interface colours written into the music
- * editor's stylesheets, which another hand owns. Each entry goes when its
- * file is fixed — the test says so.
- * @type {Allowed[]}
- */
-const OWED = [
-  {
-    path: 'src/components/atoms/music-keys/music-keys.css',
-    only: ['#cbd5e1', '#f8fafc', '#475569', '#1e293b'],
-    why: 'owed: the keys of the piano are fixed slate greys',
-  },
-  {
-    path: 'src/components/molecules/music-create/music-create.css',
-    only: ['rgb()', 'rgb()'],
-    why: 'owed: black scrims under the play button, with the clip label colour on them',
-  },
-  {
-    path: 'src/components/molecules/music-piano-roll/music-piano-roll.css',
-    only: ['#000', 'rgb()'],
-    why: 'owed: the edge of a note mixed with black, its handle white',
-  },
-];
-
 /** Every place a colour may be written, in the order a reader looks for it. */
-export const ALLOWED = Object.freeze([...THEME, ...PICTURE, ...LOGO, ...FIELDS, ...WORDS, ...OWED]);
+export const ALLOWED = Object.freeze([...THEME, ...PICTURE, ...LOGO, ...FIELDS, ...WORDS]);
