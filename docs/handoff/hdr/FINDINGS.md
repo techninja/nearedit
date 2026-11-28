@@ -6,6 +6,9 @@ or fetched. Everything here was measured; nothing in the repository was
 changed by the run. The plan that follows from it is
 [brief 4](../briefs/04-hdr-and-4k.md).
 
+**Since the run:** B4, the filmstrip that could take all the memory, is
+fixed — the numbers are in brief 4. Everything else stands as written.
+
 **About the paths.** `logs/`, `pics/`, `media/`, `out/` and `spike/` were the
 run's working folder, which is not kept. What is kept is here: the scripts
 that made the test clips and took each measurement ([`tools/`](./tools/)),

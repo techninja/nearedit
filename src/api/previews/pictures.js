@@ -18,6 +18,22 @@ export const FFMPEG_BASE = ['-v', 'error', '-nostdin'];
 /** At most this many preview ffmpeg processes at once. */
 export const pictureLimit = createLimiter(Math.max(2, Math.min(4, availableParallelism())));
 
+/** A picture of more pixels than this (beyond 1440p) is heavy to decode. */
+export const HEAVY_PIXELS = 4e6;
+const heavyLimit = createLimiter(1);
+
+/**
+ * The limiter for work on a picture of this size: heavy pictures — 4K and
+ * up, whose decoders hold hundreds of megabytes — go one at a time, and
+ * wait for their turn before they take one of the preview places.
+ * @template T
+ * @param {number} pixels - Width × height of the source
+ * @returns {(job: () => Promise<T>) => Promise<T>}
+ */
+export function limitFor(pixels) {
+  return pixels > HEAVY_PIXELS ? (job) => heavyLimit(() => pictureLimit(job)) : pictureLimit;
+}
+
 /**
  * Scale filter for a target height. The width follows the display aspect
  * ratio (so anamorphic sources are not squashed) and is kept even.
@@ -32,8 +48,9 @@ export function scaleFilter(height) {
  * What kind of picture a file holds, and how long it runs.
  * @param {string} sourcePath
  * @param {{ mtimeMs: number, size: number }} sourceStat
- * @returns {Promise<{ still: boolean, duration: number }>} `still` for images and for
- *   video files without a usable duration
+ * @returns {Promise<{ still: boolean, duration: number, pixels: number }>} `still` for
+ *   images and for video files without a usable duration; `pixels` is the
+ *   picture's width × height as stored, 0 when the probe does not say
  * @throws {HttpError} 422 when the file has no picture
  */
 export async function describePicture(sourcePath, sourceStat) {
@@ -45,7 +62,8 @@ export async function describePicture(sourcePath, sourceStat) {
   if (!info) throw new HttpError(422, 'This file cannot be read as media');
   if (!info.hasVideo) throw new HttpError(422, 'This file has no picture to preview');
   const duration = type === 'video' && info.duration > 0 ? info.duration : 0;
-  return { still: duration === 0, duration };
+  const pixels = (Number(info.width) || 0) * (Number(info.height) || 0);
+  return { still: duration === 0, duration, pixels };
 }
 
 /**

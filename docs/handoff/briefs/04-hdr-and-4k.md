@@ -1,6 +1,7 @@
 # Brief 4 — HDR and 4K: Make Phone Footage Work
 
-**Not built — and the first thing to do.** The owner asked for NearEdit to
+**Step 1 is done; the rest is not built, and is the first thing to do.**
+The owner asked for NearEdit to
 be tried against 4K HDR footage ("sounds a hard problem!"). A read-only
 test run did that; what it found is in
 [the findings](../hdr/FINDINGS.md) (B1…B9 break, S1…S8 are slow), with the
@@ -9,15 +10,28 @@ This page is the plan that run recommends, kept as it was written, with
 two things from the orchestrator first.
 
 **Why first.** Phones film HDR by default. Today such a clip exports grey
-(a real camera frame keeps a third of its colour), shows a black preview
-with no message where the browser cannot decode it, and its filmstrip can
-take every byte of memory the machine has — a 30-second 4K clip took
-4.4 GB, an 8K clip was killed by the kernel at 13.3 GB. Steps 1 and 2 of
-the order below are small and independent of everything else in the queue.
+(a real camera frame keeps a third of its colour) and shows a black
+preview with no message where the browser cannot decode it. Step 2 of the
+order below is small and independent of everything else in the queue.
+
+**Done since the run: filmstrips (step 1, finding B4).** A strip is now
+made in passes — as many decoders at once as the size of the picture
+allows (8 up to 1080p, 4 at 4K, 1 at 8K), the passes' tiles joined at the
+end — with a bounded number of threads a decoder, and strips of 4K and
+larger made one at a time (`src/api/previews/stripArgs.js`,
+`thumbnail.js`, `limitFor` in `pictures.js`). Measured on the run's own
+clips, peak memory of the FFmpeg processes, before → after: a 30-second
+4K HEVC clip at 15 columns 4.21 → 0.97 GB; an ordinary 1080p clip at 40
+columns 2.24 → 0.33 GB; 4K AV1 at 10 columns 3.65 → 1.5 GB; the 8K clip
+at 10 columns, which the kernel had killed at 13.3 GB, 1.07 GB. Run back
+to back on the slowest clips it is as quick as before (22.1 s and 21.6 s
+for a 4K clip with one keyframe in twenty seconds). When seeking fails
+and the whole file is decoded instead, the server's log now says so.
+Still open from that part of the plan: `-noaccurate_seek` was not tried.
 
 **What was and was not checked by the orchestrator.** I read the code the
-plan names (the filmstrip does open the file once per column:
-`seekArgs`, `src/api/previews/thumbnail.js`) and looked at the pictures
+plan names, measured the filmstrip's memory myself before changing it,
+and looked at the pictures
 (grey against tone-mapped; four places agreeing after the spike; the
 black preview — the last two are kept:
 [`spike-four-places.jpg`](../hdr/spike-four-places.jpg),
@@ -38,7 +52,7 @@ first.
 
 | # | Change | Fixes | Size | Shown to work? |
 | - | ------ | ----- | ---- | -------------- |
-| 1 | Filmstrips: a few decoders at a time, not one per column | B4 | ~30 lines | arithmetic from measured 290 MB per decoder; not built |
+| 1 | Filmstrips: a few decoders at a time, not one per column | B4 | **done** | built and measured: see the top of this page |
 | 2 | One definition of HDR → SDR in every FFmpeg decode | B1, B6, half of B2 | ~100 lines | yes: spike, 0.1 code agreement |
 | 3 | Say what is going on: HDR badge, unplayable clip, memory errors, DV 5 | B3, B8, B9 | small | not built |
 | 4 | SDR renditions for the preview | B2, B3, B5, S3 | the large one | the rendition itself yes (53–66 ms scrubs, no black); the plumbing not built |
@@ -180,9 +194,13 @@ the two paths within 1 code. One HLG clip. One clip with an odd reduced size.
 
 ## Part 2 — 4K, in order of value
 
-### a. Filmstrips (B4) — first, it is a crash
+### a. Filmstrips (B4) — done
 
-`seekArgs` opens `cols` inputs in one process: 290 MB each for 4K HEVC, 1.3 GB each for 8K.
+This is the plan as the run wrote it; what was built follows it, with
+8 decoders at once for small pictures and 2 or 4 threads a decoder by size
+(two threads made 4K with long gaps between keyframes half as slow again).
+
+`seekArgs` opened `cols` inputs in one process: 290 MB each for 4K HEVC, 1.3 GB each for 8K.
 Make the strip in passes of at most `clamp(floor(33 megapixels ÷ source megapixels), 1, 4)`
 inputs (4 at 4K, 1 at 8K), each pass writing small tiles, then one cheap `hstack` of the
 tiles; `-threads 2` per input. Expected peak ≈ 1.2 GB at 4K instead of 4.4–11.6 GB. Count it
@@ -264,7 +282,7 @@ the rendition when there is one.
 
 Verified by running: the definition in four places (spike), its agreement, its cost, the
 operator table, the rendition's behaviour in the editor, the odd-size and JPEG pitfalls.
-Not verified: the rendition job and routes (not built); the filmstrip change (not built);
+Not verified: the rendition job and routes (not built);
 `soft`; the LUT fallback inside NearEdit; behaviour in browsers that decode HEVC; and —
 most important — nobody has yet looked at real phone HDR footage through this curve: the
 only real camera pictures were SDR footage carried in HDR10. Look at a few real clips before

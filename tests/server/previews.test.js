@@ -62,6 +62,40 @@ describe('GET /previews/thumbnail', () => {
     assert.ok(!crop(0).equals(crop(160)), 'the two cells show different frames');
   });
 
+  it('makes a long strip in passes: every cell, in order, and nothing left behind', async () => {
+    // A clip that grows brighter: the cells of its strip must do the same.
+    const dawn = join(box.project, 'dawn.mp4');
+    const picture = 'color=c=white:s=160x90:r=10:d=4,fade=t=in:st=0:d=4';
+    execFileSync('ffmpeg', [
+      ...['-v', 'error', '-f', 'lavfi', '-i', picture],
+      ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-g', '5', dawn],
+    ]);
+    // 20 cells of a small picture are three passes: 8, 8 and 4.
+    const strip = await image('thumbnail', dawn, '&cols=20&height=60');
+    assert.equal(strip.status, 200);
+    assert.deepEqual(jpegSize(strip.data), { width: 20 * 106, height: 60 });
+    const file = join(box.root, 'dawn.jpg');
+    writeFileSync(file, strip.data);
+    const grey = execFileSync(
+      'ffmpeg',
+      ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
+      { maxBuffer: 1 << 26 },
+    );
+    const light = Array.from({ length: 20 }, (_, cell) => {
+      let sum = 0;
+      for (let x = 0; x < 106; x++) sum += grey[30 * 2120 + cell * 106 + x];
+      return sum / 106;
+    });
+    for (let cell = 1; cell < 20; cell++) {
+      assert.ok(light[cell] > light[cell - 1] + 2, `cell ${cell} is later than the one before`);
+    }
+    assert.deepEqual(
+      cachedFiles().filter((name) => !name.endsWith('.jpg')),
+      [],
+      'no tile of a pass is left in the cache',
+    );
+  });
+
   it('scales stills instead of seeking, repeating them across the strip', async () => {
     const strip = await image('thumbnail', media.image, '&cols=3&height=60');
     assert.equal(strip.status, 200);

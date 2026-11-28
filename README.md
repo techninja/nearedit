@@ -268,8 +268,7 @@ NearEdit is young. Things worth knowing before you rely on it:
   well yet. An HDR clip (HLG, HDR10, Dolby Vision) exports pale and grey:
   it is converted without tone-mapping. A clip your browser cannot decode
   (HEVC in Chromium on Linux, for one) is a black preview with no message.
-  4K scrubs but may not play without a graphics card, and the filmstrip
-  of a long 4K clip can take several gigabytes of memory. What was
+  4K scrubs but may not play without a graphics card. What was
   measured, and the plan: [findings](docs/handoff/hdr/FINDINGS.md),
   [fix](docs/handoff/briefs/04-hdr-and-4k.md).
 - **Rendering** is H.264 + AAC in MP4, 8-bit. Long timelines render in

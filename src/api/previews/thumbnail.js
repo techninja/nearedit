@@ -5,91 +5,63 @@
  *
  * Videos are sampled by seeking (one fast seek per frame) rather than by
  * decoding the whole file, which keeps an hour-long clip as quick as a short
- * one. Stills are scaled once and repeated.
+ * one — in passes of a few frames, so that a strip of a 4K clip does not
+ * hold forty decoders at once (./stripArgs.js). Stills are scaled once and
+ * repeated.
  * @module api/previews/thumbnail
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
+import { basename } from 'node:path';
 import { createSingleFlight } from '../lib/concurrency.js';
 import { getConfig } from '../lib/config.js';
 import { run } from '../lib/ffmpeg.js';
 import { cacheEntry, produceCacheFile } from '../lib/fileCache.js';
+import { describePicture, limitFor, pictureError } from './pictures.js';
 import {
-  FFMPEG_BASE,
-  describePicture,
-  pictureError,
-  pictureLimit,
-  scaleFilter,
-} from './pictures.js';
+  JPEG_OUT,
+  TILE_OUT,
+  cellTimes,
+  decodeArgs,
+  joinArgs,
+  seekArgs,
+  stillArgs,
+  stripPasses,
+} from './stripArgs.js';
 
 export const THUMB_LIMITS = { cols: [1, 40], height: [16, 360] };
-const JPEG_OUT = ['-map', '[out]', '-frames:v', '1', '-update', '1', '-q:v', '4'];
 const SEEK_TIMEOUT_MS = 60_000;
 const DECODE_TIMEOUT_MS = 5 * 60_000;
 
 const flights = createSingleFlight();
 
 /**
- * @param {number} cols
- * @returns {string} "[c0][c1]…" — one label per cell
- */
-function cellLabels(cols) {
-  return Array.from({ length: cols }, (_, i) => `[c${i}]`).join('');
-}
-
-/**
- * One seek per cell, at the middle of each of `cols` equal segments.
+ * Make the strip of a video by seeking, one pass after the other; the tiles
+ * of the passes are removed again, whatever happens.
  * @param {string} source
- * @param {number} duration
+ * @param {{ duration: number, pixels: number }} picture
  * @param {number} cols
  * @param {number} height
- * @returns {string[]} ffmpeg arguments up to (not including) the output path
+ * @param {string} temp - Where the strip is written
  */
-function seekArgs(source, duration, cols, height) {
-  const inputs = [];
-  const chains = [];
-  for (let i = 0; i < cols; i++) {
-    inputs.push('-ss', (((i + 0.5) / cols) * duration).toFixed(3), '-i', source);
-    chains.push(`[${i}:v:0]${scaleFilter(height)}[c${i}]`);
+async function seekStrip(source, picture, cols, height, temp) {
+  const passes = stripPasses(cellTimes(picture.duration, cols), picture.pixels);
+  const ffmpeg = (/** @type {string[]} */ args) =>
+    run('ffmpeg', args, { timeout: SEEK_TIMEOUT_MS });
+  if (passes.length === 1) {
+    await ffmpeg([...seekArgs(source, passes[0], height, picture.pixels), ...JPEG_OUT, '-y', temp]);
+    return;
   }
-  const graph = `${chains.join(';')};${cellLabels(cols)}hstack=inputs=${cols}[out]`;
-  const single = `[0:v:0]${scaleFilter(height)}[out]`;
-  return [...FFMPEG_BASE, ...inputs, '-filter_complex', cols === 1 ? single : graph, ...JPEG_OUT];
-}
-
-/**
- * Decode the file from start to end and keep `cols` frames. Slow, but works
- * for files that cannot be seeked or whose picture ends before their sound.
- * @param {string} source
- * @param {number} duration
- * @param {number} cols
- * @param {number} height
- * @returns {string[]}
- */
-function decodeArgs(source, duration, cols, height) {
-  const graph = `[0:v:0]fps=${cols}/${duration.toFixed(3)},${scaleFilter(height)},tile=${cols}x1[out]`;
-  return [...FFMPEG_BASE, '-i', source, '-filter_complex', graph, ...JPEG_OUT];
-}
-
-/**
- * Scale a still once and repeat it across the strip.
- * @param {string} source
- * @param {number} cols
- * @param {number} height
- * @returns {string[]}
- */
-function stillArgs(source, cols, height) {
-  const cells = cellLabels(cols);
-  const repeated = `[0:v:0]${scaleFilter(height)},split=${cols}${cells};${cells}hstack=inputs=${cols}[out]`;
-  const single = `[0:v:0]${scaleFilter(height)}[out]`;
-  return [
-    ...FFMPEG_BASE,
-    '-i',
-    source,
-    '-filter_complex',
-    cols === 1 ? single : repeated,
-    ...JPEG_OUT,
-  ];
+  const tiles = passes.map((_, i) => `${temp}.${i}.mkv`);
+  try {
+    for (const [i, times] of passes.entries()) {
+      const seek = seekArgs(source, times, height, picture.pixels);
+      await ffmpeg([...seek, ...TILE_OUT, '-y', tiles[i]]);
+    }
+    await ffmpeg([...joinArgs(tiles), ...JPEG_OUT, '-y', temp]);
+  } finally {
+    for (const tile of tiles) rmSync(tile, { force: true });
+  }
 }
 
 /**
@@ -108,33 +80,39 @@ export async function filmstrip(sourcePath, sourceStat, geometry) {
   const entry = cacheEntry(dir, 'thumb', sourcePath, sourceStat, `${cols}x${height}.jpg`);
   if (existsSync(entry.file)) return entry.file;
 
-  return flights(entry.file, () =>
-    pictureLimit(async () => {
-      const picture = await describePicture(sourcePath, sourceStat);
-      /** @type {{ args: string[], timeout: number }[]} */
+  return flights(entry.file, async () => {
+    const picture = await describePicture(sourcePath, sourceStat);
+    return limitFor(picture.pixels)(async () => {
+      const write =
+        (/** @type {string[]} */ args, /** @type {number} */ timeout) =>
+        (/** @type {string} */ temp) =>
+          run('ffmpeg', [...args, ...JPEG_OUT, '-y', temp], { timeout }).then(() => {});
+      /** @type {((temp: string) => Promise<void>)[]} */
       const attempts = picture.still
-        ? [{ args: stillArgs(sourcePath, cols, height), timeout: SEEK_TIMEOUT_MS }]
+        ? [write(stillArgs(sourcePath, cols, height), SEEK_TIMEOUT_MS)]
         : [
-            {
-              args: seekArgs(sourcePath, picture.duration, cols, height),
-              timeout: SEEK_TIMEOUT_MS,
-            },
-            {
-              args: decodeArgs(sourcePath, picture.duration, cols, height),
-              timeout: DECODE_TIMEOUT_MS,
-            },
+            (temp) => seekStrip(sourcePath, picture, cols, height, temp),
+            write(decodeArgs(sourcePath, picture.duration, cols, height), DECODE_TIMEOUT_MS),
           ];
       let failure;
-      for (const { args, timeout } of attempts) {
+      for (const attempt of attempts) {
         try {
-          return await produceCacheFile(entry, async (temp) => {
-            await run('ffmpeg', [...args, '-y', temp], { timeout });
-          });
+          return await produceCacheFile(entry, attempt);
         } catch (err) {
+          // The second way decodes the whole file: say that it came to that, and why.
+          const why = String(err?.message || err)
+            .trim()
+            .split('\n')
+            .at(-1);
+          if (!failure && attempts.length > 1) {
+            console.warn(
+              `[previews] ${basename(sourcePath)}: seeking failed (${why}); decoding it all`,
+            );
+          }
           failure = err;
         }
       }
       throw pictureError(failure, 'Could not make a thumbnail of this file');
-    }),
-  );
+    });
+  });
 }
