@@ -1,0 +1,125 @@
+generate-takes {
+  display: block;
+
+  /* A strip that scrolls sideways when a clip has many takes. */
+  & .generate-takes {
+    display: flex;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    overflow-x: auto;
+  }
+
+  & .generate-takes-take {
+    position: relative;
+    flex: none;
+    width: 5.5rem;
+  }
+
+  & .generate-takes-choose {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 2px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  & .generate-takes-choose:hover {
+    background: var(--color-surface-3);
+  }
+
+  /* The take the clip plays. */
+  & .generate-takes-choose[aria-pressed='true'] {
+    border-color: var(--color-primary);
+  }
+
+  & .generate-takes-choose:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  & .generate-takes-choose img,
+  & .generate-takes-wave {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    object-fit: cover;
+  }
+
+  & .generate-takes-wave {
+    color: var(--color-clip-audio);
+  }
+
+  & .generate-takes-wave svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  & .generate-takes-label {
+    padding: 0 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A stand-in is not a take of anything: it reads quieter. */
+  & [data-standin='true'] .generate-takes-label {
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  /* The small buttons sit on the corners of the picture. */
+  & .generate-takes-remove,
+  & .generate-takes-listen {
+    position: absolute;
+    top: 4px;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  & .generate-takes-remove {
+    right: 4px;
+    opacity: 0;
+  }
+
+  & .generate-takes-listen {
+    left: 4px;
+  }
+
+  & .generate-takes-take:hover .generate-takes-remove,
+  & .generate-takes-remove:focus-visible {
+    opacity: 1;
+  }
+
+  & .generate-takes-listen[aria-pressed='true'] {
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+  }
+}
+
+/* No hover on a touch screen: the cross is always there, and big enough. */
+@media (pointer: coarse) {
+  generate-takes .generate-takes-remove {
+    opacity: 1;
+  }
+
+  generate-takes .generate-takes-remove,
+  generate-takes .generate-takes-listen {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}

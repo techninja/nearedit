@@ -50,20 +50,31 @@ export function splitParagraphs(script) {
   if (typeof script !== 'string') return [];
   const text = script.replace(/\r\n?/g, '\n');
   const parts = /\n[ \t]*\n/.test(text) ? text.split(/\n[ \t]*\n+/) : text.split('\n');
-  return parts.map((part) => typedWords(part).join(' ')).filter((part) => /[\p{L}\p{N}]/u.test(part));
+  return parts
+    .map((part) => typedWords(part).join(' '))
+    .filter((part) => /[\p{L}\p{N}]/u.test(part));
 }
 
+/** @param {string} word @returns {boolean} True for a word that ends a sentence */
+const endsSentence = (word) => /[.!?…]["'”’)\]]*$/.test(word);
+
 /**
- * How much room a word takes: its letters, and the pause its mark asks for.
- * @param {string} word
- * @returns {{ sound: number, pause: number }} In letters
+ * How much room each word takes: its letters, and the pause its mark asks
+ * for — none after the last.
+ * @param {string[]} words
+ * @returns {{ sound: number, pause: number }[]} In letters
  */
-function weigh(word) {
-  const letters = (word.match(/[\p{L}\p{N}]/gu) || []).length;
-  const end = /[.!?…]["'”’)\]]*$/.test(word);
-  const pause = end ? SENTENCE_PAUSE : /[,;:—–]["'”’)\]]*$/.test(word) ? CLAUSE_PAUSE : 0;
-  return { sound: Math.max(1, letters), pause };
+function weigh(words) {
+  return words.map((word, i) => {
+    const letters = (word.match(/[\p{L}\p{N}]/gu) || []).length;
+    const clause = /[,;:—–]["'”’)\]]*$/.test(word);
+    const pause = endsSentence(word) ? SENTENCE_PAUSE : clause ? CLAUSE_PAUSE : 0;
+    return { sound: Math.max(1, letters), pause: i === words.length - 1 ? 0 : pause };
+  });
 }
+
+/** @param {{ sound: number, pause: number }[]} weights @returns {number} Their sum, in letters */
+const sum = (weights) => weights.reduce((total, { sound, pause }) => total + sound + pause, 0);
 
 /**
  * How long a text takes to say — the length of a stand-in, until an engine
@@ -74,10 +85,8 @@ function weigh(word) {
  */
 export function estimateSpeech(text, speed = 1) {
   const pace = READING_RATE * (speed > 0 ? speed : 1);
-  const letters = typedWords(text)
-    .map(weigh)
-    .reduce((sum, { sound, pause }) => sum + sound + pause, 0);
-  return ms(Math.max(0.5, LEAD + letters / pace + (letters ? TAIL - SENTENCE_PAUSE / pace : 0)));
+  const letters = sum(weigh(typedWords(text)));
+  return ms(Math.max(0.5, letters ? LEAD + letters / pace + TAIL : 0));
 }
 
 /**
@@ -90,9 +99,8 @@ export function estimateSpeech(text, speed = 1) {
  */
 export function spreadWords(text, duration) {
   const words = typedWords(text);
-  const weights = words.map(weigh);
-  if (weights.length) weights[weights.length - 1].pause = 0;
-  const total = weights.reduce((sum, { sound, pause }) => sum + sound + pause, 0);
+  const weights = weigh(words);
+  const total = sum(weights);
   const length = Number.isFinite(duration) && duration > 0 ? duration : 0;
   const lead = Math.min(LEAD, length * 0.05);
   const unit = total ? Math.max(0, length - lead - Math.min(TAIL, length * 0.1)) / total : 0;
@@ -125,7 +133,7 @@ export function sentencesOf(words) {
   };
   for (const word of words) {
     open.push(word);
-    if (weigh(word.word).pause === SENTENCE_PAUSE) close();
+    if (endsSentence(word.word)) close();
   }
   close();
   return sentences;

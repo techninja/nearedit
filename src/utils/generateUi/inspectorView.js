@@ -29,6 +29,8 @@ import { statusOf } from './clipStatus.js';
  * @property {{ noun: string, title: string, icon: string }} words
  * @property {boolean} locked
  * @property {boolean} several - More than one clip: only what they share is shown
+ * @property {boolean} checking - The server is being asked what is connected
+ * @property {import('./state.js').SpeechStatus} speech - What can narrate, and its voices
  * @property {import('./clipStatus.js').ClipStatus} status
  * @property {import('./can.js').Maker} maker
  * @property {any[]} presets - Of the clip's kind; empty for narration
@@ -92,6 +94,8 @@ export function generateView(model, ui, from = null) {
     words: wordsOf(block.kind),
     locked: subjects.some((ref) => ref.track.locked),
     several: subjects.length > 1,
+    checking: connected.checking,
+    speech: connected.speech,
     status: statusOf(clip, byClip[clip.clipId], connected, from ? whatChanged(block, from, labels) : []),
     maker,
     presets: block.kind === 'speech' ? [] : presetsOf(connected, block.kind),

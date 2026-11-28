@@ -88,7 +88,7 @@ export function handleWordKeys(host, event) {
     event.preventDefault();
     writeField(host, box.dataset.name, box.value, 'commit');
     handleGenerate(host);
-  }
+  } else if (event.key === 'Enter' && box.tagName === 'INPUT') box.blur();
 }
 
 /** Generate what the selected clips lack. @param {Host} host */

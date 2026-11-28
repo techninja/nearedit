@@ -56,3 +56,6 @@ export { attachTake, chooseTake, removeTake } from './generatedTakes.js';
 export { generateNeeds, generatedClips } from './generatedQuery.js';
 export { isGeneratedClip } from '#utils/generate/block.js';
 export { generateState } from '#utils/generate/state.js';
+// Narration: a script as generated speech, one clip a paragraph (SPEECH.md)
+export { insertSpeech, isSpeechClip, speechRun } from './speech.js';
+export { estimateSpeech, splitParagraphs } from '#utils/generate/speech.js';
