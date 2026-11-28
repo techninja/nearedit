@@ -167,7 +167,7 @@ describe('create-panel', () => {
     );
     expect(names).to.deep.equal(['generators', 'text', 'effects', 'web', 'music', 'brand']);
     await section('brand');
-    await waitUntil(() => el.querySelectorAll('brand-create .create-panel-tile').length === 9);
+    await waitUntil(() => el.querySelectorAll('brand-create .create-panel-tile').length === 10);
     el.querySelector('brand-create [data-element="lower-third"]').click();
     await waitUntil(() => selection().length === 1);
     const { clip, track } = findClip(getDoc(), selection()[0]);

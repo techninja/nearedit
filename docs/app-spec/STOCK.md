@@ -17,13 +17,12 @@ the search words go to the provider that was asked, and nowhere else. A
 picture that was picked is a file in the project folder like any other:
 the project works offline, and the credit cannot get lost.
 
-What is built is everything below the interface: the model
-(`src/utils/stock/`, pure, the editor and the server read the same code),
-the clip's `credit` and its operations (`src/utils/edl/`), the providers
-and routes (`src/api/stock/`), the credits file of a render, the credits
-card of every brand kit, and `nearedit credits`. The search panel, the
-credit fields of the inspector and the export dialog's switch come on top
-of it — [what they need](#for-the-interface) is at the end.
+Below the interface: the model (`src/utils/stock/`, pure — the editor and
+the server read the same code), the clip's `credit` and its operations
+(`src/utils/edl/`), the providers and routes (`src/api/stock/`), the
+credits file of a render, the credits card of every brand kit, and
+`nearedit credits`. On top of it: the search panel, the credit fields of
+the inspector and the export dialog's switch — [In the editor](#in-the-editor).
 
 ## Providers
 
@@ -415,25 +414,24 @@ after everything else, filled in from the timeline, or — when it is there
 Brand section says so and offers *Update credits*; while credits are owed
 and there is no card it says where to get one.
 
-## For the interface
+## For anyone building on it
 
-- **Providers**: `GET /stock/providers` once; show `note` beside a
-  provider's results (Openverse and Pexels require theirs) with a link to
-  `home`; an unavailable provider shows `reason`.
-- **Results**: `thumbUrl` straight in an `<img>` (Unsplash requires its
-  own address); the licence from `licenseFacts(item.license)` — `name`,
-  and marks for `shareAlike` and `nonCommercial`; `pageUrl` as "source".
-  A page can come back with few items or none while `pages` says there
-  are more: say how many were `hidden` and offer the switches.
+- **Providers**: `GET /stock/providers` once; a provider's `note` and
+  `home` are shown beside its results (Openverse and Pexels require
+  theirs); an unavailable provider shows `reason`.
+- **Results**: `thumbUrl` goes straight into an `<img>` (Unsplash requires
+  its own address); the licence from `licenseFacts(item.license)`. A page
+  can come back with few items or none while `pages` says there are more:
+  `hidden` says how many were left out.
 - **Picking**: `POST /stock/fetch`, then `insertMedia(doc, answer.media,
   opts)` — the clip has its credit. It can take as long as a download;
   429 carries `retryAfter` seconds.
-- **The inspector**: `clip.credit` read, `setCredit` to write; an empty
-  form removes it.
-- **Export**: `credits(doc).length` switches the credits file on;
-  `creditsStatement` is the text; `insertCredits(doc, kit)` behind a
-  button, and again before an export when the card is there. In the Create
-  tab the `credits` tile should call `insertCredits`, not `insertElement`.
+- **Credits**: `clip.credit` read, `setCredit` to write;
+  `credits(doc).length` says whether the timeline owes any;
+  `creditsStatement` is the text; the `credits` card is placed and
+  refreshed with `insertCredits(doc, kit)`, never `insertElement`. The
+  export dialog says when the card has fallen behind and offers to update
+  it; nothing is refreshed silently.
 
 ## Limits
 
