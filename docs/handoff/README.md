@@ -144,4 +144,12 @@ cores, no graphics card, Chromium).
 | Check | Result |
 | ----- | ------ |
 | `npm run spec all` | 10 of 10 checks |
-| Real-model tests, with the models in place (`tests/speech/real.test.js`; the cutout's are in `tests/cutout/`) | Speech: 6 of 6. Cutout: run when it was built, not again at handoff |
+| `npm test`, Node tests | 4,893 tests: 4,892 pass, 0 fail, 1 skipped (it needs `espeak-ng`), and two suites that skip themselves without their models |
+| `npm test`, browser tests | 683 in 120 files, all pass |
+| Those two suites with their models in place | The matting model: `tests/cutout/` 84 of 84, none skipped. The Kokoro voice with a real transcriber: `tests/speech/real.test.js` 6 of 6 |
+| `node tests/journey/run.js` | 70 of 70 checks in one pass, ten chapters |
+
+The models were in the building session's scratch space; to run those
+two suites again, install them (`npm run install-cutout`,
+`npm run install-speech`) or point `CUTOUT_MODEL` and `CUTOUT_PYTHON`,
+`SPEECH_MODEL` and `SPEECH_PYTHON` at them.
