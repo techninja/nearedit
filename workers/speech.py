@@ -29,8 +29,8 @@ How it works: the Kokoro model (82 million parameters, Apache 2.0) is run
 by the kokoro-onnx library on the processor. The text is turned into
 phonemes by espeak-ng, the model says them - a long text in passages that
 end with a sentence - and reports how long each phoneme lasts. Which
-phonemes belong to which typed word is found by saying every word alone
-and lining those phonemes up with the ones of the whole passage. What the
+phonemes belong to which typed word is found by writing every word's
+phonemes alone and lining them up with those of the whole passage. What the
 model puts under 20 Hz - it speaks a little above zero - is taken out, and
 the whole is brought to one loudness (about -23 LUFS), whatever the voice.
 
@@ -160,7 +160,7 @@ def passages(text):
 
 
 def said_alone(kokoro, words, language):
-    """The phonemes of each word when it is said alone, as the model's alphabet has them."""
+    """The phonemes of each word written alone, as the model's alphabet has them (no sound)."""
     import phonemizer
 
     def alone(texts):

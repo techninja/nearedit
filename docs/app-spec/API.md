@@ -459,3 +459,7 @@ time), `/generate/standin`, `/generate/meta` — a picture or a clip made
 from a prompt on a generator the user runs, kept in the project as a take:
 [GENERATE.md](./GENERATE.md#server); connecting a generator is
 [GENERATE-SETUP.md](./GENERATE-SETUP.md).
+
+`/speech/status`, `/speech/voices`, `/speech/sample` — what can speak
+here, its voices, and a short sample of one; narration itself is made
+through `/generate` like any generated clip: [SPEECH.md](./SPEECH.md#server).

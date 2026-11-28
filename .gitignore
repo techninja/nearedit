@@ -12,6 +12,7 @@ data/browsers/
 data/models/
 data/kits/
 data/workflows/
+data/speech/
 
 # Local configuration
 .env.local

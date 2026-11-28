@@ -204,6 +204,14 @@ downloaded until you ask:
 npm run install-cutout
 ```
 
+To narrate from text with the built-in voice NearEdit needs a speech model
+and its voices (about 350 MB) and a Python with `kokoro-onnx`; the same
+rule — nothing until you ask:
+
+```bash
+npm run install-speech
+```
+
 By default the folder browser can see your home directory. To use footage
 elsewhere, set `BROWSE_ROOTS` in `.env.local`:
 

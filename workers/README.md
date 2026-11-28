@@ -103,6 +103,33 @@ Errors are one line on stderr; exit status `0` done, `2` bad arguments,
 `3` onnxruntime or numpy missing, `4` no model file, `5` the model does
 not load or run, `6` the input ended in the middle of a frame.
 
+## speech.py
+
+The built-in voice of narration from text: a text in on stdin, a sound
+file out, and — as JSON lines on stdout — when every typed word is heard.
+It runs the Kokoro model (Apache 2.0) through
+[kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) on the
+processor. Needs `pip install kokoro-onnx` in a Python 3.10 to 3.13 (it
+brings onnxruntime, numpy, and the phonemizer with espeak-ng, which are
+GPL-3.0) and the model and voices (`npm run install-speech`, about 350 MB).
+Engines, voices, what was measured:
+[docs/app-spec/SPEECH.md](../docs/app-spec/SPEECH.md).
+
+```bash
+echo "Every edit starts with a cut." |
+  python3 workers/speech.py --model data/models/kokoro-v1.0.onnx \
+    --voices data/models/voices-v1.0.bin --voice af_heart --out said.wav \
+    [--speed 1.0] [--threads 0] [--device auto]
+python3 workers/speech.py --model data/models/kokoro-v1.0.onnx \
+  --voices data/models/voices-v1.0.bin --check
+```
+
+`--check` loads everything, says one word and prints one JSON line. Errors
+are one line on stderr; exit status `0` done, `2` bad arguments, `3`
+kokoro-onnx (or onnxruntime, numpy) missing, `4` no model or no voices
+file, `5` the model does not load or run, `6` no such voice, `7` the text
+has nothing that can be said.
+
 ## Other providers
 
 whisper.cpp, Ollama and OpenAI-compatible services need no script from this

@@ -24,9 +24,12 @@ export function generatedWarnings(edl) {
     .map(({ clip }) => ({ clip, state: generateState(clip) }))
     .filter(({ state }) => state === 'standin' || state === 'stale')
     .sort((a, b) => a.clip.timelineStart - b.clip.timelineStart);
+  // A picture's stand-in is a card that can be seen; a narration's is silence.
+  const shown = (/** @type {any} */ clip) =>
+    clip.generate.kind === 'speech' ? 'it is rendered silent' : 'its card is rendered';
   const warnings = waiting.map(({ clip, state }) =>
     state === 'standin'
-      ? `${named(clip)} is still a stand-in: nothing was generated for it yet — its card is rendered`
+      ? `${named(clip)} is still a stand-in: nothing was generated for it yet — ${shown(clip)}`
       : `${named(clip)} is out of date: its take was made from an earlier description — it is rendered as it is`,
   );
   return [...new Set(warnings)];

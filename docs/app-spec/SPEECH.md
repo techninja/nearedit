@@ -161,8 +161,8 @@ runs it as a separate program:
 | `phonemizer` | GPL-3.0-or-later |
 | espeak-ng, in the `espeakng-loader` wheel | GPL-3.0-or-later (the loader states no licence of its own) |
 
-The 8-bit model of the same release (`kokoro-v1.0.int8.onnx`, 114 MB) is
-three to six times slower on a processor than the full one; point
+The 8-bit model of the same release (`kokoro-v1.0.int8.onnx`, 114 MB)
+was two to five times slower on this processor than the full one; point
 `SPEECH_MODEL` at it only where disk space matters more.
 
 ### openai — a speech server
