@@ -3,7 +3,7 @@
 brand-frame {
   display: block;
   border-radius: var(--radius-sm);
-  background: #000;
+  background: var(--picture-black);
   overflow: hidden;
 
   & canvas {

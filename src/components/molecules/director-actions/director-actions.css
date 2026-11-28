@@ -64,10 +64,12 @@ director-actions {
     font-size: var(--text-sm);
   }
 
+  /* Tinted with the colour of titles; the letters are the text colour — a
+     clip colour is made to be written on, not to be read as text. */
   & .chip {
     padding: 0 var(--space-sm);
     background: color-mix(in srgb, var(--color-clip-title) 18%, transparent);
-    color: var(--color-clip-title);
+    color: var(--color-text);
     font-weight: 600;
   }
 

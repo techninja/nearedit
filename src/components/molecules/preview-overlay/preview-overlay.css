@@ -1,9 +1,10 @@
 /* Lies exactly over the canvas; everything inside is placed in percent of
    the frame, so it follows the preview at any size. The lines are drawn
-   light with a dark edge to read on any picture. */
+   light with a dark edge to read on any picture: they are the picture's
+   colours (styles/picture.css), not the theme's. */
 preview-overlay {
-  --overlay-line: #fff;
-  --overlay-edge: rgb(0 0 0 / 55%);
+  --overlay-line: var(--picture-line);
+  --overlay-edge: var(--picture-edge);
   --overlay-handle: 0.625rem;
 
   position: absolute;
@@ -102,29 +103,29 @@ preview-overlay {
 
   & .preview-overlay-safe {
     position: absolute;
-    border: 1px dashed rgb(255 255 255 / 70%);
-    outline: 1px dashed rgb(0 0 0 / 35%);
+    border: 1px dashed var(--picture-line-soft);
+    outline: 1px dashed var(--picture-edge-soft);
     pointer-events: none;
   }
 
   & .preview-overlay-safe[data-area='title'] {
-    border-color: rgb(250 204 21 / 80%);
+    border-color: var(--picture-title-safe);
   }
 
   & .preview-overlay-safe-toggle {
     position: absolute;
     top: var(--space-xs);
     right: var(--space-xs);
-    background: rgb(0 0 0 / 55%);
-    color: #fff;
+    background: var(--picture-scrim);
+    color: var(--picture-ink);
     opacity: 0.6;
   }
 
   & .preview-overlay-safe-toggle:hover,
   & .preview-overlay-safe-toggle:focus-visible,
   & .preview-overlay-safe-toggle[aria-pressed='true'] {
-    background: rgb(0 0 0 / 75%);
-    color: #fff;
+    background: var(--picture-scrim-strong);
+    color: var(--picture-ink);
     opacity: 1;
   }
 }

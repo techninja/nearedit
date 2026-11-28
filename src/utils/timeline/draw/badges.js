@@ -85,16 +85,17 @@ export function layoutBadges(badges, room, measure) {
 }
 
 /**
- * The fill and text colours of a tone.
+ * The fill and text colours of a tone. The label colour of a clip may be
+ * dark or light, so each fill comes with the ink the theme made for it.
  * @param {Scene['palette']} palette
  * @param {ClipBadge['tone']} tone
  * @returns {{ fill: string, text: string }}
  */
 function toneColors(palette, tone) {
-  if (tone === 'warn') return { fill: palette.warning, text: '#1c1917' };
+  if (tone === 'warn') return { fill: palette.warning, text: palette.onWarning };
   // Being made: the inverse of a badge that is simply on.
-  if (tone === 'busy') return { fill: palette.clipText, text: '#0f172a' };
-  return { fill: 'rgb(0 0 0 / 55%)', text: palette.clipText };
+  if (tone === 'busy') return { fill: palette.clipText, text: palette.clipTextInverse };
+  return { fill: palette.clipShade, text: palette.clipText };
 }
 
 /**

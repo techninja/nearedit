@@ -23,6 +23,8 @@ export class Voice {
     /** True while the key is down. */
     this.gate = false;
     this.started = 0;
+    /** Sample the note that sounds now was struck on: where its pitch envelope begins. */
+    this.struck = 0;
     this.offAt = Infinity;
     this.note = 60;
     this.pitch = 60;

@@ -95,8 +95,11 @@ editor-view {
     min-height: 0;
   }
 
+  /* What lies around the picture is the theme's surround: a grey that does
+     not tint what is judged against it. */
   & .editor-view-stage video-preview {
     padding: var(--space-sm);
+    background: var(--color-stage);
   }
 
   & .editor-view-stage transport-controls {

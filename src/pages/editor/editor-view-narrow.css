@@ -39,7 +39,9 @@
       calc(100dvh - var(--header-h) - 3rem - 13rem - var(--split))
     );
     border-top: 1px solid var(--color-border);
-    box-shadow: 0 -4px 12px rgb(0 0 0 / 12%);
+
+    /* A shadow cast upwards: the theme's scrim, thinned to a shadow. */
+    box-shadow: 0 -4px 12px color-mix(in srgb, var(--color-overlay) 25%, transparent);
   }
 
   editor-view .editor-view[data-sheet='closed'] .editor-view-dock {

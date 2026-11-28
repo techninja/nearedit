@@ -53,6 +53,7 @@ const FILTER = 'Filter';
 const FILTER_ENV = 'Filter envelope';
 const AMP = 'Amplifier';
 const LFO = 'LFO';
+const PITCH_ENV = 'Pitch envelope';
 const VOICE = 'Voice';
 
 /**
@@ -98,6 +99,8 @@ export const SYNTH_PARAMS = Object.freeze({
   lfoFilter: number(LFO, 'To cutoff', 0, 0, 4, 0.01, 'oct'),
   lfoAmp: share(LFO, 'To level (tremolo)', 0),
   lfoWidth: number(LFO, 'To pulse width', 0, 0, 0.45, 0.01),
+  pitchEnv: number(PITCH_ENV, 'Starts this far from the note (0 = off)', 0, -48, 48, 0.1, 'st'),
+  pitchTime: time(PITCH_ENV, 'Time to reach the note', 0.1),
   voices: number(VOICE, 'Polyphony (1 = mono, legato)', 8, 1, 16, 1),
   glide: number(VOICE, 'Glide', 0, 0, 2, 0.001, 's'),
 });

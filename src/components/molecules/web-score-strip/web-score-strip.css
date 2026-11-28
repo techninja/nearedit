@@ -62,7 +62,7 @@ web-score-strip {
 
     &.is-duration {
       background: var(--color-clip-web);
-      box-shadow: inset 1px 0 0 rgb(0 0 0 / 35%);
+      box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-clip-text) 35%, transparent);
     }
 
     &.is-hold {

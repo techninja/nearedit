@@ -62,7 +62,7 @@ export const showsBadge = (clip, box) => box.x1 - box.x0 >= BADGE_MIN && hasActi
 export function drawEffectBadge(scene, box) {
   const { ctx, palette, vp } = scene;
   const x = Math.min(box.x1, vp.width + 8) - BADGE_W + 2;
-  ctx.fillStyle = 'rgb(0 0 0 / 40%)';
+  ctx.fillStyle = palette.clipShade;
   ctx.beginPath();
   ctx.roundRect(x, box.y + 2, BADGE_W - 5, 11, 3);
   ctx.fill();
@@ -86,7 +86,9 @@ export function drawKeyMarks(scene, clip, box) {
   const size = scene.coarse ? 5 : 4;
   const held = scene.overlay.keyMark;
   ctx.lineWidth = 1;
-  ctx.strokeStyle = 'rgb(0 0 0 / 55%)';
+  // An edge that sets a diamond off from the picture under it, whichever
+  // way the label colour goes.
+  ctx.strokeStyle = palette.clipShade;
   for (const time of marks) {
     const x = timeToX(vp, time);
     if (x < -size || x > vp.width + size) continue;

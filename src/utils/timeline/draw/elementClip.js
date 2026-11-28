@@ -94,7 +94,7 @@ export function drawElementMark(scene, clip, box, taken) {
   ctx.fill();
   if (wide > 11) {
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = palette.clipText;
+    ctx.fillStyle = palette.onWarning;
     ctx.fillText(text, x + MARK_PAD, box.y + 8);
   }
   return wide + 5;

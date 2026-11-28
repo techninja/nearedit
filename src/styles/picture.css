@@ -1,0 +1,40 @@
+/* What is painted on the picture — the same in every theme.
+
+   The interface takes its colours from the theme (docs/app-spec/THEMES.md).
+   A picture is not interface: the frame it is shown in, and the plain marks
+   laid over it, must not make it look different from one theme to the next,
+   and have to read on any picture rather than on a surface of the theme.
+   These few colours are therefore fixed and neutral, and they are kept
+   here: besides the generated theme sheets this is the one stylesheet in
+   which a colour may be written (tests/theme/colors.test.js keeps it so).
+
+   Marks that speak the interface's own language — chosen, snapped, focused,
+   hovered — keep the theme's colour on a picture too (--color-selection,
+   --color-snap, --color-focus, --color-primary), with --picture-edge around
+   them where they must show on any picture. */
+
+:root {
+  /* The frame of a picture: where nothing is drawn, video is black — in the
+     preview, in a thumbnail, around a recording that does not fill its box. */
+  --picture-black: #000;
+
+  /* Lines and handles over a picture (the box of a layer, safe areas):
+     light with a dark edge, so one of the two shows on whatever is under. */
+  --picture-line: #fff;
+  --picture-line-soft: rgb(255 255 255 / 70%);
+  --picture-edge: rgb(0 0 0 / 55%);
+  --picture-edge-soft: rgb(0 0 0 / 35%);
+
+  /* A label or a small button lying on a picture (the timecode, the
+     safe-area switch): white on a dark scrim; stronger under the pointer. */
+  --picture-ink: #fff;
+  --picture-scrim: rgb(0 0 0 / 65%);
+  --picture-scrim-strong: rgb(0 0 0 / 75%);
+
+  /* The title-safe area: yellow, as monitors and broadcast charts draw it. */
+  --picture-title-safe: rgb(250 204 21 / 80%);
+
+  /* The sample picture behind a caption style, before it is drawn: the top
+     of its sky (utils/captionsUi/sample.js). */
+  --picture-sample: #27506b;
+}

@@ -113,13 +113,14 @@ export function drawMusicMark(scene, clip, box, taken) {
   const text = MARKS[mark];
   const wide = width >= 150 ? Math.ceil(ctx.measureText(text).width) + 2 * MARK_PAD : 11;
   const x = Math.min(box.x1, vp.width + 8) - taken - wide - 3;
-  ctx.fillStyle = mark === 'rendering' ? 'rgb(0 0 0 / 40%)' : palette.warning;
+  const quiet = mark === 'rendering';
+  ctx.fillStyle = quiet ? palette.clipShade : palette.warning;
   ctx.beginPath();
   ctx.roundRect(x, box.y + 2, wide, 11, wide > 11 ? 3 : 5.5);
   ctx.fill();
   if (wide > 11) {
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = palette.clipText;
+    ctx.fillStyle = quiet ? palette.clipText : palette.onWarning;
     ctx.fillText(text, x + MARK_PAD, box.y + 8);
   }
   return wide + 5;

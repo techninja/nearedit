@@ -139,7 +139,7 @@ web-page-map {
       height: 14px;
       border: 2px solid var(--color-selection);
       border-radius: 50%;
-      box-shadow: 0 0 0 2px rgb(0 0 0 / 45%);
+      box-shadow: 0 0 0 2px var(--picture-edge);
       content: '';
     }
   }

@@ -2,7 +2,7 @@
 caption-tile {
   display: block;
   border-radius: var(--radius-sm);
-  background: #27506b;
+  background: var(--picture-sample);
   overflow: hidden;
   aspect-ratio: 2 / 1;
 

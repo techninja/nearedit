@@ -85,7 +85,7 @@ export class SynthPart {
     this.count++;
     if (mono && voice.active) {
       // The change is heard from the next tick on, well under a millisecond later.
-      strike(voice, pitch, velocity, off, voice.gate && voice.offAt > now);
+      strike(voice, pitch, velocity, off, voice.gate && voice.offAt > now, now);
       return;
     }
     if (voice.active) this.cut(voice, now);

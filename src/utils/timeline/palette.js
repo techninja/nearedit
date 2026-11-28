@@ -23,6 +23,11 @@ const TOKENS = {
   music: '--color-clip-music',
   placeholder: '--color-clip-placeholder',
   clipText: '--color-clip-text',
+  // What is drawn on a clip besides its name: the ground of a pill, the
+  // letters on a fill of the label colour, the letters on the warning colour.
+  clipShade: '--color-clip-shade',
+  clipTextInverse: '--color-clip-text-inverse',
+  onWarning: '--color-on-warning',
   playhead: '--color-playhead',
   cursor: '--color-cursor',
   selection: '--color-selection',

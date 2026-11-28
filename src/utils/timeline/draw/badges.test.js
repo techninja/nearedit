@@ -27,14 +27,19 @@ const register = (provider) => stops.push(registerClipBadge(provider));
 
 /** A canvas context that remembers what was drawn on it. */
 function recorder() {
-  const seen = { text: [], fills: [], rects: [] };
+  const seen = { text: [], fills: [], rects: [], inks: {} };
   const canvas = {};
   const ctx = new Proxy(
     { canvas },
     {
       get: (target, key) => {
         if (key === 'measureText') return (text) => ({ width: measure(String(text)) });
-        if (key === 'fillText') return (text, x) => seen.text.push([text, x]);
+        if (key === 'fillText') {
+          return (text, x) => {
+            seen.text.push([text, x]);
+            seen.inks[text] = [seen.fills[seen.fills.length - 1], target.fillStyle];
+          };
+        }
         if (key === 'roundRect') return (x, y, w, h) => seen.rects.push([x, y, w, h]);
         if (key === 'fill' || key === 'fillRect') return () => seen.fills.push(target.fillStyle);
         return key in target ? target[key] : () => {};
@@ -54,7 +59,10 @@ function draw(pps, clipExtra = {}) {
   const palette = {
     title: '#7c3aed',
     clipText: '#fff',
+    clipShade: 'shade',
+    clipTextInverse: 'inverse',
     warning: '#f59e0b',
+    onWarning: 'on-warning',
     sans: 'sans',
     mono: 'm',
   };
@@ -131,6 +139,19 @@ describe('badges on a clip', () => {
     assert.ok(at['…'] < at.CC && at.CC < at.fx);
     assert.ok(seen.fills.includes('#f59e0b'), 'a warning is amber');
     assert.ok(seen.fills.includes('#fff'), 'a busy badge is the inverse of an “on” one');
+  });
+
+  it('takes every pill and its letters from the theme: [fill, ink] by tone', () => {
+    register(() => WARN);
+    register(() => BUSY);
+    const fx = { effects: [{ effectId: 'e1', type: 'blur', enabled: true, params: {} }] };
+    const tones = draw(40, fx).seen.inks;
+    assert.deepEqual(tones.CC, ['#f59e0b', 'on-warning'], 'letters made for the warning colour');
+    assert.deepEqual(tones['…'], ['#fff', 'inverse'], 'the label colour, with its inverse on it');
+    assert.deepEqual(tones.fx, ['shade', '#fff'], 'the label colour on the shade made for it');
+    stops.splice(0).forEach((stop) => stop());
+    register(() => CC);
+    assert.deepEqual(draw(40).seen.inks.CC, ['shade', '#fff']);
   });
 
   it('keeps a long clip’s badge on screen, and a narrow clip gets a dot without text', () => {

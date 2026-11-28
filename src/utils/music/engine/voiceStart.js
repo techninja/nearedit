@@ -48,7 +48,7 @@ export function startVoice(voice, note, velocity, now, off, seed, from) {
   voice.active = true;
   voice.ending = false;
   voice.started = now;
-  strike(voice, note, velocity, off);
+  strike(voice, note, velocity, off, false, now);
 }
 
 /**
@@ -59,14 +59,16 @@ export function startVoice(voice, note, velocity, now, off, seed, from) {
  * @param {number} velocity
  * @param {number} off
  * @param {boolean} [legato] - Keep the envelopes running: only the pitch moves
+ * @param {number} [now] - Sample of the song: where the pitch envelope begins again
  */
-export function strike(voice, note, velocity, off, legato = false) {
+export function strike(voice, note, velocity, off, legato = false, now = voice.struck) {
   const sense = voice.patch.velocity;
   voice.note = note;
   voice.offAt = off;
   voice.gate = true;
   voice.ending = false;
   if (legato) return;
+  voice.struck = now;
   voice.level = 1 - sense + sense * velocity * Math.sqrt(velocity);
   voice.ampStage = 0;
   voice.envStage = 0;

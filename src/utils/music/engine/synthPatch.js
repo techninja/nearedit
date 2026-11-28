@@ -95,6 +95,10 @@ export function compilePatch(part, sampleRate) {
     lfoFilter: p.lfoFilter,
     lfoAmp: p.lfoAmp,
     lfoWidth: p.lfoWidth,
+    // The pitch envelope: semitones a note starts away from itself, and the
+    // samples it takes to arrive. 0 semitones is no envelope at all.
+    pitchEnv: p.pitchEnv,
+    pitchSamples: p.pitchTime * sampleRate,
     voices: p.voices,
     glide: p.glide > 0 ? 1 - exp((-4 * TICK) / (p.glide * sampleRate)) : 1,
     transpose: part.transpose || 0,

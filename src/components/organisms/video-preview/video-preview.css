@@ -25,7 +25,7 @@ video-preview {
   /* The program frame is black in every theme: gaps render as black. */
   & canvas {
     display: block;
-    background: #000;
+    background: var(--picture-black);
   }
 
   & .preview-timecode {
@@ -34,8 +34,8 @@ video-preview {
     bottom: var(--space-sm);
     padding: 0 var(--space-sm);
     border-radius: var(--radius-sm);
-    background: rgb(0 0 0 / 65%);
-    color: #fff;
+    background: var(--picture-scrim);
+    color: var(--picture-ink);
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;

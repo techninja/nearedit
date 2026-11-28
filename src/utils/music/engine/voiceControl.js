@@ -49,6 +49,15 @@ function lfo(wave, phase) {
 }
 
 /**
+ * @param {{ pitchEnv: number, pitchSamples: number }} patch
+ * @param {number} since - Samples since the note was struck
+ * @returns {number} Semitones the pitch envelope still holds the note away
+ */
+function bend(patch, since) {
+  return patch.pitchEnv * (1 - since / patch.pitchSamples);
+}
+
+/**
  * Set a voice up for its next run.
  * @param {Voice} voice
  * @param {number} now - Sample of the song the run starts at
@@ -82,7 +91,11 @@ export function control(voice, now, span) {
   const wobble = p.lfoUsed ? lfo(p.lfoWave, now * p.lfoInc) * swell : 0;
   voice.pitch += (voice.note - voice.pitch) * (share < 1 ? p.glide * share : p.glide);
   if (voice.pitch - voice.note < NEAR && voice.note - voice.pitch < NEAR) voice.pitch = voice.note;
-  const pitch = voice.pitch + p.transpose + p.lfoPitch * wobble;
+  const played = voice.pitch + p.transpose + p.lfoPitch * wobble;
+  // The pitch envelope: a straight line, in semitones, from where the note
+  // starts to the note itself. A patch without one adds nothing here.
+  const since = now - voice.struck;
+  const pitch = p.pitchEnv !== 0 && since < p.pitchSamples ? played + bend(p, since) : played;
   const octaves =
     p.envOctaves * voice.env + (p.keyTrack * (pitch - 60)) / 12 + p.lfoFilter * wobble;
   // Powers and tangents are dear: they are worked out again only when the

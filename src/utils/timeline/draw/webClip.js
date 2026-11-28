@@ -67,13 +67,14 @@ export function drawWebMark(scene, clip, box, taken) {
   const text = MARKS[mark];
   const wide = width >= 150 ? Math.ceil(ctx.measureText(text).width) + 2 * MARK_PAD : 11;
   const x = Math.min(box.x1, vp.width + 8) - taken - wide - 3;
-  ctx.fillStyle = mark === 'stale' ? palette.warning : 'rgb(0 0 0 / 40%)';
+  const stale = mark === 'stale';
+  ctx.fillStyle = stale ? palette.warning : palette.clipShade;
   ctx.beginPath();
   ctx.roundRect(x, box.y + 2, wide, 11, wide > 11 ? 3 : 5.5);
   ctx.fill();
   if (wide > 11) {
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = palette.clipText;
+    ctx.fillStyle = stale ? palette.onWarning : palette.clipText;
     ctx.fillText(text, x + MARK_PAD, box.y + 8);
   }
   return wide + 5;
@@ -92,7 +93,7 @@ export function drawStepTicks(scene, clip, box) {
   const ticks = webTicks(clip, scene.doc.fps, vp.pps);
   if (!ticks.length) return;
   const left = Math.max(box.x0, 0);
-  ctx.fillStyle = 'rgb(0 0 0 / 38%)';
+  ctx.fillStyle = palette.clipShade;
   ctx.fillRect(left, top, Math.min(box.x1, vp.width) - left, TICK_BAND);
   ctx.font = `9px ${palette.sans}`;
   ctx.textBaseline = 'middle';
