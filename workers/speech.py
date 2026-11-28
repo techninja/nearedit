@@ -3,14 +3,14 @@
 
 Used by NearEdit's narration from text (docs/app-spec/SPEECH.md): the
 built-in `kokoro` engine. The server starts this script once for each
-paragraph; any program that speaks the same protocol can take its place
-(SPEECH_COMMAND).
+paragraph, and it can be run by hand.
 
     python3 speech.py --model kokoro-v1.0.onnx --voices voices-v1.0.bin
-        --voice af_heart --out said.wav [--speed 1.0] [--threads 0] [--device auto]
+        --voice af_heart --out said.wav [--text script.txt] [--speed 1.0]
+        [--threads 0] [--device auto]
     python3 speech.py --model kokoro-v1.0.onnx --voices voices-v1.0.bin --check
 
-stdin:  the text, UTF-8
+stdin:  the text, UTF-8 (or --text, a file that holds it)
 stdout: one JSON object a line. While it works {"progress": 0..1, "message"};
         at the end {"done": true, "duration", "sample_rate", "language",
         "words": [{"word", "start", "end"}], "load", "synth", "phonemes"} -
@@ -80,6 +80,7 @@ def parse_args(argv=None):
     parser.add_argument("--voice", default="af_heart", help="a voice of the voices file")
     parser.add_argument("--speed", type=float, default=1.0, help="0.5 to 2 (default 1)")
     parser.add_argument("--out", default="", help="the WAV file to write")
+    parser.add_argument("--text", default="", help="a UTF-8 file with the text; default: stdin")
     parser.add_argument("--threads", type=int, default=0, help="CPU threads; 0 = all cores")
     parser.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     parser.add_argument("--check", action="store_true",
@@ -281,7 +282,11 @@ def main(argv=None):
     if args.voice not in speakable(kokoro):
         fail(EXIT_NO_VOICE, "no voice called %s in %s" % (args.voice, args.voices))
     language = LANGUAGES[args.voice[0]]
-    text = " ".join(sys.stdin.buffer.read().decode("utf-8", "replace").split())
+    try:
+        raw = open(args.text, "rb").read() if args.text else sys.stdin.buffer.read()
+    except OSError as error:
+        fail(2, "cannot read %s (%s)" % (args.text, error.strerror or error))
+    text = " ".join(raw.decode("utf-8", "replace").split())
     pieces = passages(text)
     if not pieces:
         fail(EXIT_NOTHING, "the text has nothing that can be said")
