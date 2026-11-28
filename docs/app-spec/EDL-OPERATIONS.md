@@ -262,12 +262,30 @@ presets and their knobs are `src/utils/generate/`.
 The clip plays its take: `sourceFile` is the playing take's file, and
 `updateClip` can write neither it nor the block. A take with a length (a
 video, narration) bounds the clip as footage does: a clip that showed the
-whole of the take it played shows the whole of the new one — its length
-follows, and with `ripple` what comes after moves with it — any other
-keeps its window, brought inside what there is. Every edit a clip
-survives, the block survives: both halves of a split share it. The clip's
-`credit` follows the playing take (`provider: 'generated'`), unless
-somebody wrote one by hand.
+whole of the take it played — as many whole frames of it as fit — shows
+the whole of the new one: its length follows, and with `ripple` what
+comes after moves with it; any other keeps its window, brought inside
+what there is. Every edit a clip survives, the block survives: both
+halves of a split share it. The clip's `credit` follows the playing take
+(`provider: 'generated'`), unless somebody wrote one by hand.
+
+**Narration** ([SPEECH.md](./SPEECH.md)) is the kind `speech`: `generate:
+{ kind, text, voice, speed, engine, key, takes, take }` on an audio track.
+
+| Operation | What it does |
+| --------- | ------------ |
+| `insertSpeech(edl, script, { voice, speed, engine, time, trackId, gap, takes, ripple })` | Put a script on the timeline as one speech clip a paragraph (`splitParagraphs`: parted by an empty line; a script without one has a paragraph a line), end to end. On `trackId`, else on the first audio track with nothing from `time` on, else on a new track called "Narration". Each clip is as long as its text takes at a reading speed (`estimateSpeech`), or as the stand-in given for it in `takes` — one for each paragraph, in order; `gap` (up to a second) leaves a pause between paragraphs |
+| `speechRun(track, clip)` | The narration that follows a speech clip closely on its track: the ids of the speech clips after it, each starting within a second of the end of the one before |
+| `isSpeechClip(clip)`, `splitParagraphs(script)`, `estimateSpeech(text, speed)` | A clip of generated speech; the paragraphs of a script; the seconds a text takes |
+
+The length of narration is a result: a speech clip nothing was made for
+yet takes the length of its first take, whatever length it was given.
+And when a speech clip's length follows a take — attached, chosen,
+removed, or found again by `updateGenerate` — its run moves with its end
+**without `ripple` too**, so paragraphs stay end to end; `ripple` decides
+only whether the other tracks move, and `{ run: false }` leaves even the
+run where it is. `updateGenerate(edl, clipId, patch, opts)` takes the
+same options for the case that an earlier take plays again.
 
 ## Credits
 

@@ -110,3 +110,22 @@ export async function deadUrl() {
   await new Promise((resolve) => server.close(() => resolve(null)));
   return `http://127.0.0.1:${port}`;
 }
+
+/**
+ * Run something as on a machine that has no voice of its own: with nothing
+ * on the `PATH`, neither `say` nor `espeak-ng` nor PowerShell is found.
+ * (Programs named by their full path still start.)
+ * @template T
+ * @param {{ root: string }} box
+ * @param {() => Promise<T>} run
+ * @returns {Promise<T>}
+ */
+export async function withoutPrograms(box, run) {
+  const kept = process.env.PATH;
+  process.env.PATH = join(box.root, 'no-programs');
+  try {
+    return await run();
+  } finally {
+    process.env.PATH = kept;
+  }
+}

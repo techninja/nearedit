@@ -19,7 +19,7 @@ import { endsSentence } from './speechSentences.js';
  * Letters a voice says in a second at speed 1, pauses apart: what the
  * built-in engine measures at over its English voices (SPEECH.md § Measured).
  */
-export const READING_RATE = 15.2;
+export const READING_RATE = 14.9;
 /** What a pause is worth in letters: after a comma, and after a full stop. */
 const CLAUSE_PAUSE = 3;
 const SENTENCE_PAUSE = 7;

@@ -253,6 +253,51 @@ Whatever fails: the fix belongs in `src/api/generate/backends/comfyui/`
 case in `tests/generate/comfyStub*.js` that makes the stand-in behave as
 the real one did.
 
+## Speech
+
+Narration ([SPEECH.md](./SPEECH.md)) is the one kind that was run for
+real where this was built: the built-in voice (Kokoro), and the
+operating system's voice with `espeak-ng`. Nobody could *listen* there —
+what was generated was transcribed and measured instead. Three engines
+were written to their documentation and are still to be run:
+
+**A speech server** (`openai`). Start one — Kokoro-FastAPI, Speaches,
+LocalAI — or use a hosted one, then:
+
+```ini
+SPEECH_PROVIDER=openai
+SPEECH_URL=http://127.0.0.1:8880        # with or without /v1
+SPEECH_MODEL=kokoro                     # the model's name there; default tts-1
+SPEECH_API_KEY=…                        # when the server asks for one
+```
+
+`GET /api/speech/status` must then name `openai` with the server's host;
+`GET /api/speech/voices` lists what `GET /v1/audio/voices` answers there
+(Kokoro-FastAPI has it; where a server has none, the list is empty and
+the voice is typed). NearEdit asks for `response_format: "wav"` and
+converts whatever comes back. Proved against
+`tests/speech/speechStub.js` only.
+
+**macOS** (`system`, `say`). Nothing to set. Written to the manual:
+`say -v '?'` for the voices, `say [-v voice] -r <words a minute> -o
+out.aiff -f text.txt` to speak.
+
+**Windows** (`system`, `System.Speech` through `powershell`). Nothing to
+set. Written to the documentation of `SpeechSynthesizer`:
+`GetInstalledVoices`, `SelectVoice`, `Rate` (−10 to 10 — the speed is
+mapped as 10 · log₃ of it, which is an assumption about what a step
+means), `SetOutputToWaveFile`, `Speak`.
+
+| # | Do | Look at, note |
+| - | -- | ------------- |
+| 1 | `node --test "tests/speech/*.test.js"` with `SPEECH_PYTHON` set and the model installed | All pass; `real.test.js` is not skipped; on a Mac or a PC the line of `system.test.js` that runs the machine's own voice |
+| 2 | `GET /api/speech/status?fresh` | The engine, its `detail`; for `system` the program that was found |
+| 3 | `POST /api/speech/sample` for three voices, and **listen** | Each says its line; the voices differ; nothing is cut off at the start or the end |
+| 4 | In a document: `insertSpeech` of three paragraphs, `nearedit generate`, `nearedit render` with captions on | The narration is understandable and evenly loud; the captions light up with the words; paragraphs follow each other with a natural pause |
+| 5 | The same with `SPEECH_PROVIDER=system`, and with a transcriber set up and without | The sidecar's `transcriptProvider` is `<transcriber>+text`, then `spread`; captions are near the words in the first case, roughly so in the second |
+| 6 | On Windows: speeds 0.5, 1 and 2 | Whether the lengths are about double, same, half — the mapping of the rate |
+| 7 | A text with numbers, a name, a foreign word | What is misread: it belongs in [SPEECH.md](./SPEECH.md#kokoro--the-built-in-voice), "It reads what is written" |
+
 ## What this build could not check
 
 - **ComfyUI, all of it:** that `POST /prompt`, the WebSocket messages,
@@ -267,6 +312,11 @@ the real one did.
   running ComfyUI.
 - **Ollama, all of it** — see [above](#ollama).
 - **How long anything takes, and how much memory it needs.**
+- **Speech: how any of it sounds.** No person has heard the narration:
+  it was transcribed and measured. A speech server, `say` and Windows
+  speech were never run ([Speech](#speech)); the built-in voice was not
+  run on a graphics card (`onnxruntime-gpu`), and beyond English only
+  two sentences each of French, Spanish, Italian and Portuguese.
 - **What a generated picture looks like.** Nobody has seen one from this.
 - Interrupting a run on a ComfyUI older than the one whose source was
   read: such a server interrupts whatever is running, so NearEdit asks

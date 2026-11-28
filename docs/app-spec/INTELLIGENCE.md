@@ -420,6 +420,20 @@ It may answer late (several frames in before the first matte comes out),
 must exit 0 when its input ends, and is given up on after three minutes
 without a matte. What it prints on stderr is shown when it fails.
 
+## Narration
+
+Speech made from text ([SPEECH.md](./SPEECH.md)) is the transcriber's
+work in reverse, and meets it twice. A take of narration carries a
+transcript in its sidecar in the shape the transcribe step writes
+(`transcript`, `segments`, `language`, `transcriptProvider`), with the
+words as they were typed — so nothing has to be transcribed for captions
+or the transcript panel. And where a speech engine cannot say when its
+words are heard, the configured transcriber listens to the take once and
+its clock times the typed words (`src/api/speech/align.js`). The
+built-in voice is a worker like the matte's: `workers/speech.py`, a
+model fetched by `npm run install-speech`, a status that says what is
+missing (`GET /api/speech/status`).
+
 ## Status
 
 `GET /intelligence/status` checks FFmpeg, the transcription provider, the

@@ -11,6 +11,7 @@
 import { define, html } from 'hybrids';
 import { listenState } from '#utils/generateUi/listen.js';
 import { hearVoice } from '#utils/generateUi/voiceSample.js';
+import { voiceGroups } from '#utils/generateUi/voices.js';
 import { emitChange } from '#utils/inspector/fieldEvents.js';
 import { watch } from '#utils/ui/observable.js';
 import '#atoms/app-icon/app-icon.js';
@@ -49,13 +50,8 @@ function handleSample(host) {
 }
 
 /**
- * @param {{ id: string, name: string, language: string }} voice
- * @returns {string} "Heart — American English"
- */
-const voiceText = (voice) => (voice.language ? `${voice.name} — ${voice.language}` : voice.name);
-
-/**
- * The list of voices, or — for an engine that lists none — a box to type one in.
+ * The list of voices — by language when there are several — or, for an
+ * engine that lists none, a box to type one in.
  * @param {SpeechVoiceHost} host
  */
 function picker({ value, voices, fallback, free, disabled }) {
@@ -72,6 +68,9 @@ function picker({ value, voices, fallback, free, disabled }) {
     />`;
   const known = !value || voices.some((voice) => voice.id === value);
   const usual = voices.find((voice) => voice.id === fallback);
+  const option = (/** @type {SpeechVoiceHost['voices'][0]} */ voice) =>
+    html`<option value="${voice.id}" selected="${voice.id === value}">${voice.name}</option>`;
+  const groups = voiceGroups(voices);
   return html`<select
     class="field-input"
     aria-label="Voice"
@@ -83,13 +82,15 @@ function picker({ value, voices, fallback, free, disabled }) {
     </option>
     ${known
       ? html``
-      : html`<option value="${value}" selected>${value} — not a voice of this engine</option>`}
-    ${voices.map(
-      (voice) =>
-        html`<option value="${voice.id}" selected="${voice.id === value}">
-          ${voiceText(voice)}
-        </option>`,
-    )}
+      : html`<option value="${value}" selected>
+          ${value}${voices.length ? ' — not a voice of this engine' : ''}
+        </option>`}
+    ${groups.length > 1
+      ? groups.map(
+          (group) =>
+            html`<optgroup label="${group.language}">${group.voices.map(option)}</optgroup>`,
+        )
+      : voices.map(option)}
   </select>`;
 }
 

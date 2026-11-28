@@ -198,7 +198,7 @@ describe('speech as a kind of generated clip', () => {
       'Speech is switched off (SPEECH_PROVIDER=none)',
     ]);
     process.env.SPEECH_PROVIDER = 'auto';
-    const [none, why] = await refused(SAID);
+    const [none, why] = await kit.withoutPrograms(box, () => refused(SAID));
     assert.deepEqual([none, /^No speech engine is ready\. No model at /.test(why)], [503, true]);
     assert.equal((await refused({ ...SAID, engine: 'festival' }))[0], 422);
     kit.useWorker(box);

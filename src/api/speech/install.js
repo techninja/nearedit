@@ -90,21 +90,23 @@ async function download(item, partial, log) {
  *   they load and speak, `broken` when they are there and are not that
  * @param {{ model?: string, voices?: string }} [options.urls] - Other addresses (a mirror)
  * @param {boolean} [options.force] - Download again although the files are there
+ * @param {Record<'model'|'voices', Download>} [options.files] - For tests: what to fetch
  * @returns {Promise<{ model: string, voices: string, downloaded: string[], ready: boolean,
  *   reason: string }>} `ready` is false, with the `reason`, when the files are
  *   in place but the Python side cannot run them yet
  * @throws {Error} Saying what failed; nothing is left half-written
  */
-export async function installSpeech({ dataDir, log, check, urls = {}, force = false }) {
+export async function installSpeech(options) {
+  const { dataDir, log, check, urls = {}, force = false, files = FILES } = options;
   const folder = join(dataDir, MODELS_FOLDER);
-  const paths = { model: join(folder, FILES.model.file), voices: join(folder, FILES.voices.file) };
+  const paths = { model: join(folder, files.model.file), voices: join(folder, files.voices.file) };
   /** @type {Record<string, string>} Where each file is read from for the check */
   const at = { ...paths };
   const partials = [];
   try {
     for (const name of /** @type {const} */ (['model', 'voices'])) {
       const mirror = urls[name];
-      const item = mirror ? { ...FILES[name], url: mirror, bytes: 0, digest: '' } : FILES[name];
+      const item = mirror ? { ...files[name], url: mirror, bytes: 0, digest: '' } : files[name];
       const has = sizeOf(paths[name]);
       if (!force && (item.bytes ? has === item.bytes : has > 0)) {
         log(`Already installed: ${paths[name]}`);

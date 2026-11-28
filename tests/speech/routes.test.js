@@ -55,7 +55,7 @@ describe('speech routes', () => {
 
   it('GET /speech/status says what is missing, and how to get it', async () => {
     process.env.SPEECH_PROVIDER = 'auto';
-    const { status, body } = await get('speech/status?fresh');
+    const { status, body } = await kit.withoutPrograms(box, () => get('speech/status?fresh'));
     assert.equal(status, 200);
     assert.deepEqual(
       [body.available, body.engine, body.provider, body.voice],
@@ -70,7 +70,7 @@ describe('speech routes', () => {
       [
         ['kokoro', 'SPEECH_PYTHON', false],
         ['openai', 'SPEECH_URL', false],
-        ['system', '', body.engines[2].available],
+        ['system', '', false],
         ['command', 'SPEECH_COMMAND', false],
       ],
     );
@@ -108,7 +108,7 @@ describe('speech routes', () => {
     process.env.SPEECH_COMMAND = `"${process.execPath}" "${kit.SPEAKER}"`;
     assert.equal((await get('speech/status?fresh')).body.engine, 'kokoro');
     process.env.FAKE_SPEECH = 'missing';
-    const fallen = (await get('speech/status?fresh')).body;
+    const fallen = (await kit.withoutPrograms(box, () => get('speech/status?fresh'))).body;
     assert.deepEqual(
       [fallen.engine, fallen.model, fallen.voice],
       ['command', 'Pretend Voice', 'robin'],

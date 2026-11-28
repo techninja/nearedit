@@ -120,6 +120,32 @@ what was found; connecting and checking each is
 | `GENERATE_COMMAND` | empty | A generator of your own: a command line, split into words without a shell, that is given each request as JSON on stdin and writes the file ([protocol](./GENERATE.md#generators)) |
 | `NEAREDIT_WORKFLOWS_DIR` | `<NEAREDIT_DATA_DIR>/workflows` | Where your own presets are kept: one folder a preset. One with the id of a shipped preset wins |
 
+## Narration
+
+Narration from text ([SPEECH.md](./SPEECH.md)) is spoken by a speech
+engine on your own machine. The built-in one needs a Python with
+`kokoro-onnx` (`pip install kokoro-onnx`) and its model:
+`npm run install-speech` downloads the Kokoro model and its voices
+(Apache 2.0, 354 MB) into `<NEAREDIT_DATA_DIR>/models/` and says what the
+Python side still lacks; nothing is downloaded otherwise. Nothing set and
+nothing installed: narration clips are silent stand-ins.
+`GET /api/speech/status` says what was found.
+
+| Variable | Default | Purpose |
+| -------- | ------- | ------- |
+| `SPEECH_PROVIDER` | `auto` | `kokoro`, `openai`, `system`, `command`, or `none`. `auto`: the first that is ready, in that order |
+| `SPEECH_PYTHON` | `CUTOUT_PYTHON`, `FASTER_WHISPER_PYTHON`, else `python3` | kokoro: a Python 3.10 to 3.13 with `kokoro-onnx` (name on `PATH` or full path) |
+| `SPEECH_MODEL` | `<NEAREDIT_DATA_DIR>/models/kokoro-v1.0.onnx` | kokoro: the path of the `.onnx` model — when set, only this file is used. openai: the model's name as the server knows it (default `tts-1`) |
+| `SPEECH_VOICES` | `voices-v1.0.bin` beside the model | kokoro: the voices file |
+| `SPEECH_VOICE` | the engine's first voice | The voice a clip that names none gets |
+| `SPEECH_THREADS` | `0` | kokoro: processor threads the model may use; 0 is all of them |
+| `SPEECH_URL` | empty | openai: a server that answers `/v1/audio/speech`, with or without the `/v1` |
+| `SPEECH_API_KEY` | empty | openai: sent as a bearer token; alone, it means `https://api.openai.com` |
+| `SPEECH_COMMAND` | empty | A speech program of your own: a command line, split into words without a shell, that is given each request as JSON on stdin and writes the sound file ([protocol](./SPEECH.md#command--a-program-of-your-own)) |
+
+An engine without a clock of its own has the words of what it said timed
+by the [transcriber](#transcription), when one is set up.
+
 ## Director LLM
 
 | Variable | Default | Purpose |

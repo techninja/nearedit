@@ -30,8 +30,9 @@ by the kokoro-onnx library on the processor. The text is turned into
 phonemes by espeak-ng, the model says them - a long text in passages that
 end with a sentence - and reports how long each phoneme lasts. Which
 phonemes belong to which typed word is found by saying every word alone
-and lining those phonemes up with the ones of the whole passage. The
-whole is brought to one loudness (about -23 LUFS), whatever the voice.
+and lining those phonemes up with the ones of the whole passage. What the
+model puts under 20 Hz - it speaks a little above zero - is taken out, and
+the whole is brought to one loudness (about -23 LUFS), whatever the voice.
 
 Requires: pip install kokoro-onnx     (brings onnxruntime, numpy, phonemizer, espeak-ng)
 """
@@ -57,7 +58,7 @@ LANGUAGES = {"a": "en-us", "b": "en-gb", "e": "es", "f": "fr-fr", "h": "hi", "i"
 PASSAGE = 400          # characters said in one pass: beyond this the model starts to rush
 PAUSE = 0.3            # seconds between two passages (each ends with a sentence)
 QUIET = 0.01           # a word ends where its sound falls under this much of the loudest
-LEVEL = 0.087          # how loud narration is made: its sound 21 dB under full scale (-23 LUFS)
+LEVEL = 0.079          # how loud narration is made: its sound 22 dB under full scale (-23 LUFS)
 CEILING = 0.89         # ...unless its highest peak would then pass 1 dB under full scale
 MARKS = set(";:,.!?—…\"()“”")
 SENTENCE_END = re.compile("[.!?…][\"'”’)\\]]*$")
@@ -198,7 +199,7 @@ def owners(alone, said):
     for index in range(len(said) - 2, -1, -1):  # backwards: what leads up to one
         if said[index] != " " and belongs[index] < 0 and said[index + 1] != " ":
             belongs[index] = belongs[index + 1]
-    floor, last = 0, len(alone) - 1
+    floor, last = -1, len(alone) - 1  # `floor`: the word the sounds before belong to
     for run in re.finditer(r"[^ ]+", said):
         first, past = run.span()
         if belongs[first] < 0:
@@ -241,6 +242,17 @@ def place_words(np, words, alone, spoken, audio, rate):
         placed.append((start, end))
         clock = end
     return placed
+
+
+def settled(np, audio, rate):
+    """The sound without what lies under hearing. While it speaks, the model's sound sits a
+    little above zero: about a third of its power is under 20 Hz, where nothing is heard and
+    room for the peaks is spent. Nothing under 20 Hz is kept, all of it above 40 Hz."""
+    if len(audio) < rate // 10:
+        return audio
+    tones = np.fft.rfftfreq(len(audio), 1.0 / rate)
+    keep = 0.5 - 0.5 * np.cos(np.pi * np.clip((tones - 20.0) / 20.0, 0.0, 1.0))
+    return np.fft.irfft(np.fft.rfft(audio) * keep, len(audio)).astype(audio.dtype)
 
 
 def loudness(np, audio, rate):
@@ -322,6 +334,7 @@ def main(argv=None):
             continue
         except Exception as error:
             fail(EXIT_BAD_MODEL, "the model failed: %s" % str(error).split("\n")[0])
+        audio = settled(np, audio, rate)
         typed = piece.split()
         if spoken:
             placed = place_words(np, typed, said_alone(kokoro, typed, language), spoken, audio, rate)

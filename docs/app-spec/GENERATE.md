@@ -260,6 +260,109 @@ timings (a generator may hand back a `sidecar` to write beside the file),
 and its length is a result — `attachTake` gives the clip the length of
 its take, and moves what follows when asked to ripple.
 
+## In the editor
+
+Most machines have nothing connected that generates. So the interface says
+at every step what a person is looking at — a stand-in, a real take,
+something out of date — and what to do next, in the server's own words.
+It is `src/utils/generateUi/` with `<generate-create>`,
+`<generate-connected>`, `<generate-inspector>`, `<generate-takes>`,
+`<speech-voice>` and `<generate-watch>`.
+
+**Create ▸ Generate** offers three things: a **picture**, a **clip**,
+**narration** ([SPEECH.md](./SPEECH.md#in-the-editor)). Each is a box of
+words and one or two choices — a preset when there are several, a length
+for a clip — and one button (`Ctrl + Enter` in the box does the same):
+
+1. The stand-in card is asked for (`POST /generate/standin`) and the clip
+   is added at the edit cursor with it, selected: one undo step, ordinary
+   media from the first moment.
+2. When something connected can make it, it is generated straight away and
+   the button says *Generate picture*. When nothing can, the button says
+   *Add picture as a stand-in*, and a note says why in the server's words
+   (`reason` of `GET /generate/status`) and that the clip can be placed,
+   timed and cut around all the same.
+
+A clip that names no preset lets the server choose — except that a new
+clip without a start picture names the first connected preset that needs
+none, when the server's own first choice would begin from a picture.
+Below the form, **What is connected** lists every generator with what it
+makes or why it is not there, and what can narrate; it names
+`docs/app-spec/GENERATE-SETUP.md` and `npm run install-speech`, and *Check
+again* asks with `?fresh`.
+
+**Inspector ▸ Generated**, for a selected generated clip:
+
+| The line says | Timeline badge | What can be done |
+| ------------- | -------------- | ---------------- |
+| Stand-in — nothing generated yet | `Stand-in` (warn) | Generate |
+| Stand-in — nothing connected can make this picture, with the server's reason and where to read on | `Stand-in` (warn) | Check again |
+| Starting… / Waiting — *n* generations before this one | `Gen…` (busy) | Cancel |
+| Generating — 42 % · the generator's words, with a bar | `Gen 42%` (busy) | Cancel |
+| Ready — take 2 of 3 | none; the clip's credit says it was generated | Another take |
+| Out of date — the prompt and the seed changed | `Out of date` (warn) | Generate again |
+| Failed — the generator's reason; also a toast | `Gen !` (warn) | Try again |
+| Cancelled — the earlier take still plays | as before the request | Generate |
+
+- **The prompt** is taken when its box loses the keyboard — one undo step —
+  and the clip is then out of date: its take keeps playing, a stand-in is
+  redrawn with the new words (that costs nothing), and **nothing is
+  generated until Generate is pressed**. `Ctrl + Enter` in the box takes
+  the words and generates. What changed is read from what the playing take
+  was made from (`GET /generate/meta`).
+- **Preset**: *Automatic* — with the name of the one the server would use —
+  or one by name; one that cannot be used is listed as not connected.
+- **Takes** are a strip: a picture's or a clip's thumbnail, narration's
+  waveform with a button to hear it. Pressing a take plays it (the seed
+  follows, so going back is not "out of date"); the cross removes one from
+  the clip — its file stays on disk. *Another take* rolls a new seed and
+  generates; the earlier take is kept.
+- **Animate this picture** shows where a connected preset takes a start
+  picture: the clip becomes a video that begins from the picture it plays
+  (`updateGenerate` with `kind`, `preset`, `start`; the slow move over the
+  still is switched off) and is generated. The picture plays until the
+  video is there.
+- **Settings**, folded away: the seed with a dice, what to avoid, a start
+  picture (a still of the project) where the preset takes one, and the
+  preset's knobs — built from `preset.knobs` like the parameters of an
+  effect. Dragging a slider is one undo step.
+- With several generated clips of one kind selected the group shows what
+  they share; a choice goes to all of them and *Generate n* makes them all.
+
+**The life of a clip** (`<generate-watch>`, mounted by the editor):
+
+- A take is asked for only when a person says so. One request for each
+  description: clips that share one share it, and asking twice asks once.
+  A clip asked again with new words leaves its earlier request; a request
+  no clip waits for is cancelled, on the server too.
+- The server generates one thing at a time. A clip that waits says how
+  many generations run before it (the job list the editor follows).
+- A finished take is attached with `attachTake` and committed without an
+  undo step: undo steps over it, redo keeps it. An undo that goes back past
+  the moment a take arrived gets the take put back — nothing is generated
+  twice. A take somebody removed is not put back.
+- A take with a length gives its clip that length; what follows moves or
+  stays as the editor's ripple setting says.
+- A reload in the middle of a job loses nothing: the clip finds its job by
+  `generateJobLabel` and follows it; what finished while no page was open
+  is attached to the clips that ask for exactly that. Takes finished by
+  jobs of another tab are attached too.
+- What failed or was cancelled is not asked for again by itself. A take
+  that took real time ends with a toast (a desktop notification in a
+  hidden tab).
+
+**The export dialog** names the clips that are still stand-ins or out of
+date — *a render generates nothing* — with **Generate them first**, which
+follows the progress; when nothing connected can make them it says why
+and offers *Check again*.
+
+| Command | Id | Keys (both keymaps) |
+| ------- | -- | ------------------- |
+| Generate a picture or a clip… | `generate.new` | `Alt+N` |
+| Narrate a script… | `speech.narrate` | `Alt+Shift+N` |
+| Generate the selected clips | `generate.run` | `Alt+Shift+G` |
+| Generate everything that waits | `generate.all` | |
+
 ## Limits
 
 - No model is installed or chosen for the user.

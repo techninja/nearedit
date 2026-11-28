@@ -75,10 +75,24 @@ function actions(view) {
   </div>`;
 }
 
+/**
+ * Hear the fields of the group. A native control of a preset's knob reports
+ * from the element itself, a value box from inside it: listening on the
+ * element hears both — and keeps them from the clip inspector around it.
+ * @param {GenerateInspectorHost & HTMLElement} host
+ * @returns {() => void}
+ */
+function listen(host) {
+  const heard = (/** @type {any} */ event) => on.handleField(host, event);
+  host.addEventListener('field-change', heard);
+  return () => host.removeEventListener('field-change', heard);
+}
+
 /** @type {import('hybrids').Component<GenerateInspectorHost>} */
 export default define({
   tag: 'generate-inspector',
   model: { value: /** @type {any} */ ({}), observe: askOnce },
+  listening: { value: true, connect: listen },
   ui: watch(generateUi),
   metas: watch(takeMeta),
   project: store(ProjectState),
@@ -91,7 +105,7 @@ export default define({
       if (!view) return html``;
       const count = view.clipIds.length;
       return html`
-        <div class="generate-inspector" data-kind="${view.kind}" onfield-change="${on.handleField}">
+        <div class="generate-inspector" data-kind="${view.kind}">
           <div class="field-group-title generate-inspector-head">
             <app-icon name="${view.words.icon}" size="sm"></app-icon>
             <span

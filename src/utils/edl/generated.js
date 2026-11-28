@@ -15,7 +15,7 @@ import { takeIsFor } from '#utils/generate/state.js';
 import { cleanSettings, fieldTakes } from '#utils/generate/values.js';
 import { createClip, newId } from './factory.js';
 import { playGenerated } from './generatedClip.js';
-import { attachTake } from './generatedTakes.js';
+import { attachTake, chooseTake } from './generatedTakes.js';
 import { changeClip, tracksOfType } from './immutable.js';
 import { isPlainObject } from './jsonBag.js';
 import { addClips, pickTrack } from './placement.js';
@@ -103,11 +103,14 @@ export function insertGenerated(edl, spec, opts = {}) {
  * @param {Record<string, any>} patch - Fields of the description; `settings`
  *   is merged name by name (`null` removes one); `kind` may change between
  *   `image` and `video`. A value that cannot be used leaves its field alone
+ * @param {import('./generatedTakes.js').TakeOptions} [opts] - For a take
+ *   that plays again with another length: as `chooseTake` takes them
  * @returns {Edl} The same document when nothing changed
  */
-export function updateGenerate(edl, clipId, patch) {
+export function updateGenerate(edl, clipId, patch, opts = {}) {
   if (!isPlainObject(patch)) return edl;
-  return changeClip(edl, clipId, (clip) => {
+  let again = -1;
+  const described = changeClip(edl, clipId, (clip) => {
     if (!isGeneratedClip(clip)) return clip;
     const block = /** @type {any} */ (clip.generate);
     /** @type {Record<string, any>} */
@@ -125,14 +128,15 @@ export function updateGenerate(edl, clipId, patch) {
     const swap =
       Object.hasOwn(KINDS, patch.kind) && KINDS[patch.kind].fields === KINDS[block.kind].fields;
     if (swap) next.kind = patch.kind;
-    // A take that was made from exactly this plays again.
-    const described = describe(next);
-    const found = block.takes.findIndex(
-      (/** @type {any} */ take) => !take.standIn && takeIsFor(described, take),
+    const wanted = describe(next);
+    again = block.takes.findIndex(
+      (/** @type {any} */ take) => !take.standIn && takeIsFor(wanted, take),
     );
-    if (found >= 0) next.take = found;
     const changed = playGenerated(clip, next, fpsOf(edl));
     const auto = clip.label === generatedLabel(describe(block));
-    return changed !== clip && auto ? { ...changed, label: generatedLabel(described) } : changed;
+    return changed !== clip && auto ? { ...changed, label: generatedLabel(wanted) } : changed;
   });
+  // A take that was made from exactly this plays again — chosen like any take, so that a
+  // clip whose length follows it is settled among its neighbours.
+  return again >= 0 ? chooseTake(described, clipId, again, opts) : described;
 }

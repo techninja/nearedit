@@ -21,6 +21,7 @@ import { cancelGenerate, generateClips } from './runtime.js';
  * @property {import('./state.js').GenerateUi} ui
  * @property {import('./meta.js').TakeMeta} metas
  * @property {{ projectId: string }} project
+ * @property {boolean} listening - The group hears its fields
  */
 
 /** @typedef {GenerateInspectorHost & HTMLElement} Host */

@@ -39,8 +39,9 @@ function listed(names) {
  * @param {any} doc - The open document
  * @param {GenerateUi} ui
  * @returns {{ total: number, title: string, making: string, problem: string,
- *   canMake: boolean, action: string }} `total` 0: every generated clip
- *   plays what it describes (or there is none)
+ *   canMake: boolean, again: boolean, action: string }} `total` 0: every
+ *   generated clip plays what it describes (or there is none); `again`:
+ *   nothing connected can make any of them — the button asks the server anew
  */
 export function exportNoteModel(doc, ui) {
   const waiting = clipsWaiting(doc);
@@ -82,7 +83,8 @@ export function exportNoteModel(doc, ui) {
       : blocked
         ? `Nothing connected can make ${makers.every((maker) => !maker.available) ? 'them' : 'some of them'}: ${blocked.reason}`
         : '',
-    canMake: !active.length,
+    canMake: !active.length && !ui.connected.checking,
+    again: !possible,
     action: !possible
       ? 'Check again'
       : waiting.length === 1
@@ -118,7 +120,8 @@ export function generateExportNote(doc, ui) {
               disabled="${!note.canMake}"
               onclick="${handleGenerate}"
             >
-              <app-icon name="sparkle" size="sm"></app-icon> ${note.action}
+              <app-icon name="${note.again ? 'refresh' : 'sparkle'}" size="sm"></app-icon>
+              ${note.action}
             </button>
           </span>`}
     </div>

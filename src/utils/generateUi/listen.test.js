@@ -9,6 +9,7 @@ import { buildWave } from '#utils/timeline/peaks.js';
 import { listenState, listenTo, stopListening } from './listen.js';
 import { mediaOf, takeFacts, takeViews } from './takesView.js';
 import { hearVoice, resetSamples, voiceSample } from './voiceSample.js';
+import { languageName, voiceGroups } from './voices.js';
 import { WAVE_BARS, waveSvg } from './waveSvg.js';
 
 /** @type {any[]} Every sound the page "played" */
@@ -110,6 +111,37 @@ describe('hearing a voice before choosing it', () => {
     assert.equal(
       await voiceSample('x'),
       '/api/media/file?path=%2Fp%2F.nearedit%2Fspeech%2Fsample.wav',
+    );
+  });
+});
+
+describe('the voices of an engine', () => {
+  it('names languages and groups the voices by them, in the engine’s order', () => {
+    assert.deepEqual(['en-US', 'en-GB', 'ja', 'Klingon', ''].map(languageName), [
+      'American English',
+      'British English',
+      'Japanese',
+      'Klingon',
+      '',
+    ]);
+    const voice = (/** @type {string} */ id, /** @type {string} */ language) => ({
+      id,
+      name: id,
+      language,
+    });
+    const groups = voiceGroups([
+      voice('a', 'en-US'),
+      voice('b', 'en-GB'),
+      voice('c', 'en-US'),
+      voice('d', ''),
+    ]);
+    assert.deepEqual(
+      groups.map((group) => [group.language, group.voices.map((one) => one.id).join('')]),
+      [
+        ['American English', 'ac'],
+        ['British English', 'b'],
+        ['Other voices', 'd'],
+      ],
     );
   });
 });

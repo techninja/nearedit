@@ -86,9 +86,14 @@ export function createOpenAiSpeech(fetchFn = (input, init) => fetch(input, init)
         voices: listed.length ? listed : own ? named : [],
       };
     },
-    async speak({ text, voice, speed }, { dir, signal }) {
+    async speak({ text, voice, speed }, { dir, signal, onProgress }) {
       const { base, model, apiKey, set } = connection();
       if (!set) throw new HttpError(503, UNSET);
+      if (!voice)
+        throw new HttpError(422, `The speech server at ${hostOf(base)} lists no voices: name one`, {
+          fields: { 'generate.voice': 'A voice the server knows (SPEECH_VOICE sets a default)' },
+        });
+      onProgress?.(0.1, `Asking ${hostOf(base)} to speak`);
       const body = { model, input: text, voice, response_format: 'wav', speed };
       const headers = { 'Content-Type': 'application/json', ...bearer(apiKey) };
       const url = openAiUrl(base, '/audio/speech');

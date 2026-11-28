@@ -39,11 +39,10 @@ function speechRows(speech) {
   const count = speech.voices.length;
   const voices = count === 1 ? '1 voice' : count ? `${count} voices` : 'ready';
   const used = speech.engines.find((engine) => engine.id === speech.engine);
+  // (An engine's detail is its program and versions: the server's status says it, not this list.)
   if (speech.available) {
-    const text = [voices, used?.detail].filter(Boolean).join(' — ');
-    return [
-      { id: speech.engine || 'speech', group, name: used?.name || 'Narration', on: true, text },
-    ];
+    const [id, name] = [speech.engine || 'speech', used?.name || 'Narration'];
+    return [{ id, group, name, on: true, text: voices }];
   }
   if (!speech.engines.length)
     return [

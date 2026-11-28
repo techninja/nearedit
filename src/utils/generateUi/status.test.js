@@ -4,7 +4,7 @@ import { attachTake, updateGenerate } from '#utils/edl/index.js';
 import { FOREST, carded, made, placed } from '#utils/edl/generatedFixture.js';
 import { findClip } from '#utils/edl/query.js';
 import { generateBadge } from './badge.js';
-import { animator, makerFor, presetsOf } from './can.js';
+import { animator, makerFor, presetForNew, presetsOf } from './can.js';
 import { changedText, whatChanged } from './changed.js';
 import { clipsWaiting, statusOf } from './clipStatus.js';
 import { connectedRows, connectedSummary } from './connectedView.js';
@@ -52,6 +52,14 @@ describe('what can be made', () => {
       ['t2v', 'i2v'],
     );
     assert.equal(animator(ON).id, 'i2v');
+    assert.equal(presetForNew(ON, 'video'), '', 'the server’s first preset needs no picture');
+    const startFirst = {
+      ...ON,
+      presets: [...ON.presets].reverse(),
+      defaults: { image: 'still', video: 'i2v' },
+    };
+    assert.equal(presetForNew(startFirst, 'video'), 't2v', 'not one that begins from a picture');
+    assert.equal(presetForNew(startFirst, 'image'), '');
     assert.equal(animator(OFF), null);
   });
 
@@ -233,6 +241,8 @@ describe('where else it shows', () => {
       [generateBadge(stale, null, ON).text, generateBadge(stale, null, ON).tone],
       ['Out of date', 'warn'],
     );
+    assert.equal(generateBadge(stale, job({ status: 'cancelled' }), ON).text, 'Out of date');
+    assert.equal(generateBadge(standin, job({ status: 'cancelled' }), ON).text, 'Stand-in');
     assert.equal(generateBadge({ clipId: 'x', sourceFile: '/a.mp4' }, null, ON), null);
   });
 

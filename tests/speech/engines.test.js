@@ -179,6 +179,14 @@ describe('speech engines', () => {
       connect();
       stub.behave.voices = null;
       assert.deepEqual((await openai.state()).voices, []);
+      const asked = stub.asked.length;
+      await assert.rejects(openai.speak(SAID, context()), (err) => {
+        assert.equal(err.status, 422);
+        assert.match(err.message, /lists no voices: name one$/);
+        assert.deepEqual(Object.keys(err.fields), ['generate.voice']);
+        return true;
+      });
+      assert.equal(stub.asked.length, asked, 'the server was not asked');
       stub.behave.voices = { voices: ['af_heart'] };
     });
 

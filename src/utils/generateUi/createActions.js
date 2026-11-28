@@ -17,7 +17,7 @@ import { edit, getDoc } from '#utils/editor/session.js';
 import { getView, setSelection } from '#utils/editor/view.js';
 import { describe, newSeed } from '#utils/generate/index.js';
 import { formatTimecode } from '#utils/playback/timecode.js';
-import { makerFor, wordsOf } from './can.js';
+import { makerFor, presetForNew, wordsOf } from './can.js';
 import { connected } from './connected.js';
 import { requestCard } from './request.js';
 import { generateClips } from './runtime.js';
@@ -83,9 +83,10 @@ export async function addGenerated(wish) {
   const view = getView();
   const time = view.cursorPosition || 0;
   const seconds = wish.kind === 'video' && wish.seconds > 0 ? wish.seconds : STILL_SECONDS;
+  const status = await connected();
+  const preset = wish.preset || presetForNew(status, wish.kind);
   const description = describe({
-    ...{ kind: wish.kind, prompt: wish.prompt.trim(), preset: wish.preset || '' },
-    seed: newSeed(),
+    ...{ kind: wish.kind, prompt: wish.prompt.trim(), preset, seed: newSeed() },
   });
   const { projectId } = store.get(ProjectState);
   // The card first, so that the clip is ordinary media from the first moment.
@@ -102,7 +103,6 @@ export async function addGenerated(wish) {
   if (!clipId || !edit(() => next))
     return { clipIds: [], generating: false, message: `The ${noun} could not be added` };
   setSelection([clipId], { expand: false });
-  const status = await connected();
   const maker = makerFor(status, description);
   if (maker.available) generateClips([clipId]);
   return {

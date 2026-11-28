@@ -8,7 +8,7 @@
  */
 
 import { formatDuration } from '#utils/ui/format.js';
-import { makerFor, presetsOf, wordsOf } from './can.js';
+import { makerFor, presetForNew, presetsOf, wordsOf } from './can.js';
 import { scriptFacts } from './narrate.js';
 
 /** The three things a person can ask for. */
@@ -62,7 +62,7 @@ const STANDS_IN = {
 export function createView(form, connected) {
   const kind = /** @type {CreateView['kind']} */ (form.kind in BOXES ? form.kind : 'image');
   const { noun } = wordsOf(kind);
-  const maker = makerFor(connected, { kind, preset: form.preset });
+  const maker = makerFor(connected, { kind, preset: form.preset || presetForNew(connected, kind) });
   const can = maker.available || !connected.known;
   const presets = kind === 'speech' ? [] : presetsOf(connected, kind);
   const most = maker.preset?.limits?.maxSeconds || 0;

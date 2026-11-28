@@ -4,6 +4,7 @@ import { cardFor, madeFor } from '#utils/generate/testkit.js';
 import {
   attachTake,
   createEdl,
+  estimateSpeech,
   generateState,
   insertGenerated,
   insertSpeech,
@@ -126,8 +127,9 @@ describe('the length of a generated clip follows its take', () => {
     const placed = insertSpeech(before, SAID.text, { voice: 'af_heart', time: 5 });
     const [id] = newClipIds(before, placed);
     assert.equal(clipOf(placed, id).placeholder, true);
-    // The guess was 56 frames; what was said is the truth, longer or shorter.
-    assert.deepEqual(span(clipOf(placed, id)), [150, 206, 0, 56]);
+    // As long as a guess; what was said is the truth, longer or shorter.
+    const guess = Math.round(estimateSpeech(SAID.text) * 30);
+    assert.deepEqual(span(clipOf(placed, id)), [150, 150 + guess, 0, guess]);
     const said = assertValid(attachTake(placed, { ...spoken(SAID, 4), clipId: id }));
     assert.deepEqual(span(clipOf(said, id)), [150, 270, 0, 120]);
     const brief = assertValid(attachTake(placed, { ...spoken(SAID, 1.21), clipId: id }));

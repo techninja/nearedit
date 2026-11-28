@@ -18,6 +18,12 @@ export const GENERATE_USAGE = {
   document can be rendered all the same. Prints the path of each file made.
   Exits 0 when every clip has its take, 1 when some are still stand-ins.
 
+  Narration — "generate": { "kind": "speech", "text": "…", "voice": "af_heart" }
+  on an audio track — is spoken by the speech engine (npm run install-speech
+  for the built-in one; see docs/app-spec/SPEECH.md). Its clip takes the length
+  of what was said, and narration that follows it on its track moves along; its
+  stand-in is silence as long as the text would take.
+
   --standins            Make only the stand-in cards: nothing is generated
   --media <dir>         Also allow media from this folder (may be repeated)
 

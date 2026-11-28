@@ -21,7 +21,7 @@ import { createLifecycle } from './lifecycle.js';
 import { noteWithQueue, watchQueue } from './queue.js';
 import { reasonOf, requestCard, requestTake } from './request.js';
 import { resumeJobs } from './resume.js';
-import { resetGenerateJobs } from './state.js';
+import { generateUi, resetGenerateJobs } from './state.js';
 
 /** How often `generateWaiting` looks whether everything has ended, ms. */
 const SETTLE_MS = 250;
@@ -99,11 +99,14 @@ export const forgetTake = (takeKey) => lifecycle?.forget(takeKey);
 /**
  * Generate everything the document still waits for — also what failed or
  * was cancelled — and tell when the last of it has ended, one way or
- * another. What is connected is asked anew first.
+ * another. When something that waits cannot be made by what is known to be
+ * connected, the server is first asked what is connected now.
  * @returns {Promise<void>}
  */
 export async function generateWaiting() {
-  await checkConnected(true);
+  const { connected: known } = generateUi.get();
+  const blocked = (/** @type {any} */ need) => !makerFor(known, need.generate).available;
+  if (!known.known || generateNeeds(getDoc()).some(blocked)) await checkConnected(true);
   const running = lifecycle;
   running?.generate();
   await new Promise((resolve) => {

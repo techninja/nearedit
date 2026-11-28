@@ -188,7 +188,10 @@ describe('generate-inspector', () => {
       }),
     );
     await change('negative', 'people');
-    expect(clip().generate.settings).to.deep.equal({ steps: 30 });
+    await change('settings.sampler', 'ddim');
+    expect(clip().generate.settings).to.deep.equal({ steps: 30, sampler: 'ddim' });
+    await change('preset', 'still');
+    expect(clip().generate.preset).to.equal('still');
     expect(clip().generate.negative).to.equal('people');
     const before = clip().generate.seed;
     button('').closest('generate-inspector').querySelector('[aria-label="Another seed"]').click();

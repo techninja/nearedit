@@ -47,11 +47,9 @@ describe('speech-voice', () => {
 
   it('lists the voices by name and language, the usual one first', async () => {
     const { el, options } = await mount();
-    expect(options()).to.deep.equal([
-      'The usual voice — Heart',
-      'Heart — American English',
-      'George — British English',
-    ]);
+    expect(options()).to.deep.equal(['The usual voice — Heart', 'Heart', 'George']);
+    const groups = [...el.querySelectorAll('optgroup')].map((group) => group.label);
+    expect(groups).to.deep.equal(['American English', 'British English']);
     expect(el.querySelector('select').value).to.equal('');
     el.value = 'bm_george';
     await settle();
@@ -106,7 +104,14 @@ describe('speech-voice', () => {
     const { el, options } = await mount({ value: 'alloy' });
     expect(options()[1]).to.equal('alloy — not a voice of this engine');
     expect(el.querySelector('select').value).to.equal('alloy');
-    Object.assign(el, { voices: [], value: '', fallback: '' });
+    Object.assign(el, { voices: [], fallback: '' });
+    await settle();
+    expect(options()).to.deep.equal(
+      ['No voices', 'alloy'],
+      'without an engine the voice still shows',
+    );
+    expect(el.querySelector('select').value).to.equal('alloy');
+    el.value = '';
     await settle();
     expect(options()).to.deep.equal(['No voices']);
     expect([

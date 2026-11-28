@@ -50,7 +50,8 @@ export function resumePlan(jobs, needs) {
  * @returns {Promise<void>} Never rejects: a server that cannot be asked resumes nothing
  */
 export async function resumeJobs(projectId, follow) {
-  if (!projectId) return;
+  // A document in which nothing waits has nothing to pick up: the server is not asked.
+  if (!projectId || !generateNeeds(getDoc()).length) return;
   try {
     const jobs = await listJobs(projectId);
     const plan = resumePlan(jobs, generateNeeds(getDoc()));

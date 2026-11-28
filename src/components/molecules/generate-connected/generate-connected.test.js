@@ -51,7 +51,7 @@ describe('generate-connected', () => {
     expect(rows(el)).to.deep.equal([
       ['comfyui', 'true', 'makes pictures and video — ComfyUI 0.3 — a test card'],
       ['ollama', 'false', 'Ollama does not answer at http://127.0.0.1:11434'],
-      ['kokoro', 'true', '2 voices — Kokoro v1.0 on the processor'],
+      ['kokoro', 'true', '2 voices'],
     ]);
     expect(el.querySelector('.generate-connected-summary').textContent).to.equal(
       'Connected: ComfyUI, Kokoro (built in).',

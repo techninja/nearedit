@@ -197,11 +197,14 @@ describe('generate routes', () => {
       422,
       '“Still picture” makes a picture, not a video',
     );
+    // Narration has engines of its own (tests/speech/routes.test.js): here, none.
+    process.env.SPEECH_PROVIDER = 'none';
     await refused(
       { ...base, generate: { kind: 'speech', text: 'Hello' } },
-      422,
-      'Invalid generate.kind',
+      503,
+      'Speech is switched off (SPEECH_PROVIDER=none)',
     );
+    delete process.env.SPEECH_PROVIDER;
     delete process.env.COMFYUI_URL;
     const none = await post(base);
     assert.equal(none.status, 503);

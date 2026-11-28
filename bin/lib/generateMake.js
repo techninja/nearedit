@@ -3,7 +3,8 @@
  * document still lack, with the server's own pipeline, into
  * `.nearedit/generate/` beside the document. Loading the document
  * afterwards finds the files (`generateClips.js`). A clip that cannot be
- * generated gets its stand-in card instead, and the command says why.
+ * generated gets its stand-in instead — a card with the prompt, silence of
+ * the right length for narration — and the command says why.
  * @module bin/lib/generateMake
  */
 
@@ -77,7 +78,7 @@ export async function makeCommand(name, values, io) {
   const interrupt = () => stop.abort();
   process.once('SIGINT', interrupt).once('SIGTERM', interrupt);
   const seen = new Set();
-  let standins = 0;
+  let [standins, silent] = [0, 0];
   try {
     for (const need of loaded.ungenerated) {
       const { generate, width, height, fps, seconds } = need;
@@ -113,6 +114,7 @@ export async function makeCommand(name, values, io) {
         io.err(`cannot generate “${words}”: ${err.message}`);
       }
       standins++;
+      if (generate.kind === 'speech') silent++;
       if (need.card) await make(true);
     }
   } catch (err) {
@@ -122,7 +124,11 @@ export async function makeCommand(name, values, io) {
   } finally {
     process.off('SIGINT', interrupt).off('SIGTERM', interrupt);
   }
-  if (standins)
-    io.err(`${standins} generated clip(s) show a stand-in card: nothing was generated for them`);
+  if (standins > silent)
+    io.err(
+      `${standins - silent} generated clip(s) show a stand-in card: nothing was generated for them`,
+    );
+  if (silent)
+    io.err(`${silent} narration clip(s) are silent stand-ins: nothing was spoken for them`);
   return standins && !values.standins ? 1 : 0;
 }

@@ -9,6 +9,8 @@
  */
 
 import { define, html } from 'hybrids';
+import { generatedClips } from '#utils/edl/index.js';
+import { getDoc } from '#utils/editor/session.js';
 import { registerGenerateBadge } from '#utils/generateUi/badge.js';
 import { ensureConnected } from '#utils/generateUi/connected.js';
 import { startGenerating } from '#utils/generateUi/runtime.js';
@@ -32,8 +34,9 @@ function run(_host, _key, invalidate) {
     registerGenerateBadge(),
     generateUi.subscribe(() => invalidate()),
   ];
-  // The badge of a stand-in says whether anything could make it.
-  ensureConnected();
+  // The badge of a stand-in says whether anything could make it: asked only
+  // for a document that has generated clips.
+  if (generatedClips(getDoc()).length) ensureConnected();
   return () => {
     for (const stop of stops) stop();
   };

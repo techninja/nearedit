@@ -91,6 +91,22 @@ export const takesStart = (preset) =>
   Array.isArray(preset?.inputs) && preset.inputs.includes('start');
 
 /**
+ * The preset to name for a new clip that names none. The server would
+ * take the first usable one of the kind — which, for a clip, may be one
+ * that begins from a picture the clip does not have. So a new clip without
+ * a start picture names the first connected preset that needs none.
+ * @param {Connected} connected
+ * @param {string} kind
+ * @returns {string} A preset id; '' to let the server choose
+ */
+export function presetForNew(connected, kind) {
+  if (kind !== 'video') return '';
+  const usable = presetsOf(connected, kind).filter((preset) => preset.available);
+  const fromWords = usable.find((preset) => !takesStart(preset));
+  return fromWords && takesStart(usable[0]) ? fromWords.id : '';
+}
+
+/**
  * @param {Connected} connected
  * @returns {any} The first connected preset that turns a picture into a video; null for none
  */

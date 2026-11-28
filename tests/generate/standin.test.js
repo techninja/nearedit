@@ -79,7 +79,9 @@ describe('the stand-in card', () => {
       ['video', true, true],
     );
     assert.equal((await card({ kind: 'image', prompt: '' })).standIn, true, 'even before a prompt');
-    await assert.rejects(card({ kind: 'speech', text: 'Hello' }), { status: 422 });
+    // Narration stands in too — as silence, not as a card (tests/speech/maker.test.js).
+    const said = await card({ kind: 'speech', text: 'Hello' });
+    assert.deepEqual([said.kind, said.standIn, said.file.endsWith('.wav')], ['speech', true, true]);
   });
 
   it('shows the prompt: words on a dark ground, cut when there are too many', () => {

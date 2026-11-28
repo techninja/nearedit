@@ -9,7 +9,7 @@
  * @module utils/generateUi/badge
  */
 
-import { isGeneratedClip } from '#utils/edl/index.js';
+import { generateState, isGeneratedClip } from '#utils/edl/index.js';
 import { badgesChanged, registerClipBadge } from '#utils/timeline/badges.js';
 import { statusOf } from './clipStatus.js';
 import { generateUi } from './state.js';
@@ -36,8 +36,9 @@ export function generateBadge(clip, job, connected) {
     return { id: ID, text, tone: 'busy', title: status.text };
   }
   if (status.stage === 'failed') return { id: ID, text: 'Gen !', tone: 'warn', title };
-  if (status.stage === 'stale') return { id: ID, text: 'Out of date', tone: 'warn', title };
-  return { id: ID, text: 'Stand-in', tone: 'warn', title };
+  // Also after a cancelled request: the badge says what the clip plays.
+  const text = generateState(clip) === 'stale' ? 'Out of date' : 'Stand-in';
+  return { id: ID, text, tone: 'warn', title };
 }
 
 /**
