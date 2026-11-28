@@ -68,6 +68,8 @@ export function attachCredits(edl, items) {
   }
   if (!byFile.size) return edl;
   const attach = (/** @type {Clip} */ clip) =>
-    !clip.credit && byFile.has(clip.sourceFile) ? { ...clip, credit: byFile.get(clip.sourceFile) } : clip;
+    !clip.credit && byFile.has(clip.sourceFile)
+      ? { ...clip, credit: byFile.get(clip.sourceFile) }
+      : clip;
   return mapClips(edl, attach, true);
 }

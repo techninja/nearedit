@@ -495,3 +495,5 @@ height, frames, model }`, with `end = start + frames / fps`.
 `/kits`, `/kits/:id` and its `/files/:name`, `/projects/:id/kit` and its
 `/files/:name` — the library of brand kits, the kit a project uses and the
 effective kit the editor draws elements from: [BRAND-API.md](./BRAND-API.md).
+
+`/themes`, `/themes/:id` and its `/tokens`, `/themes/import` — the editor's colour themes, built in and in the library: [THEMES.md](./THEMES.md).

@@ -44,14 +44,17 @@ export function readColor(value) {
   const { colorSpace, components, alpha } = /** @type {Record<string, any>} */ (value);
   const convert = Object.hasOwn(TO_SRGB, colorSpace) ? TO_SRGB[colorSpace] : null;
   if (!convert) {
-    return bad(`has the colour space ${JSON.stringify(colorSpace)}, which the format does not have`);
+    return bad(
+      `has the colour space ${JSON.stringify(colorSpace)}, which the format does not have`,
+    );
   }
   const usable =
     Array.isArray(components) &&
     components.length === 3 &&
     components.every((c) => c === 'none' || Number.isFinite(c));
   if (!usable) return bad('needs three components, each a number or "none"');
-  const [r, g, b] = convert(components.map((c) => (c === 'none' ? 0 : c)));
+  const [c0, c1, c2] = components.map((c) => (c === 'none' ? 0 : c));
+  const [r, g, b] = convert([c0, c1, c2]);
   if (![r, g, b].every(Number.isFinite)) return bad('has components that are not a colour');
   const seeThrough = alpha !== undefined && alpha !== 1;
   return {

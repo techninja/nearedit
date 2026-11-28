@@ -9,6 +9,7 @@
 import { STANDARD_DEFAULTS } from '#utils/brand/kits/parts.js';
 import { defaultTokens } from '#utils/brand/tokens.js';
 import { bug, caption, lowerThird, quote, title } from './overlays.js';
+import { credits } from './credits.js';
 import { chapter, intro, outro, stinger } from './segments.js';
 
 export default {
@@ -26,6 +27,7 @@ export default {
     outro,
     bug,
     stinger,
+    credits,
   },
   defaults: STANDARD_DEFAULTS,
 };

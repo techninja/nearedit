@@ -1,7 +1,7 @@
 /**
  * The part of the EDL library's public surface that belongs to clips of a
  * special kind — web clips, music clips, brand elements — and to captions
- * and the person cutout.
+ * and the person cutout — and to the credits a timeline owes.
  * Re-exported whole by `index.js`; import from there.
  * @module utils/edl/kinds
  */
@@ -43,3 +43,9 @@ export { captionVoices, voiceFiles, voicesAt } from '#utils/captions/voices.js';
 // The person cutout: a clip's switch and settings, the file made for it, what is still to make
 export { attachCutout, canCutout, cutoutNeeds, setCutout } from './cutout.js';
 export { cutoutState } from '#utils/cutout/made.js';
+
+// Credits: what a clip owes for what it shows, and the end card that lists them (STOCK.md)
+export { attachCredits, setCredit } from './credit.js';
+export { CREDITS_ELEMENT, creditCards, insertCredits } from './creditsCard.js';
+export { credits, creditsStatement } from '#utils/stock/credits.js';
+export { creditsText } from '#utils/stock/creditsText.js';

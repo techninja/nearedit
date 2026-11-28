@@ -115,6 +115,11 @@ export function sourceOfItem(item, when = new Date()) {
  * @returns {string} '' when nothing of the id can name a file
  */
 export function stockName(provider, id) {
-  const safe = String(id).replace(ID_SAFE, '_').replace(/^[._]+/, '').slice(0, 120);
-  return providerId(provider) && safe ? `${providerId(provider).replace(ID_SAFE, '_')}-${safe}` : '';
+  const safe = String(id)
+    .replace(ID_SAFE, '_')
+    .replace(/^[._]+/, '')
+    .slice(0, 120);
+  return providerId(provider) && safe
+    ? `${providerId(provider).replace(ID_SAFE, '_')}-${safe}`
+    : '';
 }

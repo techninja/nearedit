@@ -61,7 +61,9 @@ export function openTheme(id) {
   const hit = cache.get(name);
   if (hit?.stamp === file.stamp) return hit.opened;
   /** @type {Problem[]} */
-  const unread = file.problem ? [{ path: '', message: `The file ${file.problem}`, level: 'error' }] : [];
+  const unread = file.problem
+    ? [{ path: '', message: `The file ${file.problem}`, level: 'error' }]
+    : [];
   const opened = openTokens(name, file.doc, unread);
   cache.set(name, { stamp: file.stamp, opened });
   return opened;

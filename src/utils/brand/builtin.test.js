@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { FONT_FAMILIES } from '#utils/compose/fonts.js';
 import {
   BUILTIN_KITS,
+  LIMITS,
   STANDARD_DEFAULTS,
   STANDARD_ELEMENTS,
   TOKEN_SCHEMA,
@@ -55,6 +56,7 @@ describe('the built-in kits', () => {
         'outro',
         'bug',
         'stinger',
+        'credits',
       ],
     ]);
   });
@@ -95,13 +97,16 @@ describe('the built-in kits', () => {
         assert.deepEqual(slots('intro'), ['title', 'subtitle']);
         assert.deepEqual(slots('outro'), ['title', 'text']);
         assert.deepEqual([slots('bug'), slots('stinger')], [[], []]);
+        // The tenth: a heading, one slot a credit, a note (STOCK.md § Where the credits go).
+        assert.deepEqual(slots('credits'), ['title', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'note']);
+        assert.ok(slots('credits').length <= LIMITS.slots);
         const kinds = Object.fromEntries(
           STANDARD_ELEMENTS.map((name) => [name, kit.elements[name].kind]),
         );
         assert.deepEqual(kinds, {
           ...{ 'lower-third': 'overlay', title: 'overlay', caption: 'overlay', quote: 'overlay' },
           ...{ chapter: 'segment', intro: 'segment', outro: 'segment', bug: 'overlay' },
-          stinger: 'transition',
+          ...{ stinger: 'transition', credits: 'segment' },
         });
         assert.ok(kit.elements.stinger.cover > 0 && kit.elements.stinger.cover < 1);
       });
@@ -124,6 +129,29 @@ describe('the built-in kits', () => {
             });
             assert.ok(clips.length > 0, `${name} draws in a ${format} frame`);
             assert.deepEqual(warnings, [], `${name} ${format}`);
+          }
+        }
+      });
+
+      it('lists six credits on its credits card without a warning, in every format', () => {
+        const design = resolveElement(kit, 'credits');
+        const row = '“A picture with quite a long title” by A. Person\nCC BY-SA 4.0 — commons.wikimedia.org';
+        const slots = { title: 'Credits', note: 'Links in the description' };
+        for (let n = 1; n <= 6; n++) slots[`c${n}`] = row;
+        for (const [format, [width, height]] of Object.entries(FRAMES)) {
+          const warnings = [];
+          const clips = expandElement(design, slots, {
+            ...{ duration: 9.7, frame: { width, height } },
+            warn: (message) => warnings.push(message),
+          });
+          const shown = clips.filter((clip) => clip.text?.content);
+          assert.equal(shown.length, 8, `${format}: a heading, six credits and a note`);
+          assert.deepEqual(warnings, [], format);
+          // Every credit is whole — nothing cut with an ellipsis — and not set tiny.
+          for (const clip of shown.slice(1, 7)) {
+            assert.doesNotMatch(clip.text.content, /…/, format);
+            assert.match(clip.text.content.replace(/\n/g, ' '), /commons\.wikimedia\.org$/, format);
+            assert.ok(clip.text.fontSize >= 0.024 * Math.min(width, height), `${format}: ${clip.text.fontSize}px`);
           }
         }
       });

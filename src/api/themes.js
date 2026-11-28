@@ -12,7 +12,8 @@ import { printTokens } from '#utils/theme/tokens/print.js';
 import { errorHandler } from './lib/httpErrors.js';
 import { themeErrors } from './themes/errors.js';
 import { deleteTheme, getTheme, listThemes } from './themes/library.js';
-import { importTheme, putTheme } from './themes/write.js';
+import { importTheme } from './themes/import.js';
+import { putTheme } from './themes/write.js';
 
 export const themesRouter = Router();
 

@@ -16,7 +16,8 @@ export const MAX_HOPS = 16;
  * @returns {boolean} True for a token: an object with a `$value` or a `$ref`
  */
 export const isToken = (node) =>
-  isPlainObject(node) && ('$value' in /** @type {object} */ (node) || '$ref' in /** @type {object} */ (node));
+  isPlainObject(node) &&
+  ('$value' in /** @type {object} */ (node) || '$ref' in /** @type {object} */ (node));
 
 /**
  * The segments a reference names.
@@ -45,7 +46,11 @@ export function at(root, segments) {
   for (const segment of segments) {
     const index = Array.isArray(node) && /^\d+$/.test(segment) ? Number(segment) : segment;
     const inside = Array.isArray(node) || isPlainObject(node);
-    if (!inside || !isSafeKey(String(index)) || !Object.hasOwn(/** @type {object} */ (node), index)) {
+    if (
+      !inside ||
+      !isSafeKey(String(index)) ||
+      !Object.hasOwn(/** @type {object} */ (node), index)
+    ) {
       return undefined;
     }
     node = /** @type {any} */ (node)[index];

@@ -94,7 +94,7 @@ describe('nearedit kit', () => {
     );
     assert.equal(report.tokens.color.primary, '#e11d48');
     assert.deepEqual(report.own.color, { accent: '#f59e0b' });
-    assert.equal(report.elements.length, 10);
+    assert.equal(report.elements.length, 11);
     assert.deepEqual(report.elements.at(-1).slots, [
       { name: 'text', label: 'text', optional: false },
     ]);

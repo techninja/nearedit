@@ -28,7 +28,8 @@ export function themeVariables(theme) {
   /** @type {Record<string, string>} */
   const variables = {};
   for (const role of ROLES) variables[role.token] = theme.roles[role.id];
-  for (const derived of DERIVED) variables[derived.token] = derived.value(theme.roles, theme.scheme);
+  for (const derived of DERIVED)
+    variables[derived.token] = derived.value(theme.roles, theme.scheme);
   return variables;
 }
 
@@ -49,6 +50,8 @@ function shortHex(value) {
  * @returns {string}
  */
 export function themeRule(variables, selector) {
-  const lines = Object.entries(variables).map(([token, value]) => `  ${token}: ${shortHex(value)};`);
+  const lines = Object.entries(variables).map(
+    ([token, value]) => `  ${token}: ${shortHex(value)};`,
+  );
   return `${selector} {\n${lines.join('\n')}\n}\n`;
 }

@@ -81,7 +81,8 @@ export function fromDesignTokens(doc) {
   }
   if (strangers.length) {
     const named = strangers.slice(0, MAX_STRANGERS).join(', ');
-    const more = strangers.length > MAX_STRANGERS ? ` and ${strangers.length - MAX_STRANGERS} more` : '';
+    const more =
+      strangers.length > MAX_STRANGERS ? ` and ${strangers.length - MAX_STRANGERS} more` : '';
     const message = `${named}${more}: not a role of a theme, left as it is`;
     problems.push({ path: '', message, level: 'warning' });
   }

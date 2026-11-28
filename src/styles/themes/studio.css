@@ -46,6 +46,7 @@
   --shadow-md: 0 4px 6px rgb(0 0 0 / 40%);
   --color-loop: rgb(122 178 255 / 20%);
   --color-focus-halo: rgb(122 178 255 / 25%);
+  --color-on-warning: #000;
   --color-clip-shade: rgb(255 255 255 / 65%);
   --color-clip-text-inverse: #fff;
 }

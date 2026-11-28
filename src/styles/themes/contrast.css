@@ -23,7 +23,7 @@
   --color-timeline-grid: #5a5a5a;
   --color-playhead: #ff5a5a;
   --color-cursor: #fff;
-  --color-selection: #f59e0b;
+  --color-selection: #ffe14d;
   --color-snap: #06b6d4;
   --color-marker: #f97316;
   --color-clip-video: #60a5fa;
@@ -46,6 +46,7 @@
   --shadow-md: 0 4px 6px rgb(0 0 0 / 40%);
   --color-loop: rgb(255 214 10 / 20%);
   --color-focus-halo: rgb(255 214 10 / 25%);
+  --color-on-warning: #000;
   --color-clip-shade: rgb(255 255 255 / 65%);
   --color-clip-text-inverse: #fff;
 }

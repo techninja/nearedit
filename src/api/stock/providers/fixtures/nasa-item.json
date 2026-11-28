@@ -1,0 +1,73 @@
+{
+  "collection": {
+    "version": "1.1",
+    "href": "http://images-api.nasa.gov/search?nasa_id=ED04-0056-046&media_type=image",
+    "items": [
+      {
+        "href": "https://images-assets.nasa.gov/image/ED04-0056-046/collection.json",
+        "data": [
+          {
+            "center": "AFRC",
+            "date_created": "2004-03-04T00:00:00Z",
+            "description": "A butterfly photographed in the La Selva region of the Costa Rican rain forest as part of NASA's AirSAR 2004 Mesoamerica campaign. AirSAR 2004 Mesoamerica is a three-week expedition by an international team of scientists that will use an all-weather imaging tool, called the Airborne Synthetic Apertu",
+            "keywords": [
+              "DC-8",
+              "Airborne Science",
+              "AirSAR"
+            ],
+            "location": "AFRC",
+            "media_type": "image",
+            "nasa_id": "ED04-0056-046",
+            "photographer": "NASA/Jim Ross",
+            "title": "A butterfly photographed in the La Selva region of the Costa Rican rain forest as part of NASA's AirSAR 2004 Mesoamerica campaign"
+          }
+        ],
+        "links": [
+          {
+            "href": "https://images-assets.nasa.gov/image/ED04-0056-046/ED04-0056-046~medium.jpg",
+            "rel": "alternate",
+            "render": "image",
+            "width": 1280,
+            "size": 90000,
+            "height": 845
+          },
+          {
+            "href": "https://images-assets.nasa.gov/image/ED04-0056-046/ED04-0056-046~small.jpg",
+            "rel": "alternate",
+            "render": "image",
+            "width": 640,
+            "size": 27000,
+            "height": 422
+          },
+          {
+            "href": "https://images-assets.nasa.gov/image/ED04-0056-046/ED04-0056-046~thumb.jpg",
+            "rel": "preview",
+            "render": "image",
+            "width": 640,
+            "size": 27000,
+            "height": 422
+          },
+          {
+            "href": "https://images-assets.nasa.gov/image/ED04-0056-046/ED04-0056-046~large.jpg",
+            "rel": "alternate",
+            "render": "image",
+            "width": 1920,
+            "size": 208000,
+            "height": 1268
+          },
+          {
+            "href": "https://images-assets.nasa.gov/image/ED04-0056-046/ED04-0056-046~orig.jpg",
+            "rel": "canonical",
+            "render": "image",
+            "height": 1982,
+            "width": 3000,
+            "size": 4600000
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "total_hits": 1
+    }
+  }
+}

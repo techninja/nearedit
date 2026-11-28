@@ -70,7 +70,8 @@ export function effectiveTheme(theme, find = builtinTheme) {
   /** @type {Record<string, string>} */
   const given = Object.assign({}, ...chain.map((link) => link.roles).reverse());
   const stated = chain.find((link) => link.scheme)?.scheme;
-  if (!stated) problems.push({ path: 'scheme', message: 'is required: light or dark', level: 'error' });
+  if (!stated)
+    problems.push({ path: 'scheme', message: 'is required: light or dark', level: 'error' });
   for (const id of REQUIRED_ROLES) {
     if (!given[id]) problems.push({ path: `roles.${id}`, message: 'is required', level: 'error' });
   }

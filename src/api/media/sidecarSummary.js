@@ -8,6 +8,7 @@
  */
 
 import { statSync } from 'node:fs';
+import { cleanSource } from '#utils/stock/item.js';
 import { INDEX_VERSION, isStale, readSidecarRaw, sidecarPath } from '../lib/sidecar.js';
 
 /**
@@ -25,7 +26,10 @@ import { INDEX_VERSION, isStale, readSidecarRaw, sidecarPath } from '../lib/side
  */
 
 const MAX_ENTRIES = 50_000;
-/** @type {Map<string, { key: string, summary: SidecarSummary|null }>} */
+/**
+ * @type {Map<string, { key: string, summary: SidecarSummary|null,
+ *   source: import('#utils/stock/item.js').Source|null }>}
+ */
 const cache = new Map();
 
 /** @param {unknown} value @returns {number|null} */
@@ -84,7 +88,20 @@ export function sidecarSummary(mediaPath, mediaStat) {
   const raw = readSidecarRaw(mediaPath);
   const summary = raw && !isStale(mediaPath, raw) ? summarize(raw) : null;
   cache.delete(file);
-  cache.set(file, { key, summary });
+  // Where the file came from is kept whatever the sidecar's age (lib/sidecar.js).
+  cache.set(file, { key, summary, source: cleanSource(raw?.source) });
   if (cache.size > MAX_ENTRIES) cache.delete(cache.keys().next().value);
   return summary;
+}
+
+/**
+ * Where a media file came from, as its sidecar says — read with the summary,
+ * so a listing opens every sidecar once.
+ * @param {string} mediaPath
+ * @param {{ mtimeMs: number }} mediaStat - Stat of the media file
+ * @returns {import('#utils/stock/item.js').Source|null} null when nothing is known
+ */
+export function sidecarSource(mediaPath, mediaStat) {
+  sidecarSummary(mediaPath, mediaStat);
+  return cache.get(sidecarPath(mediaPath))?.source || null;
 }

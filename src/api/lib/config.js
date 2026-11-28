@@ -45,6 +45,8 @@ function pathList(raw) {
  *     musicConcurrency: number, cutoutConcurrency: number },
  *   web: { browser: string, allow: string, noSandbox: boolean },
  *   cutout: { python: string, model: string, command: string },
+ *   stock: { userAgent: string, unsplashKey: string, unsplashApp: string, pexelsKey: string,
+ *     proxy: string, noProxy: string },
  * }}
  */
 export function getConfig() {
@@ -114,6 +116,15 @@ export function getConfig() {
       python: env.CUTOUT_PYTHON || env.FASTER_WHISPER_PYTHON || 'python3',
       model: env.CUTOUT_MODEL || '',
       command: env.CUTOUT_COMMAND || '',
+    },
+    // Found pictures: how NearEdit names itself to providers, and the user's own keys (STOCK.md)
+    stock: {
+      userAgent: env.STOCK_USER_AGENT || '',
+      unsplashKey: env.UNSPLASH_ACCESS_KEY || '',
+      unsplashApp: env.UNSPLASH_APP_NAME || 'nearedit',
+      pexelsKey: env.PEXELS_API_KEY || '',
+      proxy: env.HTTPS_PROXY || env.https_proxy || '',
+      noProxy: env.NO_PROXY || env.no_proxy || '',
     },
   };
 }

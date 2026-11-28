@@ -5,9 +5,10 @@
  * `dark`, which older versions stored, mean the system's two themes.
  *
  * `pickTheme` and `paintTheme` use nothing outside themselves:
- * `scripts/build-themes.js` writes their source into the script the page
- * runs before it first paints (`boot.js`), so the page and the app decide
- * by the same code. Keep their lines under 98 characters.
+ * `scripts/build-themes.js` writes their source into the script at the top
+ * of the page (`src/index.html`), which runs before anything is painted —
+ * so the page and the app decide by the same code. Keep their lines under
+ * 90 characters: they are indented there.
  * Contract: docs/app-spec/THEMES.md § How the page chooses.
  * @module utils/theme/preference
  */
@@ -55,14 +56,14 @@ export const STORED = Object.freeze({ state: 'nearedit_appState', theme: 'neared
  */
 export function pickTheme(preference, system, table, cached) {
   const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-  const old = preference === 'light' || preference === 'dark' ? table.system[preference] : '';
-  const wanted = old || preference;
+  const old = preference === 'light' || preference === 'dark';
+  const wanted = old ? table.system[preference] : preference;
   if (typeof wanted === 'string' && has(table.schemes, wanted)) {
     return { id: wanted, scheme: table.schemes[wanted], variables: null };
   }
-  const kept = cached && typeof cached === 'object' && cached.id === wanted ? cached : null;
-  const usable = kept && typeof kept.variables === 'object' && kept.variables !== null;
-  if (usable && (kept.scheme === 'light' || kept.scheme === 'dark')) {
+  const kept = cached && typeof cached === 'object' ? cached : {};
+  const custom = kept.variables && typeof kept.variables === 'object';
+  if (kept.id === wanted && custom && (kept.scheme === 'light' || kept.scheme === 'dark')) {
     return { id: kept.id, scheme: kept.scheme, variables: kept.variables };
   }
   const look = system.contrast ? 'contrast' : system.dark ? 'dark' : 'light';
@@ -71,9 +72,11 @@ export function pickTheme(preference, system, table, cached) {
 }
 
 /**
- * Put a theme on the page: its id and scheme on the root element, and — for
- * a theme whose stylesheet is not in the page — its custom properties on
- * the root element's own style. What an earlier theme set there is removed.
+ * Put a theme on the page: its id and scheme on the root element, with the
+ * CSS `color-scheme` (so native controls, and the empty page before any
+ * stylesheet has loaded, are light or dark with it), and — for a theme
+ * whose stylesheet is not in the page — its custom properties on the root
+ * element's own style. What an earlier theme set there is removed.
  * @param {HTMLElement} root - The document's root element
  * @param {ShownTheme} shown
  */
@@ -83,13 +86,17 @@ export function paintTheme(root, shown) {
     if (/^--(color|shadow)-/.test(style.item(i))) style.removeProperty(style.item(i));
   }
   const variables = shown.variables || {};
+  // A colour (#rrggbb, rgb(r g b / a%)) or a shadow that ends in one: nothing that loads.
+  const colour = /^(#[0-9a-f]{3,8}|[0-9. px-]*rgb\([0-9 .,/%]+\))$/i;
   for (const name of Object.keys(variables)) {
-    const value = variables[name];
-    const safe = typeof value === 'string' && /^[#a-z0-9 .,%()/-]{1,80}$/i.test(value);
-    if (safe && /^--(color|shadow)-[a-z0-9-]+$/.test(name)) style.setProperty(name, value);
+    const safe = colour.test(String(variables[name]));
+    if (safe && /^--(color|shadow)-[a-z0-9-]+$/.test(name)) {
+      style.setProperty(name, variables[name]);
+    }
   }
-  if (root.getAttribute('data-theme') !== shown.id) root.setAttribute('data-theme', shown.id);
-  if (root.getAttribute('data-scheme') !== shown.scheme) {
-    root.setAttribute('data-scheme', shown.scheme);
+  style.setProperty('color-scheme', shown.scheme);
+  const marks = { 'data-theme': shown.id, 'data-scheme': shown.scheme };
+  for (const name of Object.keys(marks)) {
+    if (root.getAttribute(name) !== marks[name]) root.setAttribute(name, marks[name]);
   }
 }

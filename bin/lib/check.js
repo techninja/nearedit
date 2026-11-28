@@ -1,14 +1,17 @@
 /**
  * The full check of a document before the command line does anything with
  * it: load it (`document.js`), probe its media, validate it against the
- * schema and its invariants, and make sure there is something to render.
+ * schema and its invariants, say what its clips owe a credit for, and make
+ * sure there is something to render.
  * @module bin/lib/check
  */
 
 import { validateEdl } from '#utils/edl/validate.js';
+import { readSource } from '../../src/api/lib/sidecar.js';
 import { prepareRender } from '../../src/api/render/prepare.js';
 import { renderSegments } from '../../src/api/render/segments.js';
 import { wordFindings } from './captionsCheck.js';
+import { creditFindings } from './creditsCheck.js';
 import { byLevel, loadDocument } from './document.js';
 
 /**
@@ -37,6 +40,9 @@ export async function checkDocument(path, options = {}) {
   let prepared = { probes: {}, capabilities: {}, words: {} };
   /** @type {ReturnType<typeof renderSegments>} */
   let segments = [];
+  // What the clips owe for what they show: only sidecars of media the document may read are opened.
+  const allowed = new Set(loaded.media);
+  findings.push(...creditFindings(edl, (file) => (allowed.has(file) ? readSource(file) : null)));
   // Nothing is probed while a path is missing or not allowed.
   if (!byLevel(findings).errors.length) {
     try {

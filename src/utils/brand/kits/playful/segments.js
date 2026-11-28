@@ -18,7 +18,7 @@ const letters = (/** @type {number} */ delay, duration = 0.7) => ({
 });
 
 /** The ground of every segment: paper, with dots drifting across it. */
-const ground = [
+export const ground = [
   { id: 'paper', type: 'shape', around: 'frame', fill: C.background },
   {
     ...{ id: 'dots', type: 'generator', generator: 'pattern' },

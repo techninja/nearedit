@@ -74,6 +74,12 @@ export const DERIVED = Object.freeze([
     value: (roles) => translucent(roles.focus, 25),
   },
   {
+    token: '--color-on-warning',
+    label: 'Letters on the warning colour',
+    rule: 'On a badge or a mark filled with the warning colour: black or white, whichever reads on it',
+    value: (roles) => readableOn(roles.warning),
+  },
+  {
     token: '--color-clip-shade',
     label: 'Badge on a clip',
     rule: 'The pill under a badge drawn in the clip label colour: black at 55% under light labels, white at 65% under dark ones',

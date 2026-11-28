@@ -1,7 +1,8 @@
 /**
  * Finished renders on disk: `<rendersDir>/<name>.mp4` with a small
  * `<name>.mp4.json` record beside it — and, when the render was asked for
- * subtitles, `<name>.srt` or `<name>.vtt`. Names taken from a request are
+ * them, its subtitles (`<name>.srt` or `.vtt`) and its credits
+ * (`<name>.credits.txt` or `.md`). Names taken from a request are
  * always reduced to a plain file name inside the renders directory.
  * @module api/render/store
  */
@@ -11,11 +12,11 @@ import { basename, join } from 'node:path';
 import { getConfig } from '../lib/config.js';
 import { readJson, writeJsonAtomic } from '../lib/registry.js';
 import { RenderError } from './errors.js';
-import { SUBTITLE_FORMATS, subtitleName } from './subtitles.js';
+import { BESIDE_ENDINGS, besidePaths, dropMissing } from './beside.js';
 
 const EXT = '.mp4';
-/** What a render name may end in: the video, or the subtitle file saved beside it. */
-const SERVED = [EXT, ...SUBTITLE_FORMATS.map((format) => `.${format}`)];
+/** What a render name may end in: the video, or a file saved beside it. */
+const SERVED = [EXT, ...BESIDE_ENDINGS];
 
 /** @returns {string} The renders directory (created on demand). */
 export function rendersDir() {
@@ -60,8 +61,8 @@ export function uniqueName(file) {
 }
 
 /**
- * True for a plain `.mp4` file name — or that of a subtitle file beside
- * one: no directories, not hidden.
+ * True for a plain `.mp4` file name — or that of a subtitle or credits
+ * file beside one: no directories, not hidden.
  * @param {unknown} name
  * @returns {boolean}
  */
@@ -98,7 +99,7 @@ export function writeRecord(file, meta) {
  * List finished renders, newest first.
  * @param {string} [projectId] - Only renders of this project
  * @returns {object[]} `{ file, url, size, createdAt, projectId, adaptationId, …,
- *   subtitles?, subtitlesUrl? }`
+ *   subtitles?, subtitlesUrl?, credits?, creditsUrl? }`
  */
 export function listRenders(projectId) {
   const dir = rendersDir();
@@ -110,11 +111,8 @@ export function listRenders(projectId) {
     /** @type {any} */
     const record = readJson(join(dir, `${file}.json`), {});
     if (projectId && record.projectId !== projectId) continue;
-    // A subtitle file that was deleted on its own is no longer part of the render.
-    if (record.subtitles && !resolveRender(record.subtitles)) {
-      delete record.subtitles;
-      delete record.subtitlesUrl;
-    }
+    // A file beside the video that was deleted on its own is no longer part of the render.
+    dropMissing(record, (name) => resolveRender(name) !== null);
     renders.push({
       projectId: '',
       adaptationId: '',
@@ -127,8 +125,8 @@ export function listRenders(projectId) {
 }
 
 /**
- * Delete a render with its record and its subtitle files — or, named by
- * itself, one subtitle file.
+ * Delete a render with its record and the files beside it — or, named by
+ * itself, one subtitle or credits file.
  * @param {unknown} name
  * @returns {boolean} false when there is no such render
  */
@@ -138,6 +136,6 @@ export function deleteRender(name) {
   rmSync(path, { force: true });
   if (!path.toLowerCase().endsWith(EXT)) return true;
   rmSync(`${path}.json`, { force: true });
-  for (const format of SUBTITLE_FORMATS) rmSync(subtitleName(path, format), { force: true });
+  for (const beside of besidePaths(path)) rmSync(beside, { force: true });
   return true;
 }

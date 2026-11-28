@@ -4,6 +4,7 @@
  */
 
 import { CAPTIONS_OVERVIEW, CAPTIONS_USAGE } from './captionsHelp.js';
+import { CREDITS_OVERVIEW, CREDITS_USAGE } from './creditsHelp.js';
 import { CUTOUT_OVERVIEW, CUTOUT_USAGE } from './cutoutHelp.js';
 import { KIT_OVERVIEW, KIT_USAGE } from './kitHelp.js';
 
@@ -11,6 +12,7 @@ export const COMMANDS = [
   ...['render', 'frame', 'validate', 'record', 'music', 'catalog'],
   ...['captions'],
   ...['cutout'],
+  ...['credits'],
   ...['restyle', 'kit', 'help'],
 ];
 
@@ -85,6 +87,7 @@ const USAGE = {
   --json                The same as one JSON object`,
   ...CAPTIONS_USAGE,
   ...CUTOUT_USAGE,
+  ...CREDITS_USAGE,
   ...KIT_USAGE,
   help: `nearedit help [command]
 
@@ -101,6 +104,7 @@ const OVERVIEW = `nearedit — author and render NearEdit timelines without the 
   nearedit catalog  [--json]
 ${CAPTIONS_OVERVIEW}
 ${CUTOUT_OVERVIEW}
+${CREDITS_OVERVIEW}
 ${KIT_OVERVIEW}
   nearedit help     [command]
 

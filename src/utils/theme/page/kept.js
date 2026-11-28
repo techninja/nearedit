@@ -60,14 +60,16 @@ export function forgetKept(id) {
  * have it at all, or to learn that it changed since the browser kept it.
  * @param {string} id
  * @returns {Promise<void>|null} null when it was read already. The promise
- *   settles when the theme is kept, or could not be read (a theme that is
- *   gone is forgotten; any other failure leaves what is kept)
+ *   settles when the theme is kept, or could not be read: a theme that is
+ *   gone is no longer kept (and not asked for again until the page is
+ *   loaded anew or `forgetKept` is called); any other failure leaves what
+ *   is kept
  */
 export function refreshKept(id) {
   if (fresh.has(id)) return null;
   fresh.add(id);
   return api(`/themes/${encodeURIComponent(id)}`).then(keepTheme, (err) => {
-    if (err?.status === 404) forgetKept(id);
+    if (err?.status === 404 && keptTheme().id === id) writeStored(STORED.theme, {});
     console.warn(`[theme] could not read the theme "${id}":`, err.message);
   });
 }

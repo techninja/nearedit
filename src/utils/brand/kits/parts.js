@@ -6,6 +6,8 @@
  * @module utils/brand/kits/parts
  */
 
+import { CREDITS_HEAD } from './creditsHead.js';
+
 /** @type {(name: string) => string} A slot reference. */
 export const slot = (name) => `{slot.${name}}`;
 
@@ -117,6 +119,7 @@ const HEADS = {
     cover: 0.5,
     slots: {},
   },
+  credits: CREDITS_HEAD,
 };
 
 /** The ids of the standard elements. */
@@ -133,6 +136,7 @@ export const STANDARD_DEFAULTS = Object.freeze({
   outro: 'outro',
   bug: 'bug',
   transition: 'stinger',
+  credits: 'credits',
 });
 
 /**

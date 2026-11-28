@@ -96,7 +96,10 @@ export function writeThemeFile(id, text) {
   const dir = getConfig().themesDir;
   const folder = lookAt(dir);
   if (folder && !folder.isDirectory()) {
-    throw new HttpError(409, 'The theme library is a link or a file: the server does not write there');
+    throw new HttpError(
+      409,
+      'The theme library is a link or a file: the server does not write there',
+    );
   }
   if (!folder) mkdirSync(dir, { recursive: true });
   const file = themeFile(id);

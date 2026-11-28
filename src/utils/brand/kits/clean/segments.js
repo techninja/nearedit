@@ -11,7 +11,7 @@ import { C, F, T, element, slot } from '#utils/brand/kits/parts.js';
 const leave = { motion: 'fade', duration: 0.4 };
 
 /** The ground of every segment: a soft light on the background colour. */
-const ground = {
+export const ground = {
   ...{ id: 'ground', type: 'generator', generator: 'gradient' },
   params: { kind: 'radial', stops: 2, color1: C.surface, color2: C.background, size: 1.1 },
   animate: { 'center.x': [0.42, 0.58], 'center.y': [0.44, 0.52] },

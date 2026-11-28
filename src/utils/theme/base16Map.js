@@ -60,7 +60,11 @@ export function fromBase16(scheme) {
   if (worstContrast(b[5], [b[2]]) >= TEXT_CONTRAST) roles.surface3 = b[2];
   for (const ink of INKS) {
     for (const rule of CONTRAST_RULES.filter((entry) => entry.ink === ink)) {
-      settle(ink, rule.grounds.map((ground) => all()[ground]), rule.least);
+      settle(
+        ink,
+        rule.grounds.map((ground) => all()[ground]),
+        rule.least,
+      );
     }
   }
   const { bg, surface, surface2, ruler } = all();

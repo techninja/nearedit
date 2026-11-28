@@ -90,7 +90,12 @@ const KINDS = [
   ['audio', '#10b981', 'Audio clips', 'Sound: the audio of a video, a recording, a tone'],
   ['image', '#f59e0b', 'Picture clips', 'Still pictures'],
   ['title', '#a855f7', 'Text clips', 'Titles and other text'],
-  ['generator', '#ec4899', 'Generator clips', 'Gradients, shapes, particles: what the editor draws'],
+  [
+    'generator',
+    '#ec4899',
+    'Generator clips',
+    'Gradients, shapes, particles: what the editor draws',
+  ],
   ['web', '#0891b2', 'Web clips', 'Recordings of a web page'],
   ['music', '#818cf8', 'Music clips', 'Music written in the editor; the notes of its piano roll'],
   ['element', '#7fb5ad', 'Brand elements', 'Lower thirds, intros, the logo bug'],

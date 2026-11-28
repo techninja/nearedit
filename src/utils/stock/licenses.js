@@ -24,8 +24,18 @@
 
 const CC = /^cc-(by(?:-nc)?(?:-sa|-nd)?)-(1\.0|2\.0|2\.1|2\.5|3\.0|4\.0)(?:-([a-z]{2,6}))?$/;
 const CC_HOME = 'https://creativecommons.org';
-const NOTHING = { attribution: false, shareAlike: false, nonCommercial: false, noDerivatives: false };
-const EVERYTHING = { attribution: true, shareAlike: true, nonCommercial: true, noDerivatives: true };
+const NOTHING = {
+  attribution: false,
+  shareAlike: false,
+  nonCommercial: false,
+  noDerivatives: false,
+};
+const EVERYTHING = {
+  attribution: true,
+  shareAlike: true,
+  nonCommercial: true,
+  noDerivatives: true,
+};
 
 /** @type {Record<string, Partial<LicenseFacts>>} */
 const NAMED = {
@@ -67,9 +77,10 @@ export function ccLicenseId(kind, version, port) {
  */
 export function licenseFromUrl(url) {
   const text = typeof url === 'string' ? url.toLowerCase() : '';
-  const found = /creativecommons\.org\/(licenses|publicdomain)\/([a-z-]+)\/(\d\.\d)(?:\/([a-z]{2,6}))?/.exec(
-    text,
-  );
+  const found =
+    /creativecommons\.org\/(licenses|publicdomain)\/([a-z-]+)\/(\d\.\d)(?:\/([a-z]{2,6}))?/.exec(
+      text,
+    );
   if (!found) return '';
   if (found[1] === 'publicdomain') return { zero: 'cc0-1.0', mark: 'pdm-1.0' }[found[2]] || '';
   const id = ccLicenseId(found[2], found[3], found[4]);
@@ -103,50 +114,4 @@ export function licenseFacts(id) {
   }
   const note = 'NearEdit does not know this licence: read its terms before using the picture.';
   return { id: key, known: false, name: key || 'Unknown licence', url: '', note, ...EVERYTHING };
-}
-
-/**
- * What a search may be widened by. By default it offers only what may be
- * used in a video that is edited and may earn money.
- * @typedef {Object} Offer
- * @property {boolean} [shareAlike] - Also CC BY-SA: the video then carries that licence
- * @property {boolean} [nonCommercial] - Also non-commercial licences
- */
-
-/**
- * Read `licenses=` of a search: `sa`, `nc`, both, or nothing.
- * @param {unknown} text - `sa,nc`; `share-alike` and `non-commercial` are read too
- * @returns {Required<Offer>}
- */
-export function readOffer(text) {
-  const words = String(typeof text === 'string' ? text : '')
-    .toLowerCase()
-    .split(/[\s,]+/);
-  const has = (/** @type {string[]} */ ...names) => names.some((name) => words.includes(name));
-  return { shareAlike: has('sa', 'share-alike'), nonCommercial: has('nc', 'non-commercial') };
-}
-
-/**
- * Whether a picture under this licence may be shown in a search. A licence
- * that forbids changes never is — cropping and moving over a picture
- * changes it — and neither is one NearEdit cannot read.
- * @param {unknown} id
- * @param {Offer} [offer]
- * @returns {boolean}
- */
-export function mayOffer(id, offer = {}) {
-  const facts = licenseFacts(id);
-  if (!facts.known || facts.noDerivatives) return false;
-  if (facts.shareAlike && !offer.shareAlike) return false;
-  return !facts.nonCommercial || offer.nonCommercial === true;
-}
-
-/**
- * The Creative Commons licences a search offers, as a provider's filter
- * wants them.
- * @param {Offer} [offer]
- * @returns {string[]} `['by']`, with `by-sa`, `by-nc`, `by-nc-sa` when switched in
- */
-export function ccKindsOffered(offer = {}) {
-  return ['by', 'by-sa', 'by-nc', 'by-nc-sa'].filter((kind) => mayOffer(`cc-${kind}-4.0`, offer));
 }

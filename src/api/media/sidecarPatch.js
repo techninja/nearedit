@@ -5,6 +5,7 @@
  * @module api/media/sidecarPatch
  */
 
+import { cleanSource } from '#utils/stock/item.js';
 import { HttpError, assertValid } from '../lib/httpErrors.js';
 
 /** @param {unknown} value @returns {boolean} */
@@ -48,6 +49,11 @@ const RULES = {
     test: (v) => Array.isArray(v) && v.every(isSpan),
     expects: 'an array of { start, end }',
   },
+  // Where the file came from, written by hand for a file NearEdit did not fetch (STOCK.md).
+  source: {
+    test: (v) => cleanSource(v) !== null,
+    expects: 'an object that names a title, a creator, a licence or a page',
+  },
 };
 
 /**
@@ -66,7 +72,7 @@ export function cleanSidecarPatch(body) {
     if (key.startsWith('_')) continue; // freshness stamps belong to the server
     const rule = Object.hasOwn(RULES, key) ? RULES[key] : null;
     if (rule && value !== null && !rule.test(value)) fields[key] = `Must be ${rule.expects}`;
-    else patch[key] = value;
+    else patch[key] = key === 'source' && value !== null ? cleanSource(value) : value;
   }
   assertValid(fields);
   return patch;

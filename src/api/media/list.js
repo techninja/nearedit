@@ -11,7 +11,7 @@ import { HttpError } from '../lib/httpErrors.js';
 import { scanProject } from '../lib/mediaScan.js';
 import { cachedProbe } from '../lib/probeCache.js';
 import { getProjectDir } from '../lib/registry.js';
-import { sidecarSummary } from './sidecarSummary.js';
+import { sidecarSource, sidecarSummary } from './sidecarSummary.js';
 
 const NO_ANALYSIS = {
   transcript: false,
@@ -41,6 +41,9 @@ const byPath = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base'
  * @property {string[]} tags
  * @property {{ transcript: boolean, tags: boolean, beats: boolean, scenes: boolean,
  *   silences: boolean }} analysis - Which analysis results the sidecar holds
+ * @property {import('#utils/stock/item.js').Source} [source] - Where the
+ *   file came from and under what licence — only on a file whose sidecar
+ *   says (STOCK.md § In the project)
  */
 
 /**
@@ -66,6 +69,7 @@ async function describe(entry) {
   /** @type {MediaFacts} */
   const meta = (needsProbe ? await cachedProbe(entry.filePath, stat) : sidecar) || {};
   const pictured = entry.type !== 'audio' && entry.type !== 'text';
+  const source = sidecarSource(entry.filePath, stat);
   return {
     filename: entry.filename,
     filePath: entry.filePath,
@@ -83,6 +87,7 @@ async function describe(entry) {
     indexed: !!sidecar,
     tags: sidecar?.tags || [],
     analysis: sidecar?.analysis || { ...NO_ANALYSIS },
+    ...(source && { source }),
   };
 }
 

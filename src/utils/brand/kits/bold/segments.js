@@ -9,7 +9,7 @@ import { mark } from '#utils/brand/kits/mark.js';
 import { C, F, element, slot } from '#utils/brand/kits/parts.js';
 
 const off = { motion: 'fade', duration: 0.25 };
-const ground = { id: 'ground', type: 'shape', around: 'frame', fill: C.background };
+export const ground = { id: 'ground', type: 'shape', around: 'frame', fill: C.background };
 /** A band of colour across the whole frame, as tall as what it holds. */
 const band = (/** @type {string} */ around) => ({
   ...{ id: 'band', type: 'shape', around, pad: [200, 3], fill: C.primary },

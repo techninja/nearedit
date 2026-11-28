@@ -71,16 +71,17 @@ function fromHsl([h, s, l]) {
   const [sat, light] = [s / 100, l / 100];
   const k = (/** @type {number} */ n) => (n + (((h % 360) + 360) % 360) / 30) % 12;
   const a = sat * Math.min(light, 1 - light);
-  const f = (/** @type {number} */ n) =>
-    light - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  const f = (/** @type {number} */ n) => light - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
   return [f(0), f(8), f(4)];
 }
 
 /** @type {(c: Triple) => Triple} HWB → sRGB; whiteness and blackness 0..100 */
 function fromHwb([h, w, b]) {
   const [white, black] = [w / 100, b / 100];
-  if (white + black >= 1) return [0, 1, 2].map(() => white / (white + black));
-  return fromHsl([h, 100, 50]).map((v) => v * (1 - white - black) + white);
+  const grey = white / (white + black);
+  if (white + black >= 1) return [grey, grey, grey];
+  const [red, green, blue] = fromHsl([h, 100, 50]).map((v) => v * (1 - white - black) + white);
+  return [red, green, blue];
 }
 
 /** @type {(c: Triple) => Triple} CIE Lab (D50) → sRGB */
@@ -110,7 +111,11 @@ function fromOklab([l, a, b]) {
 }
 
 /** @type {(c: Triple) => Triple} A lightness, a chroma and a hue as a lightness and two axes */
-const polar = ([l, c, h]) => [l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
+const polar = ([l, c, h]) => [
+  l,
+  c * Math.cos((h * Math.PI) / 180),
+  c * Math.sin((h * Math.PI) / 180),
+];
 
 /** @type {(v: number) => number} */
 const rec2020 = (v) => {

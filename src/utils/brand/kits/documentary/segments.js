@@ -18,7 +18,7 @@ const label = { font: F.body, upper: true, tracking: 0.18 };
 const hairline = { type: 'shape', h: T.stroke, fill: C.primary };
 
 /** The ground of every segment: a little light in the middle of the dark. */
-const ground = {
+export const ground = {
   ...{ id: 'ground', type: 'generator', generator: 'gradient' },
   params: { kind: 'radial', stops: 2, color1: C.surface, color2: C.background, size: 0.95 },
   animate: { size: [0.85, 1.1] },

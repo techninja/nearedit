@@ -32,8 +32,8 @@
   --color-clip-title: #9333ea;
   --color-clip-generator: #be185d;
   --color-clip-web: #0b7b98;
-  --color-clip-music: #4338ca;
-  --color-clip-element: #3f6f6b;
+  --color-clip-music: #4f46e5;
+  --color-clip-element: #4a7c77;
   --color-clip-placeholder: #56657d;
   --color-clip-text: #fff;
   --color-primary-hover: #71a6f9;
@@ -46,6 +46,7 @@
   --shadow-md: 0 4px 6px rgb(0 0 0 / 40%);
   --color-loop: rgb(96 165 250 / 20%);
   --color-focus-halo: rgb(96 165 250 / 25%);
+  --color-on-warning: #000;
   --color-clip-shade: rgb(0 0 0 / 55%);
   --color-clip-text-inverse: #000;
 }

@@ -35,6 +35,8 @@ export const INDEX_VERSION = 2;
  * @property {number|null} [bpm]
  * @property {{ start: number, end: number }[]|null} [scenes]
  * @property {{ start: number, end: number }[]|null} [silences]
+ * @property {import('#utils/stock/item.js').Source|null} [source] - Where the
+ *   file came from and under what licence (STOCK.md § In the project)
  */
 
 /**
@@ -107,13 +109,26 @@ export function writeSidecar(mediaPath, data) {
 }
 
 /**
+ * Where a file came from, whatever the age of its sidecar: a picture that
+ * was touched up is still that photographer's picture.
+ * @param {string} mediaPath
+ * @returns {object|null} The `source` as it is stored; null when there is none
+ */
+export function readSource(mediaPath) {
+  const source = readSidecarRaw(mediaPath)?.source;
+  return source && typeof source === 'object' && !Array.isArray(source) ? source : null;
+}
+
+/**
  * Merge a patch into a sidecar (creating it if needed). A stale sidecar is
- * discarded first so old analysis never survives a changed source file.
+ * discarded first so old analysis never survives a changed source file —
+ * all but its `source`: where a file came from does not change with it.
  * @param {string} mediaPath
  * @param {Partial<Sidecar>} patch
  * @returns {Sidecar}
  */
 export function updateSidecar(mediaPath, patch) {
-  const current = readSidecar(mediaPath) || {};
+  const source = readSource(mediaPath);
+  const current = readSidecar(mediaPath) || (source ? { source } : {});
   return writeSidecar(mediaPath, { ...current, ...patch });
 }

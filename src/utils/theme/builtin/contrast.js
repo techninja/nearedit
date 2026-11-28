@@ -32,6 +32,7 @@ export default {
     laneAlt: '#101010',
     grid: '#5a5a5a',
     playhead: '#ff5a5a',
+    selection: '#ffe14d',
     clipVideo: '#60a5fa',
     clipAudio: '#34d399',
     clipImage: '#fbbf24',

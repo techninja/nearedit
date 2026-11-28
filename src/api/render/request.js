@@ -12,6 +12,7 @@ import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { parseResolution } from '#utils/edl/factory.js';
 import { normalizeEdl } from '#utils/edl/normalize.js';
+import { CREDIT_FORMATS } from '#utils/stock/creditsText.js';
 import { getConfig } from '../lib/config.js';
 import { isAllowedPath } from '../lib/paths.js';
 import { getAdaptation, getProjectDir } from '../lib/registry.js';
@@ -35,6 +36,8 @@ import { SUBTITLE_FORMATS } from './subtitles.js';
  * @property {string} name - Adaptation name, for labels and default file names
  * @property {string} subtitles - `srt` or `vtt`: also save the captions as a
  *   subtitle file beside the video; '' when none was asked for
+ * @property {string} credits - `txt` or `md`: also save the credits the
+ *   timeline owes beside the video (STOCK.md); '' when not asked for
  */
 
 const MAX_SIDE = 8192;
@@ -90,6 +93,9 @@ export function parseRenderRequest(body) {
   const subtitles = body.subtitles ?? '';
   if (subtitles !== '' && !SUBTITLE_FORMATS.includes(subtitles))
     throw invalid('subtitles', 'Must be one of: srt, vtt');
+  const credits = body.credits ?? '';
+  if (credits !== '' && !CREDIT_FORMATS.includes(credits))
+    throw invalid('credits', 'Must be one of: txt, md');
 
   const adaptation = projectId ? getAdaptation(projectId, adaptationId || undefined) : null;
   let edl = body.edl;
@@ -126,5 +132,6 @@ export function parseRenderRequest(body) {
     filename,
     name: adaptation?.name || '',
     subtitles,
+    credits,
   };
 }

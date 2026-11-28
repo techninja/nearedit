@@ -58,7 +58,11 @@ export const INTERFACE_ROLES = [
     description: 'Field names, hints, icons at rest, the numbers of the ruler',
     rule: 'The text a third of the way to the ground, moved until it reads on the ground, the surface and the quiet fill',
     from: (get) =>
-      readable(mix(get('text'), get('bg'), 0.35), [get('bg'), get('surface'), get('surface2')], 4.5),
+      readable(
+        mix(get('text'), get('bg'), 0.35),
+        [get('bg'), get('surface'), get('surface2')],
+        4.5,
+      ),
   },
   {
     ...{ id: 'accent', path: 'interface.accent', token: '--color-primary', label: 'Accent' },

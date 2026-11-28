@@ -1,22 +1,25 @@
 /**
  * The render job: probe sources, read the transcripts captions need →
  * render the passes → move the finished file into the renders directory
- * with its record, and its subtitle file when one was asked for. Everything temporary
+ * with its record, and its subtitle and credits files when they were asked
+ * for (extras.js). Everything temporary
  * (graph scripts, envelope tracks, segments, the partial output) lives in
  * one work directory that is removed on success, failure and cancellation.
  * @module api/render/job
  */
 
-import { mkdtempSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { encodeTimeline } from './passes.js';
 import { prepareRender } from './prepare.js';
 import { renderSources } from './scope.js';
 import { rendersDir, renderUrl, sanitizeFilename, uniqueName, writeRecord } from './store.js';
-import { subtitleCues, subtitleName, subtitleText } from './subtitles.js';
+import { saveCredits, saveSubtitles } from './extras.js';
 
 const WORK_PREFIX = '.work-';
 const STALE_MS = 10 * 60_000;
+const SUBTITLES_MISSED =
+  'Subtitles were asked for, but no clip that is heard has captions with words';
 /** Work directories of renders running in this process. */
 const active = new Set();
 
@@ -54,30 +57,15 @@ function defaultName(name) {
 }
 
 /**
- * Save a render's captions as a subtitle file beside it.
- * @param {import('./request.js').RenderRequest} request
- * @param {import('./words.js').WordTable} words
- * @param {string} file - The render's file name
- * @returns {{ subtitles: string, subtitlesUrl: string } | null} The file's
- *   name and where it is served; null when the timeline has no captions to write
- */
-function saveSubtitles(request, words, file) {
-  const cues = subtitleCues(request.edl, words, { range: request.range });
-  if (!cues.length) return null;
-  const name = subtitleName(file, request.subtitles);
-  writeFileSync(join(rendersDir(), name), subtitleText(cues, request.subtitles));
-  return { subtitles: name, subtitlesUrl: renderUrl(name) };
-}
-
-/**
  * Worker of a `render` job.
  * @param {import('./request.js').RenderRequest} request
  * @param {import('../lib/jobs.js').JobContext} ctx
  * @returns {Promise<{ output: string, file: string, url: string, duration: number,
  *   size: number, width: number, height: number, fps: number, warnings: string[],
- *   subtitles?: string, subtitlesUrl?: string }>} `warnings`: what the
- *   render could not honour; `subtitles`: the name of the file saved beside
- *   the video, when one was asked for and there were captions — plain
+ *   subtitles?: string, subtitlesUrl?: string, credits?: string, creditsUrl?: string }>}
+ *   `warnings`: what the render could not honour; `subtitles`: the name of
+ *   the file saved beside the video, when one was asked for and there were
+ *   captions; `credits`: the same for the credits file (STOCK.md) — plain
  *   strings, so the job's summary carries them too
  */
 export async function runRender(request, ctx) {
@@ -110,17 +98,22 @@ export async function runRender(request, ctx) {
       ...{ width, height, fps: Number(plan.fps.toFixed(3)) },
     };
     const warnings = [...prepared.warnings, ...plan.warnings];
-    const extras = request.subtitles ? saveSubtitles(request, words, file) : null;
-    if (request.subtitles && !extras) {
-      warnings.push('Subtitles were asked for, but no clip that is heard has captions with words');
-      log(`Warning: ${warnings[warnings.length - 1]}`);
-    }
+    const subtitles = request.subtitles ? saveSubtitles(request, words, file) : null;
+    const credits = request.credits ? saveCredits(request, file) : null;
+    const missed = [
+      request.subtitles && !subtitles && SUBTITLES_MISSED,
+      request.credits && !credits && 'A credits file was asked for, but no clip carries a credit',
+    ].filter(Boolean);
+    for (const warning of missed) log(`Warning: ${warning}`);
+    warnings.push(...missed);
+    const extras = { ...subtitles, ...credits };
     writeRecord(file, {
       ...{ projectId: request.projectId, adaptationId: request.adaptationId },
       ...{ preset: request.preset, range: request.range, ...facts, createdAt: Date.now() },
       ...extras,
     });
-    ctx.log(`Finished ${file}${extras ? ` and ${extras.subtitles}` : ''}`);
+    const beside = [subtitles?.subtitles, credits?.credits].filter(Boolean);
+    ctx.log(`Finished ${[file, ...beside].join(' and ')}`);
     return { output, file, url: renderUrl(file), ...facts, warnings, ...extras };
   } finally {
     active.delete(basename(workDir));

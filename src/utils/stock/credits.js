@@ -59,7 +59,7 @@ export function credits(edl, options = {}) {
     found.set(key, {
       ...credit,
       ...{ key, clips: [clip.clipId], start: clip.timelineStart, required: facts.attribution },
-      ...{ licenseName: credit.license ? facts.name : '', known: facts.known },
+      ...{ licenseName: facts.known ? facts.name : credit.license || '', known: facts.known },
       ...{ shareAlike, nonCommercial, noDerivatives },
     });
   }

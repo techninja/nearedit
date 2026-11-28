@@ -11,21 +11,30 @@
 import { isPlainObject } from '#utils/edl/jsonBag.js';
 import { cleanColor } from './color.js';
 import { contrastMessage, measure } from './contrast.js';
-import { RESERVED_IDS, THEME_ID, THEME_LIMITS, isScheme, isThemeId, normalizeTheme } from './model.js';
+import {
+  RESERVED_IDS,
+  THEME_ID,
+  THEME_LIMITS,
+  isScheme,
+  isThemeId,
+  normalizeTheme,
+} from './model.js';
 import { effectiveTheme } from './resolve.js';
 import { roleOf } from './roles.js';
 
 /** @typedef {import('./model.js').Problem} Problem */
 
 const FIELDS = ['id', 'name', 'description', 'scheme', 'extends', 'roles'];
-const ID_RULE = 'lower-case letters, digits, - and _, at most 40, starting with a letter or a digit';
+const ID_RULE =
+  'lower-case letters, digits, - and _, at most 40, starting with a letter or a digit';
 
 /**
  * @param {unknown} id
  * @returns {string} What is wrong with it as a theme's id; '' when nothing is
  */
 export function idProblem(id) {
-  if (RESERVED_IDS.includes(/** @type {any} */ (id))) return `"${id}" names a preference, not a theme`;
+  if (RESERVED_IDS.includes(/** @type {any} */ (id)))
+    return `"${id}" names a preference, not a theme`;
   return typeof id === 'string' && THEME_ID.test(id) ? '' : `must be ${ID_RULE}`;
 }
 
@@ -47,8 +56,10 @@ export function fieldProblems(written) {
   }
   if (theme.id !== undefined && idProblem(theme.id)) report('id', idProblem(theme.id));
   for (const field of /** @type {const} */ (['name', 'description'])) {
-    if (theme[field] !== undefined && typeof theme[field] !== 'string') report(field, 'must be text');
-    else if ((theme[field] || '').length > THEME_LIMITS[field]) report(field, 'is too long', 'warning');
+    if (theme[field] !== undefined && typeof theme[field] !== 'string')
+      report(field, 'must be text');
+    else if ((theme[field] || '').length > THEME_LIMITS[field])
+      report(field, 'is too long', 'warning');
   }
   if (theme.scheme !== undefined && theme.scheme !== '' && !isScheme(theme.scheme)) {
     report('scheme', 'must be light or dark');
@@ -56,7 +67,8 @@ export function fieldProblems(written) {
   if (theme.extends !== undefined && theme.extends !== '' && !isThemeId(theme.extends)) {
     report('extends', "must be another theme's id");
   }
-  if (theme.roles !== undefined && !isPlainObject(theme.roles)) report('roles', 'must be an object');
+  if (theme.roles !== undefined && !isPlainObject(theme.roles))
+    report('roles', 'must be an object');
   for (const [name, value] of Object.entries(isPlainObject(theme.roles) ? theme.roles : {})) {
     if (!roleOf(name)) report(`roles.${name}`, 'is not a role', 'warning');
     else if (!cleanColor(value)) report(`roles.${name}`, 'must be a colour: #rgb or #rrggbb');
@@ -81,7 +93,11 @@ export function validateTheme(theme, opts = {}) {
   if (!effective.problems.some((problem) => problem.path.startsWith('roles.'))) {
     for (const pair of measure(effective.roles).filter((measured) => !measured.pass)) {
       const message = contrastMessage(pair, effective.roles);
-      problems.push({ path: `roles.${pair.ink}`, message, level: opts.strict ? 'error' : 'warning' });
+      problems.push({
+        path: `roles.${pair.ink}`,
+        message,
+        level: opts.strict ? 'error' : 'warning',
+      });
     }
   }
   return { valid: !problems.some((problem) => problem.level === 'error'), problems, effective };

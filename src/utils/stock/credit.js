@@ -108,7 +108,7 @@ export function cleanCredit(raw) {
  */
 export function checkCredit(credit, path, report) {
   if (credit === undefined) return;
-  if (cleanCredit(credit) !== credit) {
+  if (credit === null || cleanCredit(credit) !== credit) {
     report(path, 'must hold title, creator, licence and web addresses as text (see cleanCredit)');
   }
 }
