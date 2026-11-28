@@ -51,6 +51,7 @@ it), `j.startOver()` and `j.shot(name)`.
 | `brand` | A lower third from the kit, captions from the transcript, the person cutout explaining what it lacks |
 | `themes` | Follows the system's light or dark, chooses a theme, reloads, goes back |
 | `owed` | A sound effect, a credit written by hand in the inspector, the credits file of an export |
+| `generated` | Describes a picture and has the stand-in generator make it, takes a second take, changes the words; pastes a script and gets narration clips that stand in, with their words |
 
 To add one: write `chapters/<name>.js` like its neighbours, add the name
 to `CHAPTERS` in [`run.js`](./run.js), keep it under 150 lines, and make
@@ -61,6 +62,7 @@ before.
 
 Anything that needs a model or a service — transcription, the director's
 language-model actions, the real person matte, found pictures from live
-providers, a real generator — and anything about how sound *sounds*.
+providers, a real generator (the stage's stand-in makes flat colours), a
+voice that really speaks — and anything about how sound *sounds*.
 Sound is checked by measurement only (loud on the beat, silent between).
 Chromium is the only browser it drives.
