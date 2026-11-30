@@ -15,7 +15,11 @@
     "dev": "node --watch --env-file-if-exists=.env --env-file-if-exists=.env.local src/server.js",
     "postinstall": "node scripts/setup.js",
     "spec": "node scripts/spec.js",
-    "release": "node scripts/release.js"
+    "release": "node scripts/release.js",
+    "render": "node --env-file-if-exists=.env --env-file-if-exists=.env.local bin/nearedit.js render",
+    "validate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local bin/nearedit.js validate",
+    "generate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local bin/nearedit.js generate",
+    "help": "node bin/nearedit.js help"
   },
   "keywords": [
     "video-editor",
