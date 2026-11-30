@@ -10,6 +10,8 @@
  */
 
 import { planRequest, presetTargets } from '#utils/generate/index.js';
+
+const TEST_IMAGE = new URL('../../../../logo/png/icon-512.png', import.meta.url).pathname;
 import { describeStats } from '../comfyui.js';
 import { fieldName } from './errors.js';
 
@@ -82,7 +84,8 @@ export function smallestRequest(loaded) {
     ...{ preset: preset.id, settings: steps },
   };
   const shape = { width, height, fps: preset.limits.fps || 16, seconds: 0.01 };
-  return planRequest(description, { preset: tiny, revision, ...shape });
+  const start = preset.inputs.start ? TEST_IMAGE : '';
+  return planRequest(description, { preset: tiny, revision, start, ...shape });
 }
 
 /**

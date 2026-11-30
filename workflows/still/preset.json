@@ -14,11 +14,11 @@
   "output": "9",
   "limits": {
     "sizes": [
-      [1344, 768],
-      [768, 1344],
-      [1024, 1024],
-      [1152, 896],
-      [896, 1152]
+      [768, 512],
+      [512, 768],
+      [512, 512],
+      [640, 480],
+      [480, 640]
     ],
     "multiple": 8,
     "maxSeconds": 0
@@ -27,7 +27,7 @@
     "checkpoint": {
       "input": ["4", "ckpt_name"],
       "type": "text",
-      "default": "sd_xl_base_1.0.safetensors",
+      "default": "DreamShaper_8_pruned.safetensors",
       "label": "Checkpoint"
     },
     "steps": {
@@ -71,10 +71,9 @@
       "label": "Scheduler"
     }
   },
-  "model": "Stable Diffusion XL 1.0",
-  "license": "CreativeML Open RAIL++-M",
+  "model": "DreamShaper 8",
+  "license": "CreativeML Open RAIL-M",
   "requires": [
-    "A checkpoint in ComfyUI's models/checkpoints — sd_xl_base_1.0.safetensors by default; name another with the Checkpoint setting"
-  ],
-  "note": "The classic ComfyUI text-to-picture graph, written from ComfyUI's own API example. Not yet run on a real ComfyUI — docs/app-spec/GENERATE-SETUP.md says how to check it."
+    "A checkpoint in ComfyUI's models/checkpoints — DreamShaper_8_pruned.safetensors by default; name another with the Checkpoint setting"
+  ]
 }

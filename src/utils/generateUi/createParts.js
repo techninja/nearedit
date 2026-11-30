@@ -51,6 +51,23 @@ export function pictureChoices(view, host) {
           ></field-number>
           ${view.lengthNote && html`<p class="generate-create-note">${view.lengthNote}</p>`}`
       : html``}
+    ${view.wantsStart
+      ? html`<label class="field-row">
+          <span class="field-label">Start image</span>
+          <input
+            type="file"
+            class="field-input generate-create-file"
+            accept="image/*"
+            onchange="${on.handleStartFile}"
+          />
+        </label>`
+      : html``}
+    ${view.kind === 'video' && view.can
+      ? html`<label class="switch">
+          <input type="checkbox" checked="${host.proxy}" onchange="${on.handleProxy}" />
+          Generate proxy first
+        </label>`
+      : html``}
     ${view.presets.length
       ? html`<label class="field-row">
           <span class="field-label">Preset</span>

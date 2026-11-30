@@ -19,7 +19,7 @@
   },
   "4": {
     "inputs": {
-      "ckpt_name": "v1-5-pruned-emaonly.safetensors"
+      "ckpt_name": "DreamShaper_8_pruned.safetensors"
     },
     "class_type": "CheckpointLoaderSimple",
     "_meta": {

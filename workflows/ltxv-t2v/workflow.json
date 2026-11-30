@@ -1,0 +1,76 @@
+{
+  "1": {
+    "inputs": { "unet_name": "ltx-video-2b-v0.9.5.safetensors", "weight_dtype": "default" },
+    "class_type": "UNETLoader",
+    "_meta": { "title": "Load UNet" }
+  },
+  "2": {
+    "inputs": { "vae_name": "ltxv-2b-0.9.5-vae-bf16.safetensors" },
+    "class_type": "VAELoader",
+    "_meta": { "title": "Load VAE" }
+  },
+  "3": {
+    "inputs": { "clip_name": "t5xxl_fp8_e4m3fn.safetensors", "type": "ltxv" },
+    "class_type": "CLIPLoader",
+    "_meta": { "title": "Load CLIP" }
+  },
+  "4": {
+    "inputs": { "text": "", "clip": ["3", 0] },
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Positive Prompt" }
+  },
+  "5": {
+    "inputs": {
+      "text": "low quality, worst quality, deformed, distorted, disfigured, motion smear, motion artifacts, fused fingers, bad anatomy, weird hand, ugly",
+      "clip": ["3", 0]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Negative Prompt" }
+  },
+  "6": {
+    "inputs": { "width": 768, "height": 512, "length": 97, "batch_size": 1 },
+    "class_type": "EmptyLTXVLatentVideo",
+    "_meta": { "title": "Empty Latent Video" }
+  },
+  "7": {
+    "inputs": { "frame_rate": 24, "positive": ["4", 0], "negative": ["5", 0] },
+    "class_type": "LTXVConditioning",
+    "_meta": { "title": "LTXV Conditioning" }
+  },
+  "8": {
+    "inputs": { "steps": 30, "max_shift": 2.05, "base_shift": 0.95, "stretch": true, "terminal": 0.1, "latent": ["6", 0] },
+    "class_type": "LTXVScheduler",
+    "_meta": { "title": "LTXV Scheduler" }
+  },
+  "9": {
+    "inputs": { "sampler_name": "euler" },
+    "class_type": "KSamplerSelect",
+    "_meta": { "title": "Sampler" }
+  },
+  "10": {
+    "inputs": {
+      "add_noise": true, "noise_seed": 0, "cfg": 3,
+      "model": ["1", 0],
+      "positive": ["7", 0], "negative": ["7", 1],
+      "sampler": ["9", 0], "sigmas": ["8", 0],
+      "latent_image": ["6", 0]
+    },
+    "class_type": "SamplerCustom",
+    "_meta": { "title": "Sample" }
+  },
+  "11": {
+    "inputs": { "samples": ["10", 0], "vae": ["2", 0] },
+    "class_type": "VAEDecode",
+    "_meta": { "title": "VAE Decode" }
+  },
+  "12": {
+    "inputs": { "fps": 24, "images": ["11", 0] },
+    "class_type": "CreateVideo",
+    "_meta": { "title": "Create Video" }
+  },
+  "13": {
+    "inputs": { "filename_prefix": "NearEdit", "format": "mp4", "codec": "h264", "video": ["12", 0] },
+    "class_type": "SaveVideo",
+    "_meta": { "title": "Save Video" }
+  }
+}

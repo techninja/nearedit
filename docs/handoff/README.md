@@ -68,7 +68,7 @@ tests, to the real one's published interface.
 | Person cutout | Yes — the real matting model, on real footage; `npm run install-cutout` run once | Docker image lacks its Python |
 | Logo, colour themes | Yes — every theme looked at, a guard test on colours | Other browsers; forced colours |
 | Found pictures and credits | NASA and Openverse, live | Unsplash, Pexels (need keys), Wikimedia (rate-limited the build): stand-ins |
-| Generated pictures and clips | The whole path up to the generator's door | **No real ComfyUI or Ollama ever ran**: stand-ins only |
+| Generated pictures and clips | Yes — ComfyUI on Hydra (3× GTX 1070 Ti, 24 GB VRAM total): `still` (DreamShaper), `ltxv-i2v` and `ltxv-t2v` (LTX-Video 2B) all ran for real and produced output; proxy takes, auto-start image generation and start-image upload all verified end-to-end | Ollama image generation (refused by current versions); other ComfyUI hardware |
 | Narration from text | Yes — the Kokoro model, checked by transcribing what it said; `npm run install-speech` run once | OpenAI-style engine, macOS and Windows voices; **unheard** |
 | Filmstrips of large clips | Yes — memory measured before and after the fix | — |
 

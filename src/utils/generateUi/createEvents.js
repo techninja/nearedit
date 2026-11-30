@@ -8,7 +8,7 @@
  */
 
 import { dispatch } from 'hybrids';
-import { addGenerated } from './createActions.js';
+import { addGenerated, uploadStartImage } from './createActions.js';
 import { addNarration } from './narrate.js';
 
 /**
@@ -18,6 +18,8 @@ import { addNarration } from './narrate.js';
  * @property {string} script - The words of narration
  * @property {number} seconds - The length of a clip
  * @property {string} preset - '' lets the server choose
+ * @property {string} startFile - Absolute path of the start image; '' for none
+ * @property {boolean} proxy - Generate a low-res preview take first
  * @property {string} voice - '' is the engine's first
  * @property {boolean} captions - Narration gets captions
  * @property {boolean} busy - A clip is being added
@@ -31,7 +33,7 @@ import { addNarration } from './narrate.js';
 /** @param {Host} host @param {Event} event */
 export function handleKind(host, event) {
   const { kind } = /** @type {HTMLElement} */ (event.currentTarget).dataset;
-  Object.assign(host, { kind, problem: '', preset: '' });
+  Object.assign(host, { kind, problem: '', preset: '', startFile: '' });
 }
 
 /** The words changed. @param {Host} host @param {Event} event */
@@ -43,8 +45,29 @@ export function handleWords(host, event) {
 }
 
 /** @param {Host} host @param {Event} event */
+export function handleStartFile(host, event) {
+  const file = /** @type {HTMLInputElement} */ (event.target).files?.[0];
+  if (!file) {
+    host.startFile = '';
+    return;
+  }
+  uploadStartImage(file)
+    .then((path) => {
+      host.startFile = path;
+    })
+    .catch(() => {
+      host.startFile = '';
+    });
+}
+
+/** @param {Host} host @param {Event} event */
 export function handlePreset(host, event) {
   host.preset = /** @type {HTMLSelectElement} */ (event.target).value;
+}
+
+/** @param {Host} host @param {Event} event */
+export function handleProxy(host, event) {
+  host.proxy = /** @type {HTMLInputElement} */ (event.target).checked;
 }
 
 /** @param {Host} host @param {Event} event */
@@ -80,11 +103,11 @@ export async function add(host) {
   }
   Object.assign(host, { busy: true, problem: '' });
   try {
-    const { voice, captions, preset, seconds } = host;
+    const { voice, captions, preset, seconds, startFile, proxy } = host;
     const kind = host.kind === 'video' ? 'video' : 'image';
     const added = speech
       ? await addNarration({ text: host.script, voice, captions })
-      : await addGenerated({ kind, prompt: words, preset, seconds });
+      : await addGenerated({ kind, prompt: words, preset, seconds, startFile, proxy });
     if (!added.clipIds.length) host.problem = added.message;
     else if (speech) host.script = '';
     else host.prompt = '';

@@ -8,7 +8,7 @@
  */
 
 import { formatDuration } from '#utils/ui/format.js';
-import { makerFor, presetForNew, presetsOf, wordsOf } from './can.js';
+import { makerFor, presetForNew, presetsOf, takesStart, wordsOf } from './can.js';
 import { scriptFacts } from './narrate.js';
 
 /** The three things a person can ask for. */
@@ -50,6 +50,7 @@ const STANDS_IN = {
  *   to say when nothing can
  * @property {any[]} presets - To choose from; empty when there is no choice
  * @property {string} action - What the button says
+ * @property {boolean} wantsStart - The preset needs a start image
  * @property {string} lengthNote - A clip longer than the preset makes
  * @property {string} scriptNote - What a script would become
  */
@@ -71,6 +72,7 @@ export function createView(form, connected) {
   return {
     ...{ kind, noun, ...BOXES[kind], maker, can },
     cannot: can ? null : { title: MISSING[kind], reason: maker.reason, then: STANDS_IN[kind] },
+    wantsStart: kind === 'video' && takesStart(maker.preset),
     presets: presets.length > 1 || form.preset ? presets : [],
     action: can ? `Generate ${noun}` : `Add ${noun} as a stand-in`,
     lengthNote:

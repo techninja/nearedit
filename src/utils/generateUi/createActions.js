@@ -9,7 +9,7 @@
 
 import { store } from 'hybrids';
 import ProjectState from '#store/ProjectState.js';
-import { insertGenerated } from '#utils/edl/index.js';
+import { attachTake, insertGenerated } from '#utils/edl/index.js';
 import { parseResolution } from '#utils/edl/factory.js';
 import { findClip } from '#utils/edl/query.js';
 import { newClipIds } from '#utils/edl/selection.js';
@@ -19,7 +19,7 @@ import { describe, newSeed } from '#utils/generate/index.js';
 import { formatTimecode } from '#utils/playback/timecode.js';
 import { makerFor, presetForNew, wordsOf } from './can.js';
 import { connected } from './connected.js';
-import { requestCard } from './request.js';
+import { requestCard, requestTake } from './request.js';
 import { generateClips } from './runtime.js';
 
 /** How long a new generated picture is, seconds. */
@@ -38,12 +38,13 @@ export const STILL_SECONDS = 5;
  * @param {number} seconds
  * @returns {import('./needs.js').Need}
  */
-export function needFor(generate, seconds) {
+export function needFor(generate, seconds, proxy = false) {
   const doc = getDoc();
   const { width, height } = parseResolution(doc.resolution);
   return {
     ...{ clipId: '', trackId: '', state: 'standin', card: true, generate },
     ...{ width, height, fps: doc.fps > 0 ? doc.fps : 30, seconds },
+    ...(proxy && { proxy: true }),
   };
 }
 
@@ -74,8 +75,25 @@ export function nextText(maker, known, count = 1) {
 }
 
 /**
+ * Upload a start image file to the server and return its absolute path.
+ * @param {File} file
+ * @returns {Promise<string>}
+ */
+export async function uploadStartImage(file) {
+  const { projectId } = store.get(ProjectState);
+  const res = await fetch(`/api/generate/upload-start?projectId=${encodeURIComponent(projectId)}`, {
+    method: 'POST',
+    headers: { 'content-type': file.type || 'image/jpeg' },
+    body: file,
+  });
+  if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+  const { path } = await res.json();
+  return path;
+}
+
+/**
  * Add a described picture or clip at the edit cursor.
- * @param {{ kind: 'image'|'video', prompt: string, preset?: string, seconds?: number }} wish
+ * @param {{ kind: 'image'|'video', prompt: string, preset?: string, seconds?: number, startFile?: string, proxy?: boolean }} wish
  * @returns {Promise<Added>}
  */
 export async function addGenerated(wish) {
@@ -87,6 +105,7 @@ export async function addGenerated(wish) {
   const preset = wish.preset || presetForNew(status, wish.kind);
   const description = describe({
     ...{ kind: wish.kind, prompt: wish.prompt.trim(), preset, seed: newSeed() },
+    ...(wish.startFile && { start: wish.startFile }),
   });
   const { projectId } = store.get(ProjectState);
   // The card first, so that the clip is ordinary media from the first moment.
@@ -104,9 +123,27 @@ export async function addGenerated(wish) {
     return { clipIds: [], generating: false, message: `The ${noun} could not be added` };
   setSelection([clipId], { expand: false });
   const maker = makerFor(status, description);
-  if (maker.available) generateClips([clipId]);
+  if (!maker.available)
+    return {
+      clipIds: [clipId],
+      generating: false,
+      message: `Added a ${noun} ${placeText(next, clipId)} — ${nextText(maker, status.known)}`,
+    };
+  if (wish.proxy) {
+    // Fire a proxy job directly and attach its take when it lands.
+    const need = { ...needFor(description, seconds, true), clipId };
+    requestTake(projectId, need)
+      .then((made) => {
+        if (!made) return;
+        edit((doc) => attachTake(doc, made, { ripple: false, autoCrossfade: false }));
+      })
+      .catch((err) => console.warn('[generate] proxy failed:', err?.message || err));
+  } else {
+    generateClips([clipId]);
+  }
   return {
-    ...{ clipIds: [clipId], generating: maker.available },
-    message: `Added a ${noun} ${placeText(next, clipId)} — ${nextText(maker, status.known)}`,
+    clipIds: [clipId],
+    generating: true,
+    message: `Added a ${noun} ${placeText(next, clipId)} — ${wish.proxy ? 'generating a proxy first' : nextText(maker, status.known)}`,
   };
 }

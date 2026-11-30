@@ -26,21 +26,31 @@ plain data (`src/utils/music/`), an effect is a few lines
 
 ## 2. A graphics card: generated pictures and clips
 
-Nothing has generated a picture. The whole path is proved against
-stand-in servers only. Follow
-[GENERATE-SETUP.md](../app-spec/GENERATE-SETUP.md) from the top — it was
-written for exactly this — and report against its last section, "What
-this build could not check". In short:
+Verified on Hydra (three GTX 1070 Ti, 24 GB VRAM total, running
+ComfyUI). The following all ran for real and produced correct output:
 
-1. Start ComfyUI, set `COMFYUI_URL`, run `nearedit generate check still`
-   and fix what it names (most likely the checkpoint's file name).
-2. `nearedit generate check still --run`, then a first still from the
-   editor: Create ▸ Generate ▸ A picture.
-3. Export a video workflow from ComfyUI in API format, `nearedit
-   generate import` it, generate a clip, cancel one mid-run, generate a
-   second take.
-4. Ollama: current versions refuse image generation; the backend says so.
-   Only worth a look if that changes.
+- `still` preset (DreamShaper 8): still image generation, check and run.
+- `ltxv-i2v` preset (LTX-Video 2B i2v): video from a start image,
+  including start-image upload via the browser file picker.
+- `ltxv-t2v` preset (LTX-Video 2B t2v): video from text, including
+  auto-start image generation (a `still` take is generated first and
+  used as the start frame).
+- Proxy takes: low-resolution preview generation, result attached to
+  the clip; full-res "Another take" flow.
+- Cancel mid-run, second take.
+
+The `ltxv-t2v` workflow uses `UNETLoader` + `VAELoader` + `CLIPLoader`
+(model in `unet/`, not `checkpoints/`); see `workflows/ltxv-t2v/`.
+The VAE is extracted from the unet file and stored separately as
+`ltxv-2b-0.9.5-vae-bf16.safetensors`.
+
+What still needs a real machine:
+
+- A different GPU (AMD, Apple Silicon, a single high-VRAM card).
+- Ollama image generation (current versions refuse it; the backend
+  says so — only worth a look if that changes).
+- A ComfyUI workflow imported with `nearedit generate import` from
+  scratch (the shipped presets were written by hand).
 
 ## 3. Keys: Unsplash and Pexels
 

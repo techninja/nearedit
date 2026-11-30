@@ -5,9 +5,13 @@
  * @module api/generate
  */
 
+import { createHash } from 'node:crypto';
+import { createWriteStream, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { Router } from 'express';
 import { KEY_PATTERN, generateJobLabel } from '#utils/generate/index.js';
-import { readMeta } from './generate/files.js';
+import { generateDir, readMeta } from './generate/files.js';
 import { runGenerate } from './generate/job.js';
 import { makeGenerated } from './generate/make.js';
 import { parseGenerateRequest } from './generate/request.js';
@@ -58,6 +62,41 @@ generateRouter.post('/generate', async (req, res) => {
 generateRouter.post('/generate/standin', async (req, res) => {
   try {
     res.json(await makeGenerated(await parseGenerateRequest(req.body, { standin: true })));
+  } catch (err) {
+    fail(res, err);
+  }
+});
+
+/** POST /api/generate/upload-start?projectId= — store a start image, return its server path */
+generateRouter.post('/generate/upload-start', async (req, res) => {
+  try {
+    const folder = getProjectDir(stringParam(req.query.projectId));
+    if (!folder) throw new HttpError(404, 'Project not found');
+    const ct = req.headers['content-type'] || '';
+    const ext = ct.includes('png') ? 'png' : ct.includes('webp') ? 'webp' : 'jpg';
+    const dir = generateDir(folder);
+    mkdirSync(dir, { recursive: true });
+    const hash = createHash('sha256');
+    const part = join(dir, `.start-upload-${Date.now()}.part`);
+    try {
+      await pipeline(
+        req,
+        async function* (source) {
+          for await (const chunk of source) {
+            hash.update(chunk);
+            yield chunk;
+          }
+        },
+        createWriteStream(part),
+      );
+      const digest = hash.digest('hex').slice(0, 20);
+      const dest = join(dir, `start-${digest}.${ext}`);
+      renameSync(part, dest);
+      res.json({ path: dest });
+    } catch (err) {
+      rmSync(part, { force: true });
+      throw err;
+    }
   } catch (err) {
     fail(res, err);
   }

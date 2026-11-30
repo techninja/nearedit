@@ -7,15 +7,13 @@
  * @module api/generate/request
  */
 
-import { statSync } from 'node:fs';
-import { isAbsolute, resolve } from 'node:path';
 import { KINDS, describe, planRequest } from '#utils/generate/index.js';
 import { isPlainObject } from '#utils/edl/jsonBag.js';
-import { clipKind } from '#utils/edl/clipKind.js';
 import { HttpError } from '../lib/httpErrors.js';
 import { checkMediaPath } from '../lib/paths.js';
 import { getProjectDir } from '../lib/registry.js';
 import { MAKERS } from './kinds.js';
+import { autoStartImage, startPicture } from './autoStart.js';
 
 /**
  * @typedef {Object} Planned
@@ -39,42 +37,16 @@ function numberIn(value, fallback, min, max, field) {
 }
 
 /**
- * The start picture of a description: allowed, there, and a picture.
- * @param {string} start - As the description names it
- * @param {string} folder - What a relative path is relative to
- * @param {(path: string) => { ok: true, path: string } | { ok: false, status: number, error: string }} allow
- * @returns {{ start: string, startId: string }} `startId`: the file as it is now
- */
-export function startPicture(start, folder, allow) {
-  if (!start) return { start: '', startId: '' };
-  const checked = allow(isAbsolute(start) ? start : resolve(folder, start));
-  if (checked.ok === false)
-    throw new HttpError(checked.status, `The start picture: ${checked.error}`, { detail: start });
-  if (clipKind({ sourceFile: checked.path }) !== 'image')
-    throw invalid('generate.start', 'A picture to begin from: PNG, JPEG or WebP');
-  const { size, mtimeMs } = statSync(checked.path);
-  return { start: checked.path, startId: `${size}-${Math.round(mtimeMs)}` };
-}
-
-/**
- * Plan what a description makes in a folder — for the routes, and for the
- * command line, which brings its own folder and its own rule for paths.
- * @param {Object} asked
- * @param {string} asked.folder
- * @param {any} asked.generate - A block or a description
- * @param {number} [asked.width] - Of the timeline (1280)
- * @param {number} [asked.height] - (720)
- * @param {number} [asked.fps] - (30)
- * @param {number} [asked.seconds] - The clip's length (5)
- * @param {boolean} [asked.standin] - Plan the stand-in card instead
- * @param {string} [asked.clipId]
- * @param {Parameters<typeof startPicture>[2]} [asked.allow] - Which paths may be read
+ * Plan what a description makes in a folder.
+ * @param {{ folder: string, generate: any, width?: number, height?: number,
+ *   fps?: number, seconds?: number, standin?: boolean, proxy?: boolean,
+ *   clipId?: string, allow?: Parameters<typeof startPicture>[2] }} asked
  * @returns {Promise<Planned>}
  * @throws {HttpError} 422 for what cannot be made as asked, 503 when no
  *   generator that could make it is there
  */
 export async function planGenerated(asked) {
-  const { folder, standin = false, clipId = '' } = asked;
+  const { folder, standin = false, proxy = false, clipId = '' } = asked;
   if (!isPlainObject(asked.generate)) throw new HttpError(400, 'generate required');
   const description = describe(asked.generate);
   const kind = KINDS[description.kind];
@@ -87,22 +59,52 @@ export async function planGenerated(asked) {
   const fps = numberIn(asked.fps, 30, 1, 240, 'fps');
   const seconds = numberIn(asked.seconds, 5, 0.01, 600, 'seconds');
   const allow = asked.allow || ((path) => checkMediaPath(path));
-  const picture = standin
-    ? { start: '', startId: '' }
-    : startPicture(description.start, folder, allow);
   const { loaded, backend } = standin
     ? maker.standin(description)
     : await maker.choose(description);
-  const context = { preset: loaded.preset, revision: loaded.revision, backend: backend.id };
-  const request = planRequest(description, { ...context, width, height, fps, seconds, ...picture });
+
+  let resolvedStart = description.start || '';
+  if (!standin && !resolvedStart && Object.hasOwn(loaded.preset.inputs ?? {}, 'start'))
+    resolvedStart = await autoStartImage(description, { folder, fps });
+
+  const picture = standin ? { start: '', startId: '' } : startPicture(resolvedStart, folder, allow);
+
+  let useLoaded = loaded;
+  let useDesc = description;
+  if (proxy && !standin && loaded.preset.knobs?.steps) {
+    const sizes = [...(loaded.preset.limits?.sizes ?? [])].sort(
+      (a, b) => a[0] * a[1] - b[0] * b[1],
+    );
+    useLoaded = {
+      ...loaded,
+      preset: { ...loaded.preset, limits: { ...loaded.preset.limits, sizes: sizes.slice(0, 1) } },
+    };
+    useDesc = {
+      ...description,
+      settings: { ...description.settings, steps: loaded.preset.knobs.steps.min ?? 1 },
+    };
+  }
+
+  const context = { preset: useLoaded.preset, revision: useLoaded.revision, backend: backend.id };
+  const reqWidth = proxy ? (useLoaded.preset.limits?.sizes?.[0]?.[0] ?? width) : width;
+  const reqHeight = proxy ? (useLoaded.preset.limits?.sizes?.[0]?.[1] ?? height) : height;
+  const request = planRequest(useDesc, {
+    ...context,
+    width: reqWidth,
+    height: reqHeight,
+    fps,
+    seconds,
+    ...picture,
+  });
+  if (proxy) request.notes.push('Proxy: low-resolution preview');
   if (
     picture.start &&
     !standin &&
     !Object.hasOwn(loaded.preset.inputs, 'start') &&
     backend.id === 'comfyui'
   )
-    request.notes.push(`“${loaded.preset.name}” takes no start picture: it was left out`);
-  return { folder, request, loaded, backend, clipId };
+    request.notes.push(`"${loaded.preset.name}" takes no start picture: it was left out`);
+  return { folder, request, loaded: useLoaded, backend, clipId };
 }
 
 /**
@@ -121,8 +123,19 @@ export async function parseGenerateRequest(body, { standin = false } = {}) {
   if (!folder) throw new HttpError(404, 'Project not found');
   const clipId = typeof body.clipId === 'string' ? body.clipId.slice(0, 200) : '';
   const { generate, width, height, fps, seconds } = body;
-  const planned = await planGenerated({
-    ...{ folder, generate, width, height, fps, seconds, standin, clipId },
-  });
-  return { ...planned, projectId: body.projectId };
+  const proxy = body.proxy === true;
+  return {
+    ...(await planGenerated({
+      folder,
+      generate,
+      width,
+      height,
+      fps,
+      seconds,
+      standin,
+      proxy,
+      clipId,
+    })),
+    projectId: body.projectId,
+  };
 }

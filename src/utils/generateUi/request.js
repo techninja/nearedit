@@ -25,8 +25,17 @@ export const followed = new Set();
  * @returns {object} The body of `POST /generate` and `/generate/standin`
  */
 function bodyOf(projectId, need) {
-  const { generate, width, height, fps, seconds, clipId } = need;
-  return { projectId, generate, width, height, fps, seconds, clipId };
+  const { generate, width, height, fps, seconds, clipId, proxy } = need;
+  return {
+    projectId,
+    generate,
+    width,
+    height,
+    fps,
+    seconds,
+    clipId,
+    ...(proxy && { proxy: true }),
+  };
 }
 
 /**

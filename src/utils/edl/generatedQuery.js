@@ -28,6 +28,7 @@ import { fpsOf } from './time.js';
  * @property {number} height
  * @property {number} fps
  * @property {number} seconds - The clip's length: the wish for a video
+ * @property {boolean} [proxy] - Cap to smallest size and min steps for a fast preview
  */
 
 /**

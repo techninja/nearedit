@@ -34,6 +34,8 @@ export default define({
   script: '',
   seconds: 5,
   preset: '',
+  startFile: '',
+  proxy: false,
   voice: '',
   captions: true,
   busy: false,
