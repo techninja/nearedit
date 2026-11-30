@@ -186,6 +186,7 @@ move to stills automatically, chosen for the adaptation's aspect ratio.
 | [CUTOUT.md](./CUTOUT.md) | Person cutout: a matte job, the cutout file, drawing a clip through its matte |
 | [CUTOUT-API.md](./CUTOUT-API.md) | The person cutout's routes in full |
 | [THEMES.md](./THEMES.md) | Colour themes for the editor: roles, the Design Tokens file, built-in themes, Base16 import, the library |
+| [STARTERS.md](./STARTERS.md) | Starter projects a user can install from the home screen; remote media clips |
 | [STOCK.md](./STOCK.md) | Found pictures: stock stills from open collections, licences, credits that write themselves |
 | [STOCK-SETUP.md](./STOCK-SETUP.md) | Found pictures on a real machine: keys for Unsplash and Pexels, and what to check |
 | [GENERATE.md](./GENERATE.md) | Generated clips: a prompt on the timeline, presets as workflow files, takes, the generators NearEdit talks to |
