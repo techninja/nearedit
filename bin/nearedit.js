@@ -5,7 +5,7 @@
  * server's own renderer in-process; no server needs to be running, and it
  * works from any directory.
  *
- *   nearedit render <edl.json> [-o out.mp4] [--preset …] [--range start:end]
+ *   nearedit render <edl.json> [out.mp4] [--preset …] [--range start:end]
  *   nearedit frame <edl.json> --time <seconds> [-o frame.png] [--width n]
  *   nearedit validate <edl.json>
  *   nearedit record <recipe.json> [-o out.mp4] [--fps n] [--allow host]

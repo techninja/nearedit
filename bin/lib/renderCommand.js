@@ -51,6 +51,7 @@ function progressLine(stream) {
  */
 export async function renderCommand(argv, io) {
   const { values, rest } = parseArgs(argv, OPTIONS, 'render');
+  if (rest.length === 2 && !values.output) values.output = rest.pop();
   if (rest.length !== 1)
     throw new UsageError('render takes one document: an EDL JSON file.', 'render');
   const range = values.range ? parseRange(values.range, 'render') : null;

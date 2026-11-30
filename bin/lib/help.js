@@ -19,11 +19,12 @@ export const COMMANDS = [
 ];
 
 const USAGE = {
-  render: `nearedit render <edl.json> [-o out.mp4] [--preset draft|standard|high] [--range start:end]
+  render: `nearedit render <edl.json> [out.mp4] [--preset draft|standard|high] [--range start:end]
 
   Encode the document to an MP4 (H.264 + AAC). Progress goes to stderr, the
   path of the finished file to stdout.
 
+  out.mp4               Output path as a second positional argument (or use -o)
   -o, --output <file>   Where to write (default: beside the document, <name>.mp4;
                         an existing file is replaced)
   --preset <name>       draft (half size, fast), standard (default), high
@@ -99,7 +100,7 @@ const USAGE = {
 
 const OVERVIEW = `nearedit — author and render NearEdit timelines without the editor
 
-  nearedit render   <edl.json> [-o out.mp4] [--preset draft|standard|high] [--range start:end]
+  nearedit render   <edl.json> [out.mp4] [--preset draft|standard|high] [--range start:end]
   nearedit frame    <edl.json> --time <seconds> [-o frame.png] [--width n]
   nearedit validate <edl.json> [--json]
   nearedit record   <recipe.json> [-o out.mp4] [--fps n] [--allow host[:port]]
