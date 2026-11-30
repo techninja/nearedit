@@ -11,7 +11,7 @@
 import { createEdl, createTrack, normalizeEdl } from '#utils/edl/index.js';
 import { stage } from './kit.js';
 import { effects } from './scenes/effects.js';
-import { endCard } from './scenes/endCard.js';
+import { STING_SECONDS, mergeLogoSting } from './scenes/logoSting.js';
 import { opening } from './scenes/opening.js';
 import { particles } from './scenes/particles.js';
 import { shapes } from './scenes/shapes.js';
@@ -36,6 +36,8 @@ const SOUND = [
   ['accents', 'Sound accents'],
 ];
 
+const STING_AT = 20;
+
 /**
  * The scenes: where each begins, and what it is called.
  * @type {[number, string, (s: ReturnType<typeof stage>, at: number) => void][]}
@@ -45,7 +47,6 @@ const SCENES = [
   [5, 'Shapes', shapes],
   [10, 'Particles', particles],
   [15, 'Effects', effects],
-  [20, 'End card', endCard],
 ];
 
 /**
@@ -67,6 +68,7 @@ function nameClips(doc) {
  * @returns {import('#utils/edl/types.js').Edl}
  */
 export function buildPiece() {
+  const { width, height } = { width: 1920, height: 1080 };
   const tracks = [
     ...TRACKS.map(([trackId, name]) => createTrack('video', { trackId, name })),
     ...SOUND.map(([trackId, name]) => createTrack('audio', { trackId, name })),
@@ -74,9 +76,10 @@ export function buildPiece() {
   const s = stage(createEdl({ fps: 30, resolution: '1920x1080', tracks }));
   for (const [at, name, scene] of SCENES) {
     scene(s, at);
-    // A marker where each scene begins: the score changes there.
     if (at) s.marker(at, name);
   }
-  sound(s);
-  return normalizeEdl(nameClips(normalizeEdl(s.doc())));
+  s.marker(STING_AT, 'Logo sting');
+  sound(s, { end: STING_AT + STING_SECONDS, skipLogoSting: true });
+  const withSting = mergeLogoSting(s.doc(), STING_AT, { width, height });
+  return normalizeEdl(nameClips(normalizeEdl(withSting)));
 }

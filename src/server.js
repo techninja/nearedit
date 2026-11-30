@@ -24,6 +24,7 @@ import { musicRouter } from './api/music.js';
 import { pickerRouter } from './api/picker.js';
 import { previewsRouter } from './api/previews.js';
 import { projectsRouter } from './api/projects.js';
+import { remoteRouter } from './api/remote/index.js';
 import { renderRouter } from './api/render.js';
 import { speechRouter } from './api/speech.js';
 import { stockRouter } from './api/stock.js';
@@ -68,6 +69,7 @@ const routers = [
   stockRouter,
   generateRouter,
   speechRouter,
+  remoteRouter,
 ];
 for (const router of routers) app.use('/api', router);
 app.use('/api', apiNotFound);

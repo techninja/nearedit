@@ -63,11 +63,12 @@ export function cuesOf(doc) {
 /**
  * Lay the sound under the piece.
  * @param {Stage} s
+ * @param {{ end?: number, skipLogoSting?: boolean }} [opts]
  */
-export function sound(s) {
+export function sound(s, { end: forceEnd, skipLogoSting = false } = {}) {
   const doc = s.doc();
   const { fps } = doc;
-  const end = Math.max(...doc.tracks.flatMap((track) => track.clips.map((c) => c.timelineEnd)));
+  const end = forceEnd ?? Math.max(...doc.tracks.flatMap((track) => track.clips.map((c) => c.timelineEnd)));
   // The score: to the end of the piece, faded out over the ring of its last chord.
   const { fadeIn, fadeOut, volume } = SCORE;
   const score = writeScore(doc.markers);
@@ -95,9 +96,12 @@ export function sound(s) {
     });
   }
   // The audio logo: its first note on the frame the name starts to arrive.
-  const name = cues.filter((cue) => cue.what === 'title').pop();
-  const lead = (LOGO_SOUND.clips[0] - LOGO_SOUND.from) / fps;
-  s.music('accents', name.frame / fps - lead, logoSong(), {
-    ...{ label: 'Audio logo', until: end, volume: LOGO_VOLUME, intent: 'sfx' },
-  });
+  // Skipped when the logo sting scene brings its own audio logo.
+  if (!skipLogoSting) {
+    const name = cues.filter((cue) => cue.what === 'title').pop();
+    const lead = (LOGO_SOUND.clips[0] - LOGO_SOUND.from) / fps;
+    s.music('accents', name.frame / fps - lead, logoSong(), {
+      ...{ label: 'Audio logo', until: end, volume: LOGO_VOLUME, intent: 'sfx' },
+    });
+  }
 }

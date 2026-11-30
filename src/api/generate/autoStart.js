@@ -25,7 +25,9 @@ export function startPicture(start, folder, allow) {
   if (checked.ok === false)
     throw new HttpError(checked.status, `The start picture: ${checked.error}`, { detail: start });
   if (clipKind({ sourceFile: checked.path }) !== 'image')
-    throw new HttpError(422, 'Invalid generate.start', { fields: { 'generate.start': 'A picture to begin from: PNG, JPEG or WebP' } });
+    throw new HttpError(422, 'Invalid generate.start', {
+      fields: { 'generate.start': 'A picture to begin from: PNG, JPEG or WebP' },
+    });
   const { size, mtimeMs } = statSync(checked.path);
   return { start: checked.path, startId: `${size}-${Math.round(mtimeMs)}` };
 }

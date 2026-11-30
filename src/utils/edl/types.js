@@ -64,6 +64,16 @@
  * @property {import('#utils/stock/credit.js').Credit} [credit] - What the
  *   timeline owes for what the clip shows or plays: title, creator,
  *   licence, where it is from (STOCK.md)
+ * @property {RemoteBlock} [remote] - Present when the clip was or will be
+ *   fetched from a URL (STARTERS.md § Remote media clips)
+ */
+
+/**
+ * @typedef {Object} RemoteBlock
+ * @property {string} url - The original URL
+ * @property {string} [sha256] - Expected hex digest; verified after download
+ * @property {number} [size] - Expected byte count; used for progress
+ * @property {string} [fetchedAt] - ISO timestamp set when the download completes
  */
 
 /**

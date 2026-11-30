@@ -119,3 +119,4 @@ export {
 // Director results and undo
 export { applyDirectorResult } from './apply.js';
 export { createHistory } from './history.js';
+export { remoteClips, setRemoteFetched } from './remoteClips.js';

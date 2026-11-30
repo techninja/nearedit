@@ -7,6 +7,7 @@
 
 import { resolve } from 'node:path';
 import { homedir } from 'node:os';
+import { transcriptionConfig } from './configTranscription.js';
 
 /**
  * Split a newline/comma/colon-free list of absolute paths.
@@ -37,6 +38,7 @@ function pathList(raw) {
  *   transcodeDir: string, devMediaDir: string, registryPath: string,
  *   kitsDir: string, themesDir: string,
  *   globalMediaPaths: string[], browseRoots: string[],
+ *   remoteMediaAllow: string,
  *   llm: ProviderConfig, vision: ProviderConfig,
  *   transcription: ProviderConfig & { language: string, whisperCppBin: string,
  *     whisperCppModelPath: string, python: string, sshHost: string, sshCommand: string,
@@ -85,20 +87,7 @@ export function getConfig() {
       model: env.VISION_MODEL || 'llava:7b',
       apiKey: env.VISION_API_KEY || '',
     },
-    transcription: {
-      // auto | whisper-cpp | faster-whisper | openai | ssh | none
-      provider: env.TRANSCRIBE_PROVIDER || 'auto',
-      url: env.TRANSCRIBE_URL || '',
-      model: env.WHISPER_MODEL || 'base',
-      apiKey: env.TRANSCRIBE_API_KEY || '',
-      language: env.TRANSCRIBE_LANGUAGE || '',
-      whisperCppBin: env.WHISPER_CPP_BIN || 'whisper-cli',
-      whisperCppModelPath: env.WHISPER_CPP_MODEL_PATH || '',
-      python: env.FASTER_WHISPER_PYTHON || 'python3',
-      sshHost: env.HYDRA_HOST || '',
-      sshCommand: env.TRANSCRIBE_SSH_COMMAND || '',
-      publicUrl: env.SERVER_HOST ? `http://${env.SERVER_HOST}:${port}` : '',
-    },
+    transcription: transcriptionConfig(env, port),
     jobs: {
       renderConcurrency: parseInt(env.RENDER_CONCURRENCY || '', 10) || 1,
       analysisConcurrency: parseInt(env.ANALYSIS_CONCURRENCY || '', 10) || 1,
@@ -107,6 +96,11 @@ export function getConfig() {
       musicConcurrency: parseInt(env.MUSIC_RENDER_CONCURRENCY || '', 10) || 2,
       cutoutConcurrency: parseInt(env.CUTOUT_CONCURRENCY || '', 10) || 1,
     },
+    // Remote media: origins whose files may be fetched into a project (STARTERS.md)
+    remoteMediaAllow:
+      env.REMOTE_MEDIA_ALLOW !== undefined
+        ? env.REMOTE_MEDIA_ALLOW
+        : 'images-assets.nasa.gov,upload.wikimedia.org',
     // Web clips: the recording browser and what it may reach (WEBCLIP.md § Server)
     web: {
       browser: env.WEB_CAPTURE_BROWSER || '',

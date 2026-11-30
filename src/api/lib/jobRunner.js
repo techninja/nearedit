@@ -19,7 +19,7 @@ const lanes = new Map();
  * @param {string} type
  * @param {object} params
  * @param {{ projectId?: string, label?: string,
- *   lane?: 'render'|'analysis'|'web'|'cutout'|'generate'|'llm'|'default' }} meta
+ *   lane?: 'render'|'analysis'|'web'|'cutout'|'generate'|'remote'|'llm'|'default' }} meta
  * @param {(ctx: JobContext) => Promise<any>} worker
  * @returns {Job}
  */
@@ -33,6 +33,7 @@ export function runJob(type, params, meta, worker) {
     ...{ render: cfg.renderConcurrency, analysis: cfg.analysisConcurrency },
     ...{ web: cfg.webConcurrency, cutout: cfg.cutoutConcurrency },
     generate: 1, // one generation at a time: a graphics card does one thing well (GENERATE.md)
+    remote: 2, // two concurrent remote fetches per server
   };
   const limit = limits[laneName] || 2;
   const lane = lanes.get(laneName) || { active: 0, waiting: [] };

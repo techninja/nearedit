@@ -143,6 +143,8 @@ export function normalizeClip(raw, fps, trackType, opts = {}) {
   const placed = { ...clip, timelineStart, timelineEnd, sourceIn, sourceOut, fadeIn, fadeOut };
   const spoken = captions ? { ...placed, captions } : placed;
   const credit = cleanCredit(raw.credit);
+  const remote = isObject(raw.remote) ? raw.remote : undefined;
   const cut = cutout ? { ...spoken, cutout } : spoken;
-  return credit ? { ...cut, credit } : cut;
+  const credited = credit ? { ...cut, credit } : cut;
+  return remote ? { ...credited, remote } : credited;
 }

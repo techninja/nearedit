@@ -100,6 +100,15 @@ export function validateEdl(edl, opts = {}) {
         checkCaptions(clip, track, at, report);
         checkCutout(clip.cutout, `${at}.cutout`, report);
         checkCredit(clip.credit, `${at}.credit`, report);
+        if (isObject(clip.remote)) {
+          if (typeof clip.remote.url !== 'string' || !clip.remote.url.startsWith('http')) {
+            report(`${at}.remote.url`, 'must be an http/https URL');
+          } else if (clip.sourceFile.startsWith('http') && clip.sourceFile !== clip.remote.url) {
+            report(`${at}.remote.url`, 'does not match sourceFile');
+          }
+        } else if (typeof clip.sourceFile === 'string' && clip.sourceFile.startsWith('http')) {
+          report(`${at}.remote`, 'a clip with a URL sourceFile should have a remote block');
+        }
         if (clip.cutout !== undefined && clipKind(clip, track) !== 'video')
           report(`${at}.cutout`, 'only a clip that plays a video file has a cutout');
         clips.set(clip.clipId, { clip, at });
