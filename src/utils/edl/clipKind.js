@@ -15,10 +15,11 @@ const AUDIO_EXTS = ['mp3', 'wav', 'flac', 'ogg', 'aac', 'm4a'];
  * has text and a placeholder otherwise.
  * @param {object} clip
  * @param {object} [track] - Owning track, used to tell audio from video
- * @returns {'element'|'generator'|'title'|'placeholder'|'image'|'audio'|'video'}
+ * @returns {'element'|'composition'|'generator'|'title'|'placeholder'|'image'|'audio'|'video'}
  */
 export function clipKind(clip, track) {
   if (isElementClip(clip)) return /** @type {any} */ ('element');
+  if (clip.composition?.compositionId) return /** @type {any} */ ('composition');
   if (clip.generator?.type) return 'generator';
   if (!clip.sourceFile) return clip.text?.content ? 'title' : 'placeholder';
   const ext = clip.sourceFile.split('.').pop().toLowerCase();

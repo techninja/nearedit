@@ -1,0 +1,28 @@
+composition-inspector {
+  display: block;
+
+  & .composition-inspector-empty {
+    padding: 4px 0 8px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  & .composition-inspector-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  & .composition-inspector-slot-name {
+    font-size: var(--font-size-sm);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & .composition-inspector-actions {
+    padding-top: 6px;
+  }
+}

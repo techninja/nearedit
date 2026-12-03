@@ -99,6 +99,10 @@ export function createCompositor(canvas) {
       wanted.add(clip.clipId);
       pictures.park(clip, sourceTimeAt(clip, time));
     }
+    for (const { clip, localTime } of painter.compositionClips(doc, time, VIDEO_PREROLL)) {
+      wanted.add(clip.clipId);
+      pictures.park(clip, localTime);
+    }
     videos.retain(wanted);
     if (drawable(true)) paint(doc, time);
   }
@@ -128,6 +132,11 @@ export function createCompositor(canvas) {
         wanted.add(clip.clipId);
         if (active) pictures.play(clip, sourceTimeAt(clip, time), nowMs);
         else pictures.park(clip, clip.sourceIn);
+      }
+      for (const { clip, localTime, active } of painter.compositionClips(doc, time, VIDEO_PREROLL)) {
+        wanted.add(clip.clipId);
+        if (active) pictures.play(clip, localTime, nowMs);
+        else pictures.park(clip, localTime);
       }
       videos.retain(wanted);
       paint(doc, time);

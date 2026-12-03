@@ -39,7 +39,7 @@ export function newId(prefix = 'clip') {
  * @returns {object}
  */
 export function createClip(overrides = {}) {
-  const { text, transform, generator, ...rest } = overrides;
+  const { text, transform, generator, composition, ...rest } = overrides;
   const kenBurns = { ...defaultKenBurns(), ...(transform?.kenBurns || {}) };
   const animateIn = { ...defaultTextAnimation(), ...(text?.animateIn || {}) };
   const animateOut = { ...defaultTextAnimation(), ...(text?.animateOut || {}) };
@@ -66,6 +66,7 @@ export function createClip(overrides = {}) {
     effects: [],
     keyframes: {},
     ...rest,
+    composition: composition !== undefined ? composition : null,
     generator: { ...defaultGenerator(), ...(generator || {}) },
     text: { ...defaultText(), ...(text || {}), animateIn, animateOut },
     transform: { ...defaultTransform(), ...(transform || {}), kenBurns },

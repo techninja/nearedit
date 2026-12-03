@@ -12,6 +12,7 @@ import { cutoutOf, isPacked } from '#utils/cutout/made.js';
 import { resolveClip } from '#utils/edl/animate.js';
 import { clipProgress, resolveTransform } from '#utils/edl/geometry.js';
 import { videoOpacity } from '#utils/edl/levels.js';
+import { parseResolution } from '#utils/edl/factory.js';
 import { applyEffects, runModule } from './applyEffects.js';
 import { compositeOperation, isBlended } from './blend.js';
 import { generatorModule } from './catalog.js';
@@ -23,6 +24,7 @@ import { enabledEffects } from './layers.js';
 import { resolveParams } from './params.js';
 import { drawFrameSized, drawPicture, isIdentity } from './place.js';
 import { drawTitle } from './text/title.js';
+import { drawFrame } from './drawFrame.js';
 
 /**
  * @typedef {Object} FrameRun - What stays the same for a whole frame
@@ -97,6 +99,17 @@ function drawSource(ctx, layer, t, alpha, time, run, blank) {
   if (kind === 'element') return drawElement(ctx, layer, t, alpha, run, drawClip);
   if (kind === 'generator') return drawGenerator(ctx, clip, t, alpha, time, run, blank);
   if (kind === 'title') return drawTitle(ctx, clip.text, t, alpha, time, run.frame, run.compose);
+  if (kind === 'composition') {
+    const compEdl = run.compose.env.compositionEdl(clip, run.edl, run.time);
+    if (!compEdl) return;
+    const out = parseResolution(compEdl.resolution);
+    const surface = run.compose.pool.acquire();
+    const compFrame = { ...run.frame, outWidth: out.width, outHeight: out.height };
+    drawFrame(surface.ctx, compEdl, clip.sourceIn + (run.time - clip.timelineStart), run.compose.env, compFrame);
+    drawFrameSized(ctx, surface.canvas, run.frame, t, alpha);
+    run.compose.pool.release(surface);
+    return;
+  }
   const picture = kind === 'image' ? env.image(clip.sourceFile) : env.frameOf(clip, sourceTime);
   if (!picture) return;
   const size = pictureSize(picture);

@@ -12,7 +12,7 @@ import { clipKind } from '#utils/edl/factory.js';
 import { activeTracks, clipsAt, sourceTimeAt } from '#utils/edl/query.js';
 import { isBlended } from './blend.js';
 
-/** @typedef {'video'|'image'|'title'|'generator'|'element'} LayerKind */
+/** @typedef {'video'|'image'|'title'|'generator'|'element'|'composition'} LayerKind */
 
 /**
  * @typedef {Object} Layer
@@ -36,6 +36,7 @@ const NONE = [];
 export function layerKind(clip, track) {
   if (isElementClip(clip)) return 'element';
   if (clip.generator?.type) return 'generator';
+  if (clip.composition?.compositionId) return 'composition';
   const kind = clipKind(clip, track);
   return kind === 'video' || kind === 'image' || kind === 'title' ? kind : null;
 }

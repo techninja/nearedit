@@ -146,5 +146,8 @@ export function normalizeClip(raw, fps, trackType, opts = {}) {
   const remote = isObject(raw.remote) ? raw.remote : undefined;
   const cut = cutout ? { ...spoken, cutout } : spoken;
   const credited = credit ? { ...cut, credit } : cut;
-  return remote ? { ...credited, remote } : credited;
+  const withComp = isObject(raw.composition)
+    ? { ...credited, composition: raw.composition }
+    : credited;
+  return remote ? { ...withComp, remote } : withComp;
 }

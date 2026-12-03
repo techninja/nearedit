@@ -30,6 +30,8 @@ import { createPool } from './pool.js';
  *   time until the transcript changes, since groups are remembered by it —
  *   or null while it loads and when there is none. Not asked for a clip
  *   that carries its own words
+ * @property {(clip: any, doc: any, time: number) => any} [compositionEdl] - The EDL of a composition
+ *   clip, or null while it loads
  */
 
 /**
@@ -78,6 +80,7 @@ export function composeFor(host) {
         fontReady: (font, text) => (host.fontReady ? host.fontReady(font, text) !== false : true),
         fonts: (fonts) => void (host.fonts && host.fonts(fonts)),
         words: (clip) => (host.words ? host.words(clip) || null : null),
+        compositionEdl: (clip, doc, time) => (host.compositionEdl ? host.compositionEdl(clip, doc, time) || null : null),
         scratch: (width, height, read) => pool.lease(width, height, read),
       },
     };

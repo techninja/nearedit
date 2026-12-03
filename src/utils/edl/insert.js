@@ -123,3 +123,35 @@ export function insertTitle(edl, title) {
   });
   return addOverlay(edl, clip, title);
 }
+
+/** Default duration for a composition clip when none is known, seconds. */
+const COMPOSITION_SECONDS = 5;
+
+/**
+ * Put a composition clip on the timeline.
+ * @param {Edl} edl
+ * @param {{ id: string, name: string, projectId: string, duration?: number }} composition
+ * @param {{ time?: number, trackId?: string, autoCrossfade?: boolean }} [opts]
+ * @returns {Edl}
+ */
+export function insertComposition(edl, composition, opts = {}) {
+  if (!composition?.id || !composition?.projectId) return edl;
+  const main = pickTrack(edl, 'video', opts.trackId, [...tracksOfType(edl, 'video')].reverse());
+  const dur = composition.duration > 0 ? composition.duration : COMPOSITION_SECONDS;
+  const length = snap(main.edl, dur);
+  if (length < frameDuration(main.edl) - EPS) return edl;
+  const t = Number.isFinite(opts.time)
+    ? Math.max(0, snap(main.edl, opts.time))
+    : snap(main.edl, timelineDuration([main.track]));
+  const clip = createClip({
+    composition: { projectId: composition.projectId, compositionId: composition.id },
+    sourceIn: 0,
+    sourceOut: length,
+    timelineStart: t,
+    timelineEnd: snap(main.edl, t + length),
+    label: composition.name || '',
+  });
+  return addClips(main.edl, [{ trackId: main.track.trackId, clip }], {
+    autoCrossfade: opts.autoCrossfade,
+  });
+}

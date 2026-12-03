@@ -100,6 +100,19 @@ export function validateEdl(edl, opts = {}) {
         checkCaptions(clip, track, at, report);
         checkCutout(clip.cutout, `${at}.cutout`, report);
         checkCredit(clip.credit, `${at}.credit`, report);
+        if (isObject(clip.composition)) {
+          if (typeof clip.composition.projectId !== 'string' || !clip.composition.projectId) {
+            report(`${at}.composition.projectId`, 'must be a non-empty string');
+          }
+          if (
+            typeof clip.composition.compositionId !== 'string' ||
+            !clip.composition.compositionId
+          ) {
+            report(`${at}.composition.compositionId`, 'must be a non-empty string');
+          }
+        } else if (clip.composition !== null && clip.composition !== undefined) {
+          report(`${at}.composition`, 'must be an object or null');
+        }
         if (isObject(clip.remote)) {
           if (typeof clip.remote.url !== 'string' || !clip.remote.url.startsWith('http')) {
             report(`${at}.remote.url`, 'must be an http/https URL');

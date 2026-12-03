@@ -44,6 +44,7 @@
 
 /* The document's view, the inspector and the transcript. */
 @import '../components/molecules/inspector-document/inspector-document.css';
+@import '../components/molecules/composition-inspector/composition-inspector.css';
 @import '../components/organisms/clip-inspector/clip-inspector.css';
 @import '../components/molecules/transcript-find/transcript-find.css';
 @import '../components/molecules/transcript-toolbar/transcript-toolbar.css';

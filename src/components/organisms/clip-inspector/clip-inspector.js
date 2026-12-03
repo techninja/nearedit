@@ -18,12 +18,14 @@ import { getSelection, getView } from '#utils/editor/view.js';
 import { containTyping } from '#utils/inspector/fieldEvents.js';
 import { finishEdit } from '#utils/inspector/gesture.js';
 import * as on from '#utils/inspector/inspectorEvents.js';
+import * as compOn from '#utils/inspector/compositionEvents.js';
 import { clipsView, trackView } from '#utils/inspector/inspectorParts.js';
 import { inspectorModel } from '#utils/inspector/model.js';
 import { documentSummary } from '#utils/inspector/summary.js';
 import { trackModel } from '#utils/inspector/trackSubject.js';
 import '#atoms/app-icon/app-icon.js';
 import '#molecules/captions-inspector/captions-inspector.js';
+import '#molecules/composition-inspector/index.js';
 import '#molecules/credit-inspector/credit-inspector.js';
 import '#molecules/cutout-inspector/cutout-inspector.js';
 import '#molecules/inspector-clip/inspector-clip.js';
@@ -119,6 +121,8 @@ export default define({
           onfield-change="${on.handleFieldChange}"
           onkeyframe-action="${on.handleKeyframeAction}"
           oneffect-action="${on.handleEffectAction}"
+          oncomposition-open-slot="${compOn.handleCompositionOpenSlot}"
+          oncomposition-add-slot="${compOn.handleCompositionAddSlot}"
           onkeydown="${containTyping}"
         >
           ${model.count
