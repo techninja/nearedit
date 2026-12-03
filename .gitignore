@@ -1,6 +1,7 @@
 node_modules/
 src/vendor/
 src/icons.json
+src/icon-nodes.json
 
 # Server state and caches
 data/registry.json

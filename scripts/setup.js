@@ -35,3 +35,4 @@ ensureEnvLocal();
 await import(pathToFileURL(resolve(ROOT, 'scripts/vendor-deps.js')).href);
 await import(pathToFileURL(resolve(ROOT, 'scripts/vendor-fonts.js')).href);
 await import(pathToFileURL(resolve(ROOT, 'scripts/build-icons.js')).href);
+await import(pathToFileURL(resolve(ROOT, 'scripts/build-icon-nodes.js')).href);
