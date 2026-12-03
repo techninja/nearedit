@@ -30,7 +30,7 @@ onSidecarChange((path) => {
  * @param {string} path
  * @returns {number[]} Seconds into the source; empty until loaded
  */
-function beatsOf(path) {
+export function beatsOf(path) {
   const beats = known.get(path);
   if (beats) return beats;
   if (!fetching.has(path) && getMediaItem(path)?.analysis?.beats) {

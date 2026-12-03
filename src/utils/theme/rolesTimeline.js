@@ -100,6 +100,7 @@ const KINDS = [
   ['music', '#818cf8', 'Music clips', 'Music written in the editor; the notes of its piano roll'],
   ['element', '#7fb5ad', 'Brand elements', 'Lower thirds, intros, the logo bug'],
   ['placeholder', '#8a8a8a', 'Placeholders', 'A clip that is still to be filled'],
+  ['composition', '#6366f1', 'Composition clips', 'A nested composition timeline'],
 ];
 
 /** The ids of the roles that colour a clip. */

@@ -22,6 +22,7 @@ export const TOKENS = {
   web: '--color-clip-web',
   music: '--color-clip-music',
   placeholder: '--color-clip-placeholder',
+  composition: '--color-clip-composition',
   clipText: '--color-clip-text',
   // What is drawn on a clip besides its name: the ground of a pill, the
   // letters on a fill of the label colour, the letters on the warning colour.

@@ -8,10 +8,11 @@
 import { INTENT_HATCH } from '#utils/timeline/palette.js';
 import { filmstripTiles, stripColumns, waveColumns } from '#utils/timeline/peaks.js';
 import { getStrip } from '#utils/timeline/thumbCache.js';
-import { xToTimeRaw } from '#utils/timeline/viewport.js';
+import { xToTimeRaw, timeToX } from '#utils/timeline/viewport.js';
 import { getWave } from '#utils/timeline/waveCache.js';
 import { webDuration } from '#utils/web/clip.js';
 import { hatch } from './shapes.js';
+import { beatsOf, MIN_BEAT_PX } from '#utils/timeline/beats.js';
 
 /** @typedef {import('./scene.js').Scene} Scene */
 /** @typedef {import('#utils/edl/types.js').Clip} Clip */
@@ -85,6 +86,42 @@ export function drawWaveform(scene, clip, box) {
   ctx.globalAlpha = 0.72;
   ctx.fill();
   ctx.globalAlpha = 1;
+}
+
+/**
+ * Beat tick marks overlaid on an audio clip's waveform.
+ * One thin vertical line per beat, only when beats are spaced far enough
+ * apart to be readable (reuses the MIN_BEAT_PX threshold from snapping).
+ * @param {Scene} scene
+ * @param {Clip} clip
+ * @param {Box} box
+ */
+export function drawBeatTicks(scene, clip, box) {
+  const { ctx, vp, palette } = scene;
+  const beats = beatsOf(clip.sourceFile);
+  if (beats.length < 2) return;
+  const spacing = (beats[beats.length - 1] - beats[0]) / (beats.length - 1);
+  if (spacing * vp.pps < MIN_BEAT_PX) return;
+  const left = Math.max(box.x0, 0);
+  const right = Math.min(box.x1, vp.width);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(left, box.y, right - left, box.height);
+  ctx.clip();
+  ctx.strokeStyle = palette.marker;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.45;
+  ctx.beginPath();
+  for (const beat of beats) {
+    if (beat < clip.sourceIn) continue;
+    if (beat > clip.sourceOut) break;
+    const x = Math.round(timeToX(vp, clip.timelineStart + (beat - clip.sourceIn))) + 0.5;
+    ctx.moveTo(x, box.y);
+    ctx.lineTo(x, box.y + box.height);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 /**

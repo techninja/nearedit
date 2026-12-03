@@ -15,7 +15,7 @@ import { edgeOverlaps } from '#utils/timeline/visible.js';
 import { isMusicClip } from '#utils/music/clip.js';
 import { isWebClip } from '#utils/web/clip.js';
 import { drawBadges } from './badges.js';
-import { drawFilmstrip, drawPlaceholder, drawWaveform } from './clipContent.js';
+import { drawFilmstrip, drawPlaceholder, drawWaveform, drawBeatTicks } from './clipContent.js';
 import {
   BADGE_W,
   drawEffectBadge,
@@ -78,10 +78,11 @@ export function drawClip(frame, track, index, lane) {
         height: height - LABEL_H,
       });
     } else if (music) drawMusicBody(scene, clip, box, kind === 'audio');
-    else if (kind === 'audio') drawWaveform(scene, clip, box);
+    else if (kind === 'audio') { drawWaveform(scene, clip, box); drawBeatTicks(scene, clip, box); }
     else if (web && kind === 'placeholder') drawWebPlaceholder(scene, clip, box);
     else if (kind === 'placeholder') drawPlaceholder(scene, clip, box);
     else if (kind === 'generator') drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);
+    else if (kind === 'composition') drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);
     else if (kind === 'element') drawElementBody(scene, clip, box);
   }
   const overlaps = edgeOverlaps(track.clips, index);
