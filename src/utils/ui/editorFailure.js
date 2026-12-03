@@ -15,6 +15,7 @@ import { HOME_URL, projectUrl } from '#utils/ui/routes.js';
  */
 export function describeFailure(err) {
   const message = err?.message || 'Unknown error';
+  if (/composition not found/i.test(message)) return { missing: 'adaptation', message };
   if (/adaptation not found/i.test(message)) return { missing: 'adaptation', message };
   if (err?.status === 404) return { missing: 'project', message };
   return { missing: 'other', message };

@@ -8,7 +8,12 @@
 export const HOME_URL = '/';
 
 /** Path patterns of the routed views, as the router declares them. */
-const KNOWN_PATHS = [/^\/$/, /^\/project\/[^/]+$/, /^\/editor\/[^/]+\/[^/]+$/];
+const KNOWN_PATHS = [
+  /^\/$/,
+  /^\/project\/[^/]+$/,
+  /^\/editor\/[^/]+\/[^/]+$/,
+  /^\/editor\/[^/]+\/composition\/[^/]+$/,
+];
 
 /**
  * @param {string} projectId
@@ -23,6 +28,14 @@ export const projectUrl = (projectId) => `/project/${encodeURIComponent(projectI
  */
 export const editorUrl = (projectId, adaptationId) =>
   `/editor/${encodeURIComponent(projectId)}/${encodeURIComponent(adaptationId)}`;
+
+/**
+ * @param {string} projectId
+ * @param {string} compositionId
+ * @returns {string}
+ */
+export const compositionEditorUrl = (projectId, compositionId) =>
+  `/editor/${encodeURIComponent(projectId)}/composition/${encodeURIComponent(compositionId)}`;
 
 /**
  * Whether a path belongs to a page of the app (anything else is a 404).

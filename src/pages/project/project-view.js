@@ -7,6 +7,7 @@
 
 import { html, define, router } from 'hybrids';
 import EditorView from '#pages/editor/index.js';
+import CompositionView from '#pages/editor/composition-view.js';
 import { openProjectPage, projectPageState, reloadProject } from '#utils/projects/projectPage.js';
 import { watch } from '#utils/ui/observable.js';
 import { HOME_URL } from '#utils/ui/routes.js';
@@ -14,6 +15,8 @@ import { setPageTitle } from '#utils/ui/title.js';
 import '#atoms/app-icon/index.js';
 import '#organisms/adaptation-dialog/index.js';
 import '#organisms/adaptation-tree/index.js';
+import '#organisms/composition-dialog/index.js';
+import '#organisms/composition-tree/index.js';
 import '#organisms/job-tray/index.js';
 import '#organisms/project-media/index.js';
 import '#organisms/project-providers/index.js';
@@ -73,6 +76,7 @@ function content({ state }) {
     <div class="project-view-grid">
       <div class="project-view-column">
         <adaptation-tree></adaptation-tree>
+        <composition-tree></composition-tree>
         <project-media></project-media>
         <project-renders></project-renders>
       </div>
@@ -82,13 +86,14 @@ function content({ state }) {
       </div>
     </div>
     <adaptation-dialog></adaptation-dialog>
+    <composition-dialog></composition-dialog>
   `;
 }
 
 /** @type {import('hybrids').Component<ProjectViewHost>} */
 export default define({
   tag: 'project-view',
-  [router.connect]: { url: '/project/:projectId', stack: [EditorView] },
+  [router.connect]: { url: '/project/:projectId', stack: [EditorView, CompositionView] },
   projectId: { value: '', observe: openProject },
   state: watch(projectPageState),
   render: {

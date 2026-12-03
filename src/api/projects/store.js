@@ -17,6 +17,8 @@ import {
 } from '../lib/registry.js';
 import { publicAdaptation } from './adaptations.js';
 import { cleanProjectFields } from './projectFields.js';
+import { readCompositionEdl } from './compositions.js';
+import { timelineDuration } from '#utils/edl/query.js';
 
 /**
  * Load a registered project.
@@ -63,6 +65,18 @@ export function publicProject(project, dir, projectId = project.id) {
     available: true,
     mediaFolders: Array.isArray(project.mediaFolders) ? project.mediaFolders : [],
     adaptations: adaptations.map((a) => publicAdaptation(a, projectId)),
+    compositions: Array.isArray(project.compositions)
+      ? project.compositions.map((c) => {
+          let duration = null;
+          try {
+            const saved = readCompositionEdl(project, c.id);
+            duration = timelineDuration(saved);
+          } catch {
+            /* empty composition or missing file */
+          }
+          return { ...c, duration: duration || null, kind: c.kind || null, params: c.params || null };
+        })
+      : [],
     createdAt: project.createdAt || '',
     updatedAt: project.updatedAt || project.createdAt || '',
   };

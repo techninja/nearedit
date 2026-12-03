@@ -14,10 +14,15 @@ import { store } from 'hybrids';
  * @property {string} projectName
  * @property {string} adaptationId
  * @property {string} adaptationName
+ * @property {string} compositionId - '' when editing an adaptation
+ * @property {string} parentAdaptationId - adaptationId to return to after editing a composition
  * @property {string} aspectRatio
  * @property {boolean} loaded - True once the EDL has been loaded into the edit session
  * @property {boolean} dirty - Unsaved document changes exist
  * @property {string} saveError - Last save failure, empty when fine
+ * @property {Array<{compositionId: string, name: string, projectId: string,
+ *   resolution: string, fps: number, duration: number,
+ *   kind: string, paramsJson: string}>} compositions
  */
 
 /** @type {import('hybrids').Model<ProjectStateShape>} */
@@ -26,10 +31,15 @@ const ProjectState = {
   projectName: '',
   adaptationId: '',
   adaptationName: '',
+  compositionId: '',
+  parentAdaptationId: '',
   aspectRatio: '16:9',
   loaded: false,
   dirty: false,
   saveError: '',
+  compositions: [
+    { compositionId: '', name: '', projectId: '', resolution: '1920x1080', fps: 30, duration: 0, kind: '', paramsJson: '' },
+  ],
   [store.connect]: {
     get: () => ({}),
     set: (_id, values) => values,

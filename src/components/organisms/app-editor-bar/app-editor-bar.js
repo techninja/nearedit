@@ -13,7 +13,7 @@ import { redo, undo } from '#utils/editor/session.js';
 import { shortcutLabel } from '#utils/keyboard/index.js';
 import { editorPageState, setExportOpen } from '#utils/ui/editorPage.js';
 import { watch } from '#utils/ui/observable.js';
-import { HOME_URL, projectUrl } from '#utils/ui/routes.js';
+import { HOME_URL, projectUrl, editorUrl } from '#utils/ui/routes.js';
 import { saveIndicator } from '#utils/ui/saveState.js';
 import '#atoms/app-icon/index.js';
 import '#organisms/job-tray/index.js';
@@ -80,15 +80,18 @@ export default define({
   page: watch(editorPageState),
   render: {
     value: ({ project, page }) => {
-      const back = project.projectId ? projectUrl(project.projectId) : HOME_URL;
+      const { projectId, adaptationId, parentAdaptationId, compositionId } = project;
+      const back = compositionId && parentAdaptationId
+        ? editorUrl(projectId, parentAdaptationId)
+        : projectId ? projectUrl(projectId) : HOME_URL;
       const ready = page.status === 'ready';
       return html`
         <header class="app-editor-bar">
           <a
             class="icon-btn"
             href="${back}"
-            aria-label="Back to the project"
-            title="Back to the project"
+            aria-label="${compositionId && parentAdaptationId ? 'Back to adaptation' : 'Back to the project'}"
+            title="${compositionId && parentAdaptationId ? 'Back to adaptation' : 'Back to the project'}"
           >
             <app-icon name="chevron-left" size="sm"></app-icon>
           </a>
@@ -97,7 +100,9 @@ export default define({
             ${project.projectName ? html`<span class="app-editor-bar-sep">/</span>` : html``}
             <strong class="app-editor-bar-adaptation">${project.adaptationName}</strong>
             ${ready
-              ? html`<span class="chip app-editor-bar-aspect">${project.aspectRatio}</span>`
+              ? html`<span class="chip app-editor-bar-aspect"
+                  >${compositionId ? 'Composition' : project.aspectRatio}</span
+                >`
               : html``}
           </div>
           ${saveTemplate(saveIndicator(project))}
@@ -126,16 +131,18 @@ export default define({
           </div>
           ${themeMenu()}
           <job-tray></job-tray>
-          <button
-            type="button"
-            class="btn btn-primary app-editor-bar-export"
-            title="Export a video file"
-            disabled="${!ready}"
-            onclick="${handleExport}"
-          >
-            <app-icon name="export" size="sm"></app-icon>
-            <span>Export</span>
-          </button>
+          ${compositionId
+            ? html``
+            : html`<button
+                type="button"
+                class="btn btn-primary app-editor-bar-export"
+                title="Export a video file"
+                disabled="${!ready}"
+                onclick="${handleExport}"
+              >
+                <app-icon name="export" size="sm"></app-icon>
+                <span>Export</span>
+              </button>`}
         </header>
       `;
     },

@@ -39,6 +39,7 @@
 @import '../components/organisms/project-providers/project-providers.css';
 @import '../components/organisms/project-renders/project-renders.css';
 @import '../components/organisms/adaptation-tree/adaptation-tree.css';
+@import '../components/organisms/composition-tree/composition-tree.css';
 @import '../components/organisms/adaptation-dialog/adaptation-dialog.css';
 
 /* Director */

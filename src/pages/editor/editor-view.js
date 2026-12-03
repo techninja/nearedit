@@ -132,6 +132,7 @@ export default define({
   [router.connect]: { url: '/editor/:projectId/:adaptationId' },
   projectId: '',
   adaptationId: { value: '', observe: openFromUrl },
+  compositionId: '',
   layout: store(AppState),
   page: watch(editorPageState),
   render: {

@@ -67,7 +67,7 @@ function onVisibility() {
  * @param {string} adaptationId
  * @returns {Promise<void>}
  */
-async function open(projectId, adaptationId) {
+async function open(projectId, adaptationId, compositionId = '', parentAdaptationId = '') {
   editorPageState.set({ ...IDLE, status: 'loading' });
   initKeyboard();
   const syncHistory = () => editorPageState.set({ canUndo: canUndo(), canRedo: canRedo() });
@@ -81,7 +81,7 @@ async function open(projectId, adaptationId) {
     () => globalThis.document.removeEventListener('visibilitychange', onVisibility),
   ];
   try {
-    const { project, adaptation } = await openAdaptation(projectId, adaptationId);
+    const { project, adaptation } = await openAdaptation(projectId, adaptationId, compositionId, parentAdaptationId);
     loadLibrary(projectId);
     setPageTitle(adaptation.name, project.name);
     editorPageState.set({ status: 'ready' });
@@ -102,13 +102,14 @@ async function close() {
 }
 
 /**
- * Open an adaptation in the editor.
+ * Open an adaptation or composition in the editor.
  * @param {string} projectId
- * @param {string} adaptationId
+ * @param {string} adaptationId - '' when opening a composition
+ * @param {string} [compositionId]
  * @returns {Promise<void>}
  */
-export function enterEditor(projectId, adaptationId) {
-  queue = queue.then(close).then(() => open(projectId, adaptationId));
+export function enterEditor(projectId, adaptationId, compositionId = '', parentAdaptationId = '') {
+  queue = queue.then(close).then(() => open(projectId, adaptationId, compositionId, parentAdaptationId));
   return queue;
 }
 

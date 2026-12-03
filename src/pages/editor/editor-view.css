@@ -1,7 +1,7 @@
 /* The editor fills the viewport. Sizes come from three custom properties
    (set by the page from AppState, live while a splitter is dragged); the
    clamps keep every pane usable and mirror LIMITS in utils/ui/layout.js. */
-editor-view {
+:is(editor-view, composition-view) {
   display: block;
   height: 100dvh;
   overflow: hidden;
@@ -134,7 +134,7 @@ editor-view {
 }
 
 @container (width < 27rem) {
-  editor-view .editor-view-tabs app-icon {
+  :is(editor-view, composition-view) .editor-view-tabs app-icon {
     display: none;
   }
 }

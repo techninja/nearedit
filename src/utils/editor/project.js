@@ -19,7 +19,7 @@ let saving = false;
 let saveAgain = false;
 /** @type {(() => void)|null} */
 let stopListening = null;
-/** @type {{ projectId: string, adaptationId: string }|null} */
+/** @type {({ projectId: string, adaptationId: string, compositionId: string })|null} */
 let open = null;
 
 /** @param {Partial<import('#store/ProjectState.js').ProjectStateShape>} patch */
@@ -39,14 +39,23 @@ export async function saveNow() {
     return false;
   }
   saving = true;
-  const { projectId, adaptationId } = open;
+  const { projectId, adaptationId, compositionId } = open;
+  const edlUrl = compositionId
+    ? `/projects/${projectId}/compositions/${compositionId}/edl`
+    : `/projects/${projectId}/edl/${adaptationId}`;
   try {
     const body = toSavedDocument(getDoc(), store.get(ViewState));
-    await api(`/projects/${projectId}/edl/${adaptationId}`, { method: 'PUT', body });
-    if (open?.adaptationId === adaptationId) setProject({ dirty: saveAgain, saveError: '' });
+    await api(edlUrl, { method: 'PUT', body });
+    const stillOpen = compositionId
+      ? open?.compositionId === compositionId
+      : open?.adaptationId === adaptationId;
+    if (stillOpen) setProject({ dirty: saveAgain, saveError: '' });
     return true;
   } catch (err) {
-    if (open?.adaptationId === adaptationId) setProject({ saveError: err.message });
+    const stillOpen = compositionId
+      ? open?.compositionId === compositionId
+      : open?.adaptationId === adaptationId;
+    if (stillOpen) setProject({ saveError: err.message });
     return false;
   } finally {
     saving = false;
@@ -64,23 +73,42 @@ function scheduleSave() {
 }
 
 /**
- * Load an adaptation into the editor.
+ * Load an adaptation or composition into the editor.
  * @param {string} projectId
- * @param {string} adaptationId
+ * @param {string} adaptationId - '' when opening a composition
+ * @param {string} [compositionId] - Set to open a composition instead
  * @returns {Promise<{ project: any, adaptation: any }>}
- * @throws {import('#utils/api/http.js').ApiError} when the project, adaptation or EDL cannot be loaded
+ * @throws {import('#utils/api/http.js').ApiError}
  */
-export async function openAdaptation(projectId, adaptationId) {
+export async function openAdaptation(projectId, adaptationId, compositionId = '', parentAdaptationId = '') {
   await closeAdaptation();
-  setProject({ projectId, adaptationId, loaded: false, dirty: false, saveError: '' });
+  setProject({
+    projectId,
+    adaptationId,
+    compositionId,
+    parentAdaptationId,
+    loaded: false,
+    dirty: false,
+    saveError: '',
+  });
   const project = await api(`/projects/${projectId}`);
-  const adaptation = (project.adaptations || []).find((a) => a.id === adaptationId);
-  if (!adaptation) throw new Error('Adaptation not found in this project');
-  const saved = await api(`/projects/${projectId}/edl/${adaptationId}`);
+  let adaptation;
+  let edlUrl;
+  if (compositionId) {
+    const comp = (project.compositions || []).find((c) => c.id === compositionId);
+    if (!comp) throw new Error('Composition not found in this project');
+    adaptation = { name: comp.name, aspectRatio: 'custom', resolution: comp.resolution };
+    edlUrl = `/projects/${projectId}/compositions/${compositionId}/edl`;
+  } else {
+    adaptation = (project.adaptations || []).find((a) => a.id === adaptationId);
+    if (!adaptation) throw new Error('Adaptation not found in this project');
+    edlUrl = `/projects/${projectId}/edl/${adaptationId}`;
+  }
+  const saved = await api(edlUrl);
   const { edl, view } = fromSavedDocument(saved);
   loadDoc(edl);
   await store.set(ViewState, { ...view, playing: false, selection: [], scrollY: 0 });
-  open = { projectId, adaptationId };
+  open = { projectId, adaptationId, compositionId };
   stopListening = onDocChange((_doc, info) => {
     if (info.transient || info.reason === 'load') return;
     setProject({ dirty: true });
@@ -90,6 +118,16 @@ export async function openAdaptation(projectId, adaptationId) {
     projectName: project.name || '',
     adaptationName: adaptation.name || '',
     aspectRatio: adaptation.aspectRatio || '16:9',
+    compositions: (project.compositions || []).map((c) => ({
+      compositionId: c.id,
+      name: c.name,
+      projectId,
+      resolution: c.resolution || '1920x1080',
+      fps: c.fps || 30,
+      duration: c.duration || 0,
+      kind: c.kind || '',
+      paramsJson: c.params ? JSON.stringify(c.params) : '',
+    })),
     loaded: true,
   });
   return { project, adaptation };

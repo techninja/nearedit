@@ -3,7 +3,7 @@
    sheet that the tab bar opens and closes. Breakpoint: NARROW_BELOW in
    utils/ui/layout.js. */
 @media (width < 760px) {
-  editor-view .editor-view {
+  :is(editor-view, composition-view) .editor-view {
     grid-template:
       'bar' var(--header-h)
       'stage' minmax(6rem, 1fr)
@@ -13,26 +13,26 @@
       / minmax(0, 1fr);
   }
 
-  editor-view .editor-view-split-dock,
-  editor-view .editor-view-split-timeline,
-  editor-view .editor-view-tabs {
+  :is(editor-view, composition-view) .editor-view-split-dock,
+  :is(editor-view, composition-view) .editor-view-split-timeline,
+  :is(editor-view, composition-view) .editor-view-tabs {
     display: none;
   }
 
-  editor-view .editor-view-tabbar {
+  :is(editor-view, composition-view) .editor-view-tabbar {
     grid-area: tabbar;
     display: block;
     padding-bottom: env(safe-area-inset-bottom);
     background: var(--color-surface);
   }
 
-  editor-view .editor-view-timeline {
+  :is(editor-view, composition-view) .editor-view-timeline {
     border-top: 1px solid var(--color-border);
   }
 
   /* The sheet: as tall as the user made it, never so tall that preview and
      timeline lose their minimum (6rem + 7rem). */
-  editor-view .editor-view-dock {
+  :is(editor-view, composition-view) .editor-view-dock {
     height: clamp(
       8rem,
       var(--editor-sheet, 18rem),
@@ -44,19 +44,19 @@
     box-shadow: 0 -4px 12px color-mix(in srgb, var(--color-overlay) 25%, transparent);
   }
 
-  editor-view .editor-view[data-sheet='closed'] .editor-view-dock {
+  :is(editor-view, composition-view) .editor-view[data-sheet='closed'] .editor-view-dock {
     display: none;
   }
 
   /* A handle along the sheet's top edge to drag it taller or shorter. */
-  editor-view .editor-view-grip {
+  :is(editor-view, composition-view) .editor-view-grip {
     display: block;
     flex: none;
     height: 14px;
     background: var(--color-surface);
   }
 
-  editor-view .editor-view-grip::before {
+  :is(editor-view, composition-view) .editor-view-grip::before {
     position: absolute;
     top: 5px;
     left: calc(50% - 1.25rem);
@@ -67,15 +67,15 @@
     content: '';
   }
 
-  editor-view .editor-view-grip .app-splitter-grip {
+  :is(editor-view, composition-view) .editor-view-grip .app-splitter-grip {
     inset: -6px 0 0;
   }
 
-  editor-view .editor-view-grip .app-splitter-grip::after {
+  :is(editor-view, composition-view) .editor-view-grip .app-splitter-grip::after {
     display: none;
   }
 
-  editor-view .editor-view-stage video-preview {
+  :is(editor-view, composition-view) .editor-view-stage video-preview {
     padding: var(--space-xs);
   }
 }
