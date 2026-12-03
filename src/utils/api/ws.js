@@ -12,8 +12,9 @@ const handlers = new Map();
 /** @type {Set<(open: boolean) => void>} */
 const statusListeners = new Set();
 let retryTimer = 0;
-let retryDelay = 500;
+let retryDelay = 1_000;
 let open = false;
+let everOpened = false;
 
 /** @returns {number} Total subscriptions across all message types. */
 const subscriberCount = () => [...handlers.values()].reduce((n, set) => n + set.size, 0);
@@ -32,7 +33,8 @@ function connect() {
   const ws = new WebSocket(`${scheme}//${globalThis.location.host}/ws`);
   socket = ws;
   ws.addEventListener('open', () => {
-    retryDelay = 500;
+    retryDelay = 1_000;
+    everOpened = true;
     setOpen(true);
   });
   ws.addEventListener('message', (event) => {
@@ -49,8 +51,11 @@ function connect() {
     setOpen(false);
     if (subscriberCount() === 0) return;
     clearTimeout(retryTimer);
+    // Back off more aggressively when the server has never been reachable.
+    const base = everOpened ? 1_000 : 3_000;
     retryTimer = /** @type {any} */ (setTimeout(connect, retryDelay));
-    retryDelay = Math.min(retryDelay * 2, 10_000);
+    retryDelay = Math.min(retryDelay * 2, everOpened ? 10_000 : 30_000);
+    if (retryDelay < base) retryDelay = base;
   });
 }
 
