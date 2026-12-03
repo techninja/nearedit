@@ -17,6 +17,7 @@ export const EFFECT_DRAG_TYPE = 'application/x-nearedit-effect';
 /**
  * @typedef {{ kind: 'generator', type: string, category?: string, label?: string,
  *   params?: Record<string, any>, seed?: number }
+ *   | { kind: 'beat_swap' }
  *   | { kind: 'text', preset: string, label?: string }
  *   | { kind: 'element', element: string, label?: string }} CreatePayload
  */

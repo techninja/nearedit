@@ -6,7 +6,7 @@
  * @module utils/timeline/interaction/drop
  */
 
-import { insertMediaItem } from '#utils/commands/insert.js';
+import { insertCompositionClip, insertMediaItem } from '#utils/commands/insert.js';
 import { CREATE_DRAG_TYPE, EFFECT_DRAG_TYPE, carries } from '#utils/create/dragTypes.js';
 import { getDoc } from '#utils/editor/session.js';
 import { MEDIA_DRAG_TYPE } from '#utils/media/library.js';
@@ -93,5 +93,9 @@ export function onDrop(stage, event) {
   const track = getDoc().tracks.find((candidate) => candidate.trackId === target.trackId);
   const wanted = item?.type === 'audio' ? 'audio' : 'video';
   const trackId = track && track.type === wanted && !track.locked ? track.trackId : undefined;
-  insertMediaItem(item, { time: target.time, trackId });
+  if (item?.type === 'composition') {
+    insertCompositionClip(item.composition, { time: target.time, trackId });
+  } else {
+    insertMediaItem(item, { time: target.time, trackId });
+  }
 }

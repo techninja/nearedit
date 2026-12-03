@@ -9,6 +9,7 @@ import { humanize } from '#utils/keyframes/labels.js';
 
 /** Headings for the categories the contract names; others are humanised. */
 const CATEGORY_LABELS = {
+  auto_editor: 'Auto Editor',
   background: 'Backgrounds',
   shape: 'Shapes',
   pattern: 'Patterns',
@@ -25,6 +26,7 @@ const CATEGORY_LABELS = {
 
 /** Icons for categories; anything else gets the generic one. */
 const CATEGORY_ICONS = {
+  auto_editor: 'film',
   background: 'image',
   shape: 'shapes',
   pattern: 'grid-3',

@@ -7,6 +7,7 @@
  */
 
 import { addElementItem } from '#utils/brandUi/addElement.js';
+import { addBeatSwapClip } from '#utils/create/panelEvents.js';
 import { CREATE_DRAG_TYPE, EFFECT_DRAG_TYPE, readPayload } from '#utils/create/dragTypes.js';
 import {
   addGeneratorItem,
@@ -43,7 +44,9 @@ export function dropCreated(dataTransfer, target) {
   const track = getDoc().tracks.find((candidate) => candidate.trackId === target.trackId);
   const trackId = track && track.type === 'video' && !track.locked ? track.trackId : undefined;
   const at = { time: Math.max(0, target.time), trackId };
-  if (payload.kind === 'element') addElementItem(payload.element, at);
+  if (payload.kind === 'beat_swap') {
+    addBeatSwapClip(at);
+  } else if (payload.kind === 'element') addElementItem(payload.element, at);
   else if (payload.kind === 'text') addTextItem(payload.preset, at);
   else addGeneratorItem(payload, at);
 }

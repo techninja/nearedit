@@ -10,6 +10,10 @@
 import { readFile } from 'node:fs/promises';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { registerDocumentFonts, registerFonts } from './fonts.js';
+import { readCompositionEdl } from '../projects/compositions.js';
+import { requireProject } from '../projects/store.js';
+import { readSidecar } from '../lib/sidecar.js';
+import { beatSwapSlotAt } from '#utils/compositions/beatSwapSlot.js';
 
 /**
  * @typedef {import('#utils/compose/host.js').HostEnv} HostEnv
@@ -62,8 +66,24 @@ export function createEnv({ images, frameOf, words } = {}) {
     frameOf: (clip, sourceTime) => (frameOf ? frameOf(clip, sourceTime) : null),
     fontReady: () => true,
     words: (clip) => (words ? words(clip) : null),
-    // A document's own font files: registered the first time its table is seen.
     fonts: (fonts) => void registerDocumentFonts(fonts),
+    compositionEdl(clip, doc, time) {
+      const { projectId, compositionId } = clip.composition || {};
+      if (!compositionId || !projectId) return null;
+      try {
+        const { project } = requireProject(projectId);
+        const compEntry = (project.compositions || []).find((c) => c.id === compositionId);
+        if (compEntry?.kind === 'beat_swap') {
+          const beatsOf = (path) => readSidecar(path)?.beats || [];
+          const slotId = beatSwapSlotAt(clip, compEntry, doc, time, beatsOf);
+          if (!slotId) return null;
+          return readCompositionEdl(project, slotId);
+        }
+        return readCompositionEdl(project, compositionId);
+      } catch {
+        return null;
+      }
+    },
   };
 }
 

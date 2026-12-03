@@ -10,6 +10,7 @@
 import { updateClip } from '#utils/edl/clipEdit.js';
 import { createEdl, parseResolution } from '#utils/edl/factory.js';
 import { insertGenerator } from '#utils/edl/generator.js';
+import { insertTitle } from '#utils/edl/insert.js';
 import { DEFAULT_DURATION } from './placement.js';
 import { addTextPreset } from './addText.js';
 import { textPreset } from './textPresets.js';
@@ -95,6 +96,45 @@ export function cropThumb(doc, rect) {
  *   part of the frame its thumbnail shows; null for all of it
  */
 export const thumbCrop = (doc) => (doc && typeof doc === 'object' && crops.get(doc)) || null;
+
+/** Colours, numbers and beat interval for the beat-swap animated tile. */
+const BEAT_COLOURS = ['#e63946', '#2a9d8f', '#e9c46a', '#457b9d'];
+const BEAT_INTERVAL = 0.25; // seconds per colour
+
+/**
+ * A beat-swap tile thumbnail: four solid-colour clips cycling on beat
+ * boundaries, a drum icon flashing on each, and beat numbers 1–4.
+ * @param {{ resolution?: string, fps?: number }} [like]
+ * @returns {ThumbSpec}
+ */
+export function beatSwapThumb(like) {
+  const duration = BEAT_COLOURS.length * BEAT_INTERVAL;
+  let doc = blank(like);
+  // Track 0 (back): solid colour per beat — insert all 4 on the same track
+  const bgTrackId = doc.tracks[0]?.trackId;
+  BEAT_COLOURS.forEach((color, i) => {
+    doc = insertGenerator(
+      doc,
+      { type: 'solid', params: { color }, seed: THUMB_SEED },
+      { time: i * BEAT_INTERVAL, duration: BEAT_INTERVAL, trackId: bgTrackId },
+    );
+  });
+  // Track 1: drum icon — insert first to get its track ID, reuse for the rest
+  const iconParams = { icon: 'drum', filled: false, stroke: '#ffffff', strokeWidth: 2, size: 0.12, position: { x: 0.18, y: 0.78 } };
+  doc = insertGenerator(doc, { type: 'icon', params: iconParams, seed: THUMB_SEED }, { time: 0, duration: BEAT_INTERVAL });
+  const iconTrackId = doc.tracks.find((t) => t.clips.some((c) => c.generator?.type === 'icon'))?.trackId;
+  for (let i = 1; i < BEAT_COLOURS.length; i++) {
+    doc = insertGenerator(doc, { type: 'icon', params: iconParams, seed: THUMB_SEED }, { time: i * BEAT_INTERVAL, duration: BEAT_INTERVAL, trackId: iconTrackId });
+  }
+  // Track 2: beat number — insert first to get its track ID, reuse for the rest
+  const numText = (n) => ({ content: String(n), fontSize: 480, color: '#ffffff', bold: true, align: 'center', animateIn: { style: 'none' }, animateOut: { style: 'none' } });
+  doc = insertTitle(doc, { text: numText(1), time: 0, duration: BEAT_INTERVAL });
+  const numTrackId = doc.tracks.find((t) => t.clips.some((c) => c.text?.content === '1'))?.trackId;
+  for (let i = 1; i < BEAT_COLOURS.length; i++) {
+    doc = insertTitle(doc, { text: numText(i + 1), time: i * BEAT_INTERVAL, duration: BEAT_INTERVAL, trackId: numTrackId });
+  }
+  return { doc, duration, still: 0 };
+}
 
 /**
  * Backing-store size of a thumbnail canvas: the output aspect ratio, as

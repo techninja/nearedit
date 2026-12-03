@@ -9,11 +9,14 @@
 import { GENERATORS } from '#utils/compose/catalog.js';
 import TimelineState from '#store/TimelineState.js';
 import { store } from 'hybrids';
+import { insertCompositionClip } from '#utils/commands/insert.js';
+import { currentAdaptation } from '#utils/editor/project.js';
+import { createComposition } from '#utils/projects/compositionsApi.js';
 import { generatorItems } from './catalogView.js';
 import { CREATE_DRAG_TYPE, beginDrag } from './dragTypes.js';
 import { addGeneratorItem, addTextItem, applyEffectItem } from './panelActions.js';
 import { TEXT_PRESETS } from './textPresets.js';
-import { generatorThumb, textThumb } from './thumbDoc.js';
+import { beatSwapThumb, generatorThumb, textThumb } from './thumbDoc.js';
 import { addElementItem } from '#utils/brandUi/addElement.js';
 import { addMusicClip } from '#utils/musicUi/addClip.js';
 import { addWebClip } from '#utils/webUi/addClip.js';
@@ -30,8 +33,32 @@ import { addWebClip } from '#utils/webUi/addClip.js';
 
 /** @typedef {CreatePanelHost & HTMLElement} Host */
 
+/** Synthetic catalog entry for the beat-swap auto-editor clip. */
+const BEAT_SWAP_ITEM = /** @type {import('./catalogView.js').CatalogItem} */ ({
+  key: 'beat_swap',
+  type: 'beat_swap',
+  label: 'Beat switcher',
+  category: 'auto_editor',
+  description: 'Cycles clips from a pool on every beat boundary',
+});
+
+/**
+ * Create a beat-swap composition on the server then place it on the timeline.
+ * @param {{ time?: number, trackId?: string }} [at]
+ * @returns {Promise<void>}
+ */
+export async function addBeatSwapClip(at = {}) {
+  const ctx = currentAdaptation();
+  if (!ctx) return;
+  const comp = await createComposition(ctx.projectId, {
+    name: 'Beat switcher',
+    kind: 'beat_swap',
+  });
+  insertCompositionClip({ id: comp.id, name: comp.name, projectId: ctx.projectId }, at);
+}
+
 /** @returns {import('./catalogView.js').CatalogItem[]} Every generator tile, presets included */
-export const allGenerators = () => generatorItems(GENERATORS);
+export const allGenerators = () => [BEAT_SWAP_ITEM, ...generatorItems(GENERATORS)];
 
 /** @type {Map<string, import('./thumbDoc.js').ThumbSpec>} */
 const thumbs = new Map();
@@ -46,9 +73,13 @@ export function thumbOf(kind, key) {
   const { resolution, fps } = store.get(TimelineState);
   const id = `${kind}:${key}|${resolution}|${fps}`;
   if (!thumbs.has(id)) {
-    const item = kind === 'generator' && allGenerators().find((entry) => entry.key === key);
     const like = { resolution, fps };
-    thumbs.set(id, item ? generatorThumb(item, like) : textThumb(key, like));
+    if (key === 'beat_swap') {
+      thumbs.set(id, beatSwapThumb(like));
+    } else {
+      const item = kind === 'generator' && allGenerators().find((entry) => entry.key === key);
+      thumbs.set(id, item ? generatorThumb(item, like) : textThumb(key, like));
+    }
   }
   return thumbs.get(id);
 }
@@ -78,6 +109,7 @@ export function handleSearchKeys(host, event) {
  */
 function payloadOf(tile) {
   const { kind, key } = tile.dataset;
+  if (key === 'beat_swap') return { kind: 'beat_swap' };
   if (kind === 'text') {
     const preset = TEXT_PRESETS.find((entry) => entry.id === key);
     return preset ? { kind: 'text', preset: preset.id, label: preset.label } : null;
@@ -90,6 +122,10 @@ function payloadOf(tile) {
 export function handleAdd(host, event) {
   const payload = payloadOf(/** @type {HTMLElement} */ (event.currentTarget));
   if (!payload) return;
+  if (payload.kind === 'beat_swap') {
+    addBeatSwapClip().then(() => { host.status = 'Beat switcher added — drop clips onto it to fill the pool'; });
+    return;
+  }
   host.status =
     payload.kind === 'text'
       ? addTextItem(payload.preset)
