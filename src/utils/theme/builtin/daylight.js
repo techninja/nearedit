@@ -40,6 +40,7 @@ export default {
     clipMusic: '#4f46e5',
     clipElement: '#4a7c77',
     clipPlaceholder: '#666666',
+    clipComposition: '#4f46e5',
     clipText: '#ffffff',
   },
 };

@@ -26,6 +26,7 @@ function importMapPlugin() {
   return {
     name: 'import-map-aliases',
     resolveImport({ source }) {
+      if (source === '#icon-nodes') return '/src/icon-nodes.json';
       for (const [prefix, target] of Object.entries(aliases)) {
         if (source.startsWith(prefix)) return source.replace(prefix, target);
       }

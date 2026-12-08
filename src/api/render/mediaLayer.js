@@ -5,6 +5,7 @@
  */
 
 import { clipKind } from '#utils/edl/factory.js';
+import { dissolvePartner } from '#utils/edl/levels.js';
 import { openInput } from './conform.js';
 import { clipGeometry } from './placement.js';
 import { clipWindow } from './timing.js';
@@ -19,8 +20,9 @@ import { clipWindow } from './timing.js';
  * @returns {{ fadeIn: number, fadeOut: { start: number, duration: number } | null }}
  */
 export function layerFades(track, clip) {
+  const partner = dissolvePartner(track, clip);
   const fadeOut =
-    clip.fadeOut > 0
+    !partner && clip.fadeOut > 0
       ? { start: clip.timelineEnd - clip.fadeOut - clip.timelineStart, duration: clip.fadeOut }
       : null;
   return { fadeIn: clip.fadeIn, fadeOut };

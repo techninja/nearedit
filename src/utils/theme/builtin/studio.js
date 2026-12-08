@@ -30,5 +30,6 @@ export default {
     grid: '#2b2b2b',
     selection: '#ffd84d',
     clipText: '#111111',
+    clipComposition: '#818cf8',
   },
 };

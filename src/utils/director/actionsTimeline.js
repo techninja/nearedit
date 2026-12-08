@@ -7,6 +7,7 @@
  */
 
 import { NATURAL_SOUND, PADDING, SILENCE_THRESHOLD, range, select, toggle } from './fields.js';
+import { BEAT_SWAP_FIELDS } from '#utils/compositions/beatSwapFields.js';
 
 /**
  * In-place actions: `replace` works on the whole timeline (or the selected
@@ -105,3 +106,19 @@ export const BEAT_SYNC_ACTION = {
 };
 
 export { ADD_CAPTIONS } from './actionsCaptions.js';
+
+/** @type {import('./actions.js').ActionSchema} */
+export const BEAT_SWITCHER = {
+  id: 'beat_switcher',
+  title: 'Beat switcher',
+  description:
+    'Create a beat-swap composition: pool clips cut to the beat of a music track.',
+  llm: 'no',
+  jobType: 'director',
+  modes: ['insert'],
+  defaultMode: 'insert',
+  inPlace: false,
+  prompt: null,
+  fields: BEAT_SWAP_FIELDS,
+  media: false,
+};
