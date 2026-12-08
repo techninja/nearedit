@@ -35,3 +35,6 @@ jobs:
 
       - name: Tests (Node + browser)
         run: npm test
+        timeout-minutes: 30
+        env:
+          WEB_CAPTURE_NO_SANDBOX: 1
