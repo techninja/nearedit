@@ -11,6 +11,7 @@ import {
   removeMarker,
   removeTrack,
 } from '#utils/edl/index.js';
+import { insertComposition } from '#utils/edl/insert.js';
 import { edit } from '#utils/editor/session.js';
 import { setView } from '#utils/editor/view.js';
 import { editAndSelectNew, editModes, editTime, targetTrack } from './context.js';
@@ -98,6 +99,24 @@ export function insertMediaItem(item, at = {}) {
     ...(Number.isFinite(marks?.sourceOut) && { sourceOut: marks.sourceOut }),
   };
   const done = editAndSelectNew((doc) => insertMedia(doc, item, opts));
+  if (done && opts.trackId) setView({ activeTrackId: opts.trackId });
+  return done;
+}
+
+/**
+ * Put a composition clip on the timeline and select it.
+ * @param {{ id: string, name: string, projectId: string, duration?: number }} composition
+ * @param {{ time?: number, trackId?: string }} [at]
+ * @returns {boolean}
+ */
+export function insertCompositionClip(composition, at = {}) {
+  const { autoCrossfade } = editModes();
+  const opts = {
+    time: at.time ?? editTime(),
+    trackId: 'trackId' in at ? at.trackId : targetTrack('video'),
+    autoCrossfade,
+  };
+  const done = editAndSelectNew((doc) => insertComposition(doc, composition, opts));
   if (done && opts.trackId) setView({ activeTrackId: opts.trackId });
   return done;
 }

@@ -12,7 +12,13 @@ export const NO_ITEM = /** @type {MediaItem} */ (
 );
 
 /** Icon (key of src/icons.json) for each media type. */
-export const TYPE_ICONS = { video: 'film', audio: 'music', image: 'image', text: 'file-text' };
+export const TYPE_ICONS = {
+  composition: 'layers',
+  video: 'film',
+  audio: 'music',
+  image: 'image',
+  text: 'file-text',
+};
 
 /**
  * Seconds as a compact clock: `0:07`, `12:05`, `1:02:03`.
@@ -77,7 +83,8 @@ export function formatResolution(item) {
  */
 export function metaParts(item) {
   const parts = [formatClock(item.duration), formatResolution(item)];
-  if (item.type === 'video' && item.fps > 0) parts.push(`${Math.round(item.fps * 100) / 100} fps`);
+  if ((item.type === 'video' || item.type === 'composition') && item.fps > 0)
+    parts.push(`${Math.round(item.fps * 100) / 100} fps`);
   if (item.type === 'text') parts.push('text');
   if (item.type === 'video' && !item.hasAudio) parts.push('no sound');
   return parts.filter(Boolean);

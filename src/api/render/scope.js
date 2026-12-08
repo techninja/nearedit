@@ -28,12 +28,31 @@ export function renderableClips(edl) {
 }
 
 /**
- * Source files a render reads.
+ * Source files a render reads, including files inside composition EDLs.
  * @param {{ tracks?: any[] }} edl
+ * @param {((clip: any, doc: any, time: number) => any) | null} [compositionEdl]
  * @returns {string[]} Unique paths
  */
-export function renderSources(edl) {
+export function renderSources(edl, compositionEdl = null) {
   const files = renderableClips(edl).map(({ clip }) => clip.sourceFile);
+  if (compositionEdl) {
+    for (const { clip } of renderableClips(edl)) {
+      if (!clip.composition?.compositionId) continue;
+      // Sample across the clip's duration to catch all beat-swap slots.
+      const step = 0.5;
+      const seen = new Set();
+      for (let t = clip.timelineStart; t <= clip.timelineEnd + step; t += step) {
+        const compEdl = compositionEdl(clip, edl, Math.min(t, clip.timelineEnd));
+        if (!compEdl || seen.has(compEdl)) continue;
+        seen.add(compEdl);
+        for (const track of compEdl.tracks || []) {
+          for (const innerClip of track.clips || []) {
+            if (innerClip.sourceFile) files.push(innerClip.sourceFile);
+          }
+        }
+      }
+    }
+  }
   return [...new Set(files.filter(Boolean))];
 }
 

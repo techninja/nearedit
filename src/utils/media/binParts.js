@@ -87,7 +87,7 @@ export function lookPane(host) {
 }
 
 /**
- * The switch at the top of the bin: the project's files, or finding pictures.
+ * The switch at the top of the bin: the project's media, or finding pictures.
  * @param {boolean} finding - The picture search shows
  * @returns {import('hybrids').UpdateFunctionWithMethods<MediaBinHost>}
  */
@@ -105,6 +105,6 @@ export function modeSwitch(finding) {
       <app-icon name="${icon}" size="sm"></app-icon> ${label}
     </button>`;
   return html`<div class="media-bin-modes seg" role="group" aria-label="What the bin shows">
-    ${side(false, 'folder', 'Project files')} ${side(true, 'search', 'Find pictures')}
+    ${side(false, 'folder', 'Project media')} ${side(true, 'search', 'Find pictures')}
   </div>`;
 }

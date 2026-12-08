@@ -74,7 +74,12 @@ export function publicProject(project, dir, projectId = project.id) {
           } catch {
             /* empty composition or missing file */
           }
-          return { ...c, duration: duration || null, kind: c.kind || null, params: c.params || null };
+          return {
+            ...c,
+            duration: duration || null,
+            kind: c.kind || null,
+            params: c.params || null,
+          };
         })
       : [],
     createdAt: project.createdAt || '',

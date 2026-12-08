@@ -15,6 +15,7 @@ import { generatedWarnings } from './generated.js';
 import { probeSources } from './probe.js';
 import { renderableClips, renderSources } from './scope.js';
 import { loadWords } from './words.js';
+import { createEnv } from '../compose/index.js';
 
 /**
  * @param {{ tracks?: any[] }} edl - A checked EDL
@@ -35,9 +36,14 @@ export async function prepareRender(edl, opts = {}) {
   await renderMusicOf(clips, opts).catch((err) => {
     throw err instanceof HttpError ? new RenderError(err.status, err.message) : err;
   });
+  // Create an env to resolve composition EDLs so their inner files get probed.
+  const env = createEnv();
   // The cutout files of clips drawn through their matte are footage too.
   const [probes, capabilities] = await Promise.all([
-    probeSources([...new Set([...renderSources(edl), ...cutoutFiles(edl)])], opts),
+    probeSources(
+      [...new Set([...renderSources(edl, env.compositionEdl.bind(env)), ...cutoutFiles(edl)])],
+      opts,
+    ),
     getCapabilities(),
   ]);
   if (!capabilities.libx264) throw new RenderError(503, 'This FFmpeg build has no libx264 encoder');

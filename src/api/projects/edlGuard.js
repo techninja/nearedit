@@ -39,6 +39,13 @@ function checkAdditions(holder, where, problems) {
   if (holder.generator !== undefined && !isObject(holder.generator)) {
     problems[`${where}.generator`] = 'must be an object';
   }
+  if (
+    holder.composition !== undefined &&
+    holder.composition !== null &&
+    !isObject(holder.composition)
+  ) {
+    problems[`${where}.composition`] = 'must be an object or null';
+  }
   if (holder.keyframes === undefined) return;
   if (!isObject(holder.keyframes)) {
     problems[`${where}.keyframes`] = 'must be an object';

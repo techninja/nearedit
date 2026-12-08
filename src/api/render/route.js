@@ -11,7 +11,6 @@ import { isBlended } from '#utils/compose/blend.js';
 import { enabledEffects, layerKind, trackOpacity } from '#utils/compose/layers.js';
 import { parseColor } from '#utils/compose/color.js';
 import { cutoutOf } from '#utils/cutout/made.js';
-import { videoFadeOutWindow } from '#utils/edl/levels.js';
 import { RenderError } from './errors.js';
 
 /** @typedef {'auto'|'canvas'|'ffmpeg'} EngineChoice */
@@ -34,6 +33,7 @@ export const REASONS = {
   background: 'a background colour',
   captions: 'captions',
   cutout: 'a person cutout',
+  composition: 'a composition clip',
   forced: 'RENDER_ENGINE=canvas',
 };
 
@@ -61,14 +61,15 @@ export function clipNeeds(clip, track) {
   const kind = layerKind(clip, track);
   if (!kind) return [];
   const needs = [];
-  if (kind === 'generator' || kind === 'title' || kind === 'element') needs.push(kind);
+  if (kind === 'generator' || kind === 'title' || kind === 'element' || kind === 'composition')
+    needs.push(kind);
   // A clip that remembers a cutout is drawn through its matte (`cutouts.js` keeps only usable ones).
   if (kind === 'video' && cutoutOf(clip)) needs.push('cutout');
   if (enabledEffects(clip.effects).length) needs.push('effect');
   if (isBlended(clip.blendMode)) needs.push('blend');
   // A keyframed volume shapes sound only; every other path changes the picture.
   if (Object.keys(clip.keyframes || {}).some((path) => path !== 'volume')) needs.push('keyframes');
-  const fadesOut = videoFadeOutWindow(track, clip) && curved(clip.fadeOut, clip.fadeOutCurve);
+  const fadesOut = curved(clip.fadeOut, clip.fadeOutCurve);
   if (curved(clip.fadeIn, clip.fadeInCurve) || fadesOut) needs.push('fade-curve');
   return needs;
 }

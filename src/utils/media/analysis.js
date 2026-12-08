@@ -46,14 +46,17 @@ const STEP_LABELS = {
  * @returns {AnalysisKind[]}
  */
 export function applicableKinds(item) {
-  const sound = item.type === 'audio' || (item.type === 'video' && item.hasAudio);
+  const sound =
+    item.type === 'audio' ||
+    (item.type === 'video' && item.hasAudio) ||
+    (item.type === 'composition' && item.hasAudio);
   /** @type {Record<string, boolean>} */
   const suits = {
     transcript: sound,
     beats: sound,
     silences: sound,
-    scenes: item.type === 'video',
-    tags: item.type === 'video' || item.type === 'image',
+    scenes: item.type === 'video' || item.type === 'composition',
+    tags: item.type === 'video' || item.type === 'image' || item.type === 'composition',
   };
   return ANALYSIS_KINDS.filter((kind) => suits[kind.key]);
 }

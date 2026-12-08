@@ -5,7 +5,6 @@
  */
 
 import { clipKind } from '#utils/edl/factory.js';
-import { videoFadeOutWindow } from '#utils/edl/levels.js';
 import { openInput } from './conform.js';
 import { clipGeometry } from './placement.js';
 import { clipWindow } from './timing.js';
@@ -13,18 +12,18 @@ import { clipWindow } from './timing.js';
 /** @typedef {import('./layer.js').LayerSpec} LayerSpec */
 
 /**
- * Fades of a video-track clip, on the clip's own clock. The fade-out comes
- * from the shared dissolve rule: none while another clip fades in over it.
+ * Fades of a video-track clip. Both fade-in and fade-out always apply;
+ * cross-fade dissolves are handled by drawing both clips with their fades.
  * @param {{ clips: any[] }} track - Snapped track
  * @param {any} clip - Snapped clip
  * @returns {{ fadeIn: number, fadeOut: { start: number, duration: number } | null }}
  */
 export function layerFades(track, clip) {
-  const out = videoFadeOutWindow(track, clip);
-  return {
-    fadeIn: clip.fadeIn,
-    fadeOut: out && { start: out.start - clip.timelineStart, duration: out.end - out.start },
-  };
+  const fadeOut =
+    clip.fadeOut > 0
+      ? { start: clip.timelineEnd - clip.fadeOut - clip.timelineStart, duration: clip.fadeOut }
+      : null;
+  return { fadeIn: clip.fadeIn, fadeOut };
 }
 
 /**

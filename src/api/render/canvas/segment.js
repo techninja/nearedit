@@ -62,7 +62,7 @@ async function drawSegment(plan, host, { footage, encoder }, { signal, onFrame }
 export async function renderCanvasSegment(edl, options, hooks = {}) {
   const { signal } = hooks;
   const host = hooks.host || createCanvasHost();
-  const plan = buildCanvasPlan(edl, options);
+  const plan = buildCanvasPlan(edl, { ...options, env: host.env });
   if (signal?.aborted) throw aborted();
   host.useWords(options.words);
   await host.load(plan.images, plan.stills);

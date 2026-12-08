@@ -49,6 +49,14 @@ export function audioCues(tracks, time, lookahead = 0) {
       cues.push({ clip, track, kind: 'audio', active: time >= clip.timelineStart });
     }
   }
+  // Audio files dragged onto video tracks (e.g. a music MP3 on a video track)
+  // are skipped by videoCues — pick them up here.
+  for (const track of activeTracks(tracks || [], 'video')) {
+    for (const clip of clipsNear(track, time, lookahead)) {
+      if (clipKind(clip, track) !== 'audio') continue;
+      cues.push({ clip, track, kind: 'audio', active: time >= clip.timelineStart });
+    }
+  }
   return cues;
 }
 

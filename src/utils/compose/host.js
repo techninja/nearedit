@@ -32,6 +32,12 @@ import { createPool } from './pool.js';
  *   that carries its own words
  * @property {(clip: any, doc: any, time: number) => any} [compositionEdl] - The EDL of a composition
  *   clip, or null while it loads
+ * @property {(clip: any, doc: any, time: number) => any} [compositionOverlayEdl] - For beat-swap
+ *   clips: the beat-swap composition's own EDL (Flash/dip track), at the outer local time.
+ *   Null for regular compositions or while loading.
+ * @property {(clip: any, doc: any, time: number) => { edl: any, localTime: number, alpha: number }|null} [compositionDissolve]
+ *   For beat-swap dissolve: the incoming slot EDL, its localTime, and cross-fade alpha (0→1).
+ *   Null when not in a dissolve window.
  */
 
 /**
@@ -80,7 +86,12 @@ export function composeFor(host) {
         fontReady: (font, text) => (host.fontReady ? host.fontReady(font, text) !== false : true),
         fonts: (fonts) => void (host.fonts && host.fonts(fonts)),
         words: (clip) => (host.words ? host.words(clip) || null : null),
-        compositionEdl: (clip, doc, time) => (host.compositionEdl ? host.compositionEdl(clip, doc, time) || null : null),
+        compositionEdl: (clip, doc, time) =>
+          host.compositionEdl ? host.compositionEdl(clip, doc, time) || null : null,
+        compositionOverlayEdl: (clip, doc, time) =>
+          host.compositionOverlayEdl ? host.compositionOverlayEdl(clip, doc, time) || null : null,
+        compositionDissolve: (clip, doc, time) =>
+          host.compositionDissolve ? host.compositionDissolve(clip, doc, time) || null : null,
         scratch: (width, height, read) => pool.lease(width, height, read),
       },
     };

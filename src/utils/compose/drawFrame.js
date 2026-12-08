@@ -38,7 +38,23 @@ import {
 function drawTrack(ctx, track, run) {
   const layers = trackLayers(track, run.time);
   if (!layers.length) return;
-  if (!trackNeedsSurface(track)) {
+  const needsSurface = trackNeedsSurface(track);
+  // During a cross-fade two clips are live at once. Each must composite
+  // against the background independently — drawing them both onto the same
+  // context in sequence would blend the second clip against the already-drawn
+  // first, making the dissolve wrong. Give each its own surface and composite
+  // the results in order.
+  if (layers.length > 1 && !needsSurface) {
+    const { pool } = run.compose;
+    for (const layer of layers) {
+      const surface = pool.acquire();
+      drawClip(surface.ctx, layer, run);
+      composite(ctx, surface, 1, 'normal');
+      pool.release(surface);
+    }
+    return;
+  }
+  if (!needsSurface) {
     for (const layer of layers) drawClip(ctx, layer, run);
     return;
   }
@@ -46,7 +62,17 @@ function drawTrack(ctx, track, run) {
   if (!(opacity > 0)) return;
   const { pool } = run.compose;
   const surface = pool.acquire();
-  for (const layer of layers) drawClip(surface.ctx, layer, run);
+  if (layers.length > 1) {
+    // Cross-fade inside a track surface: same independent-surface treatment.
+    for (const layer of layers) {
+      const clip = pool.acquire();
+      drawClip(clip.ctx, layer, run);
+      composite(surface.ctx, clip, 1, 'normal');
+      pool.release(clip);
+    }
+  } else {
+    for (const layer of layers) drawClip(surface.ctx, layer, run);
+  }
   const time = timelineTime(run.edl, run.time, run.frame.fps);
   applyEffects(surface, enabledEffects(track.effects), time, run.frame, run.compose);
   composite(ctx, surface, opacity, track.blendMode);
@@ -68,6 +94,7 @@ export function drawFrame(
   time,
   env,
   frame = frameInfo(edl, ctx.canvas.width, ctx.canvas.height),
+  opaque = true,
 ) {
   const compose = composeFor(env);
   // The document's own fonts, before any text is measured or drawn.
@@ -78,8 +105,10 @@ export function drawFrame(
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
   ctx.filter = 'none';
-  ctx.fillStyle = cssColor(edl.background, '#000000');
-  ctx.fillRect(0, 0, frame.width, frame.height);
+  if (opaque) {
+    ctx.fillStyle = cssColor(edl.background, '#000000');
+    ctx.fillRect(0, 0, frame.width, frame.height);
+  }
   const run = { edl, time, frame, compose };
   for (const track of tracksBackToFront(edl)) drawTrack(ctx, track, run);
   drawCaptions(ctx, run);

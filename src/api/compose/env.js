@@ -14,6 +14,8 @@ import { readCompositionEdl } from '../projects/compositions.js';
 import { requireProject } from '../projects/store.js';
 import { readSidecar } from '../lib/sidecar.js';
 import { beatSwapSlotAt } from '#utils/compositions/beatSwapSlot.js';
+import { resolveBeatSwapParams } from '#utils/compositions/beatSwap.js';
+import { flashOverlayEdl, dissolveTransition } from '#utils/compositions/beatSwapFlash.js';
 
 /**
  * @typedef {import('#utils/compose/host.js').HostEnv} HostEnv
@@ -75,11 +77,47 @@ export function createEnv({ images, frameOf, words } = {}) {
         const compEntry = (project.compositions || []).find((c) => c.id === compositionId);
         if (compEntry?.kind === 'beat_swap') {
           const beatsOf = (path) => readSidecar(path)?.beats || [];
-          const slotId = beatSwapSlotAt(clip, compEntry, doc, time, beatsOf);
-          if (!slotId) return null;
-          return readCompositionEdl(project, slotId);
+          const slot = beatSwapSlotAt(clip, compEntry, doc, time, beatsOf);
+          if (!slot) return null;
+          const edl = readCompositionEdl(project, slot.compositionId);
+          if (edl) edl._localTime = slot.localTime;
+          return edl;
         }
         return readCompositionEdl(project, compositionId);
+      } catch {
+        return null;
+      }
+    },
+    compositionOverlayEdl(clip, doc, time) {
+      const { compositionId } = clip.composition || {};
+      if (!compositionId) return null;
+      try {
+        const { project } = requireProject(clip.composition.projectId);
+        const compEntry = (project.compositions || []).find((c) => c.id === compositionId);
+        if (compEntry?.kind !== 'beat_swap') return null;
+        const params = resolveBeatSwapParams(compEntry.params);
+        if (params.transition === 'cut') return null;
+        const beatsOf = (path) => readSidecar(path)?.beats || [];
+        return flashOverlayEdl(clip, compEntry, doc, time, beatsOf);
+      } catch {
+        return null;
+      }
+    },
+    compositionDissolve(clip, doc, time) {
+      const { compositionId } = clip.composition || {};
+      if (!compositionId) return null;
+      try {
+        const { project } = requireProject(clip.composition.projectId);
+        const compEntry = (project.compositions || []).find((c) => c.id === compositionId);
+        if (compEntry?.kind !== 'beat_swap') return null;
+        const beatsOf = (path) => readSidecar(path)?.beats || [];
+        return dissolveTransition(clip, compEntry, doc, time, beatsOf, (cid) => {
+          try {
+            return readCompositionEdl(project, cid);
+          } catch {
+            return null;
+          }
+        });
       } catch {
         return null;
       }

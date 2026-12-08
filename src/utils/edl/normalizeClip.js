@@ -21,24 +21,9 @@ import { isTimed } from './immutable.js';
 import { snapToFrame } from './query.js';
 import { isObject, mergeShape, toNumber } from './sanitize.js';
 import { EPS, sourceLimit } from './time.js';
+import { migrateKenBurns } from './normalizeClipLegacy.js';
 
 /** @typedef {import('./types.js').Clip} Clip */
-
-/**
- * v1 had no `kenBurns.enabled`: such a block is enabled when any of its
- * start/end pairs differ.
- * @param {Record<string, any>} kenBurns - Already filled with defaults
- * @param {any} raw - The block as it was stored
- * @returns {Record<string, any>}
- */
-function migrateKenBurns(kenBurns, raw) {
-  const explicit = typeof raw?.enabled === 'boolean' || ['true', 'false'].includes(raw?.enabled);
-  if (explicit || !isObject(raw)) return kenBurns;
-  const animated = Object.keys(kenBurns).some(
-    (key) => key.startsWith('start') && kenBurns[key] !== kenBurns[`end${key.slice(5)}`],
-  );
-  return animated === kenBurns.enabled ? kenBurns : { ...kenBurns, enabled: animated };
-}
 
 /**
  * Normalise one clip.

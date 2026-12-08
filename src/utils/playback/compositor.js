@@ -1,18 +1,7 @@
 /**
- * Preview compositor — draws the timeline's picture on a 2D canvas. The
- * drawing itself is the shared frame compositor (`#utils/compose`, the same
- * code the server renders with); this module feeds it: it keeps a `<video>`
- * element per visible clip on the right frame and decides when to paint.
- *
- * Two modes, one painter:
- * - `renderPlaying(doc, time)` every animation frame while the transport
- *   runs: video elements play natively and are kept on the clock; clips
- *   about to start are loaded and parked on their first frame so a cut
- *   never flashes black.
- * - `scrub(doc, time)` while paused: seek, and paint when the frames are
- *   there. Requests are not queued — a slot always chases the newest time,
- *   and the last thing painted is always the newest request, exactly.
- *
+ * Preview compositor — draws the timeline's picture on a 2D canvas using
+ * the shared frame compositor. Keeps a `<video>` element per visible clip
+ * on the right frame and decides when to paint.
  * @module utils/playback/compositor
  */
 
@@ -50,21 +39,13 @@ export function createCompositor(canvas) {
   let dirty = true;
   let paints = 0;
 
-  /**
-   * @param {FrameDoc} doc
-   * @param {number} time
-   */
+  /** @param {FrameDoc} doc @param {number} time */
   function paint(doc, time) {
     painter.paint(doc, time);
     paints++;
   }
 
-  /**
-   * Can the paused request be painted without a hole? `exact` also demands
-   * that every video shows precisely the requested frame.
-   * @param {boolean} exact
-   * @returns {boolean}
-   */
+  /** Can the paused request be painted? `exact` demands every video shows precisely the frame. @param {boolean} exact */
   function drawable(exact) {
     for (const cue of videoLayers(request.doc.tracks, request.time)) {
       for (const path of cueStills(request.doc, cue)) {
@@ -86,12 +67,7 @@ export function createCompositor(canvas) {
     if (drawable(false)) paint(request.doc, request.time);
   }
 
-  /**
-   * Point a paused element per visible clip at the frame of `time`, and
-   * paint when every one of them shows it.
-   * @param {FrameDoc} doc
-   * @param {number} time
-   */
+  /** Point a paused element per visible clip at `time`, paint when ready. @param {FrameDoc} doc @param {number} time */
   function aim(doc, time) {
     const wanted = new Set();
     for (const { clip, kind } of videoLayers(doc.tracks, time)) {
@@ -108,11 +84,7 @@ export function createCompositor(canvas) {
   }
 
   return {
-    /**
-     * Paused: show the frame at `time`. Repeat calls with nothing new are
-     * free — documents are never mutated, so the same object is the same
-     * picture and every edit arrives as a new one.
-     */
+    /** Paused: show the frame at `time`. Same doc+time is free. */
     scrub(/** @type {FrameDoc} */ doc, /** @type {number} */ time) {
       if (request && request.doc === doc && request.time === time && !dirty) return;
       request = { doc, time };
@@ -133,7 +105,11 @@ export function createCompositor(canvas) {
         if (active) pictures.play(clip, sourceTimeAt(clip, time), nowMs);
         else pictures.park(clip, clip.sourceIn);
       }
-      for (const { clip, localTime, active } of painter.compositionClips(doc, time, VIDEO_PREROLL)) {
+      for (const { clip, localTime, active } of painter.compositionClips(
+        doc,
+        time,
+        VIDEO_PREROLL,
+      )) {
         wanted.add(clip.clipId);
         if (active) pictures.play(clip, localTime, nowMs);
         else pictures.park(clip, localTime);
@@ -154,6 +130,14 @@ export function createCompositor(canvas) {
       videos.destroy();
       images.clear();
       words.destroy();
+    },
+
+    /** Toggle the beat-swap debug overlay (readable from the browser console). */
+    set debugBeatSwap(v) {
+      painter.debugBeatSwap = v;
+    },
+    get debugBeatSwap() {
+      return painter.debugBeatSwap;
     },
   };
 }

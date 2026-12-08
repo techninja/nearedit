@@ -18,21 +18,10 @@ import { fontEnums } from './fontEnums.js';
 
 /**
  * @typedef {Object} InsertMediaOptions
- * @property {number} [time] - Where the clip starts. Default: the end of the
- *   target track(s)
- * @property {string} [trackId] - Target track (video track for video/image,
- *   audio track for audio). Default: the bottom video track / top audio
- *   track — the pair next to the divider. A locked target is skipped
- * @property {string} [audioTrackId] - Track for a video's linked audio.
- *   Default: the audio track paired with the video track
- * @property {boolean} [withAudio=true] - Add the linked audio clip of a
- *   video that has sound
- * @property {number} [sourceIn=0] - Use only part of the source
- * @property {number} [sourceOut] - Default: the source duration
- * @property {number} [duration=5] - Length of an image, or of media whose
- *   duration is unknown
- * @property {boolean} [ripple=false] - Open a gap instead of overlapping
- * @property {boolean} [autoCrossfade=true] - See crossfade.js
+ * @property {number} [time] @property {string} [trackId] @property {string} [audioTrackId]
+ * @property {boolean} [withAudio=true] @property {number} [sourceIn=0]
+ * @property {number} [sourceOut] @property {number} [duration=5]
+ * @property {boolean} [ripple=false] @property {boolean} [autoCrossfade=true]
  */
 
 /**
@@ -100,16 +89,11 @@ export function insertMedia(edl, item, opts = {}) {
 }
 
 /**
- * Add a title clip. Titles belong on the front-most video track; when that
- * track is locked or already has something in the title's time span, a new
- * video track is created on top so the title overlays the picture instead
- * of replacing it. With an explicit `trackId` the title goes there under
- * the normal overlap rules.
+ * Add a title clip to the front-most video track (or a new one on top).
  * @param {Edl} edl
  * @param {{ text: string | Record<string, any>, time?: number, duration?: number,
- *   trackId?: string, autoCrossfade?: boolean }} title - `text` is the
- *   content, or a partial text block (`{ content, fontSize, color… }`)
- * @returns {Edl} Unchanged when there is no text
+ *   trackId?: string, autoCrossfade?: boolean }} title
+ * @returns {Edl}
  */
 export function insertTitle(edl, title) {
   const patch = typeof title?.text === 'string' ? { content: title.text } : title?.text;

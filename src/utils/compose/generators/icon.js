@@ -1,26 +1,15 @@
 /**
- * Icon — a Lucide icon scaled and centred in the frame, with fill and
- * stroke. The icon name is the kebab-case Lucide name (e.g. `drum`,
- * `star`, `heart`). The 24 × 24 viewBox is scaled uniformly to `size`
- * output pixels, then centred at `position`. Each SVG node is drawn on
- * the canvas: `path` via Path2D, `circle` / `ellipse` via arc / ellipse,
- * `line` and `rect` directly.
+ * Icon — a Lucide icon scaled and centred in the frame, with fill and stroke.
+ * Icon name is the kebab-case Lucide name. The 24×24 viewBox is scaled to
+ * `size` output pixels and centred at `position`.
  * @module utils/compose/generators/icon
  */
-
 import ICON_NODES from '#icon-nodes' with { type: 'json' };
 
 /** Lucide viewBox side length. */
 const VB = 24;
 
-/**
- * Draw one SVG node onto ctx, already translated to the icon centre and
- * scaled so that VB units = `half * 2` canvas pixels.
- * @param {any} ctx
- * @param {string} tag
- * @param {Record<string, string>} attrs
- * @param {number} s - Canvas pixels per viewBox unit
- */
+/** @param {any} ctx @param {string} tag @param {Record<string, string>} attrs @param {number} s */
 function drawNode(ctx, tag, attrs, s) {
   if (tag === 'path') {
     const p = new Path2D(attrs.d);
@@ -106,12 +95,36 @@ export default {
     },
   },
   presets: [
-    { id: 'drum', name: 'Drum', params: { icon: 'drum', filled: false, stroke: '#ffffff', strokeWidth: 1.5 } },
-    { id: 'star', name: 'Star', params: { icon: 'star', fill: '#f59e0b', filled: true, strokeWidth: 0 } },
-    { id: 'heart', name: 'Heart', params: { icon: 'heart', fill: '#e63946', filled: true, strokeWidth: 0 } },
-    { id: 'music', name: 'Music note', params: { icon: 'music', filled: false, stroke: '#ffffff', strokeWidth: 1.5 } },
-    { id: 'play', name: 'Play', params: { icon: 'play', fill: '#ffffff', filled: true, strokeWidth: 0 } },
-    { id: 'zap', name: 'Zap', params: { icon: 'zap', fill: '#facc15', filled: true, strokeWidth: 0 } },
+    {
+      id: 'drum',
+      name: 'Drum',
+      params: { icon: 'drum', filled: false, stroke: '#ffffff', strokeWidth: 1.5 },
+    },
+    {
+      id: 'star',
+      name: 'Star',
+      params: { icon: 'star', fill: '#f59e0b', filled: true, strokeWidth: 0 },
+    },
+    {
+      id: 'heart',
+      name: 'Heart',
+      params: { icon: 'heart', fill: '#e63946', filled: true, strokeWidth: 0 },
+    },
+    {
+      id: 'music',
+      name: 'Music note',
+      params: { icon: 'music', filled: false, stroke: '#ffffff', strokeWidth: 1.5 },
+    },
+    {
+      id: 'play',
+      name: 'Play',
+      params: { icon: 'play', fill: '#ffffff', filled: true, strokeWidth: 0 },
+    },
+    {
+      id: 'zap',
+      name: 'Zap',
+      params: { icon: 'zap', fill: '#facc15', filled: true, strokeWidth: 0 },
+    },
   ],
   draw(ctx, p, _time, frame) {
     const nodes = ICON_NODES[p.icon];

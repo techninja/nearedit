@@ -1,11 +1,5 @@
 /**
- * Preview painter — the browser host of the shared frame compositor
- * (`#utils/compose`). It gives `drawFrame` what only a browser can provide:
- * scratch canvases, decoded stills, the current frame of each pooled
- * `<video>` element, fonts that are loaded the first time a title needs
- * them, and the transcripts captions are made from. What is not there yet
- * (a still, a font, a transcript) is left out of the frame and `onArrive`
- * asks for a repaint once it is.
+ * Preview painter — the browser host of the shared frame compositor.
  * Contract: docs/app-spec/COMPOSITOR.md § The host environment.
  * @module utils/playback/paintFrame
  */
@@ -16,16 +10,20 @@ import { createFontRegistrar } from '#utils/compose/fontRegistrar.js';
 import { frameInfo } from '#utils/compose/frame.js';
 import { elementImages, requirements } from '#utils/compose/requirements.js';
 import { beatSwapSlotAt } from '#utils/compositions/beatSwapSlot.js';
+import { resolveBeatSwapParams } from '#utils/compositions/beatSwap.js';
+import { flashOverlayEdl, dissolveTransition } from '#utils/compositions/beatSwapFlash.js';
 import { beatsOf } from '#utils/timeline/beats.js';
 import { mediaFileUrl, pictureUrl } from '#utils/playback/mediaUrl.js';
 import { hasFrame } from '#utils/playback/videoSlot.js';
+import { createEdlCache, paintBeatSwapDebug } from './paintFrameEdls.js';
+import { compositionClips } from './paintFrameClips.js';
 
 /**
  * @typedef {Object} PainterSources
  * @property {ReturnType<typeof import('#utils/playback/videoPool.js').createVideoPool>} videos
  * @property {ReturnType<typeof import('#utils/playback/imageCache.js').createImageCache>} images
  * @property {ReturnType<typeof import('#utils/playback/captionWords.js').createWordSource>} words
- * @property {() => void} onArrive - A still or a font became available
+ * @property {() => void} onArrive
  */
 
 /**
@@ -43,53 +41,19 @@ export function createPainter(canvas, { videos, images, words, onArrive }) {
     mediaFileUrl,
     () => void (fontReady = createFontLoader(document.fonts, onArrive)),
   );
-  /** @type {Map<string, any>} compositionId → edl or null while loading */
-  const compEdls = new Map();
-  /** @type {Map<string, any>} compositionId → project composition entry */
-  const compEntries = new Map();
+  const { compEdls, compEntries, fetchEdl, fetchEntries } = createEdlCache(onArrive);
 
-  /**
-   * Fetch a composition's EDL, caching it. Calls `onArrive` when ready.
-   * @param {string} projectId
-   * @param {string} compositionId
-   */
-  function fetchEdl(projectId, compositionId) {
-    if (compEdls.has(compositionId)) return;
-    compEdls.set(compositionId, null);
-    fetch(`/api/projects/${encodeURIComponent(projectId)}/compositions/${encodeURIComponent(compositionId)}/edl`)
-      .then((r) => r.json())
-      .then((edl) => { compEdls.set(compositionId, edl); onArrive(); })
-      .catch(() => compEdls.set(compositionId, null));
-  }
-
-  /**
-   * Fetch a project's composition list to get pool/kind metadata.
-   * @param {string} projectId
-   */
-  function fetchEntries(projectId) {
-    if (compEntries.has(projectId)) return;
-    compEntries.set(projectId, null);
-    fetch(`/api/projects/${encodeURIComponent(projectId)}/compositions`)
-      .then((r) => r.json())
-      .then((body) => {
-        const list = Array.isArray(body) ? body : (body.data || []);
-        const map = new Map(list.map((c) => [c.id, c]));
-        compEntries.set(projectId, map);
-        onArrive();
-      })
-      .catch(() => compEntries.set(projectId, null));
-  }
   /** @type {import('#utils/compose/host.js').HostEnv} */
   const env = {
-    createCanvas: (width, height) =>
-      Object.assign(document.createElement('canvas'), { width, height }),
+    createCanvas: (w, h) =>
+      Object.assign(document.createElement('canvas'), { width: w, height: h }),
     image(path) {
-      const still = images.get(pictureUrl(path));
-      return still.ready ? still.image : null;
+      const s = images.get(pictureUrl(path));
+      return s.ready ? s.image : null;
     },
     frameOf(clip) {
-      const slot = videos.find(clip.clipId);
-      return slot && hasFrame(slot) ? slot.el : null;
+      const s = videos.find(clip.clipId);
+      return s && hasFrame(s) ? s.el : null;
     },
     fontReady: (font, text) => fontReady(font, text),
     fonts: ownFonts,
@@ -97,35 +61,43 @@ export function createPainter(canvas, { videos, images, words, onArrive }) {
     compositionEdl(clip, doc, time) {
       const { projectId, compositionId } = clip.composition || {};
       if (!compositionId) return null;
-
-      // Ensure project composition entries are cached (for kind/params)
       fetchEntries(projectId);
-      const projectEntries = compEntries.get(projectId);
-      const compEntry = projectEntries?.get(compositionId);
-
-      // For beat_swap: resolve the active pool slot and return its EDL
+      const compEntry = compEntries.get(projectId)?.get(compositionId);
       if (compEntry?.kind === 'beat_swap') {
-        const slotId = beatSwapSlotAt(clip, compEntry, doc, time, beatsOf);
-        if (!slotId) return null;
-        fetchEdl(projectId, slotId);
-        const slotEdl = compEdls.get(slotId) || null;
-        return slotEdl;
+        const slot = beatSwapSlotAt(clip, compEntry, doc, time, beatsOf);
+        if (!slot) return null;
+        fetchEdl(projectId, slot.compositionId);
+        const slotEdl = compEdls.get(slot.compositionId);
+        if (slotEdl) slotEdl._localTime = slot.localTime;
+        return slotEdl || null;
       }
-
-      // Regular composition: fetch and return its EDL
       fetchEdl(projectId, compositionId);
       return compEdls.get(compositionId) || null;
     },
+    compositionOverlayEdl(clip, doc, time) {
+      const { projectId, compositionId } = clip.composition || {};
+      if (!compositionId) return null;
+      const compEntry = compEntries.get(projectId)?.get(compositionId);
+      if (compEntry?.kind !== 'beat_swap') return null;
+      if (resolveBeatSwapParams(compEntry.params).transition === 'cut') return null;
+      return flashOverlayEdl(clip, compEntry, doc, time, beatsOf);
+    },
+    compositionDissolve(clip, doc, time) {
+      const { projectId, compositionId } = clip.composition || {};
+      if (!compositionId) return null;
+      const compEntry = compEntries.get(projectId)?.get(compositionId);
+      if (compEntry?.kind !== 'beat_swap') return null;
+      return dissolveTransition(clip, compEntry, doc, time, beatsOf, (cid) => {
+        fetchEdl(projectId, cid);
+        return compEdls.get(cid) || null;
+      });
+    },
   };
-  /** @type {any} The document whose fonts were last asked for */
+
   let warmed = null;
+  let debugBeatSwap = false;
 
   return {
-    /**
-     * Draw the frame at `time` onto the canvas, at its current size.
-     * @param {any} doc - The document
-     * @param {number} time - Timeline seconds
-     */
     paint(doc, time) {
       if (doc !== warmed) {
         warmed = doc;
@@ -134,56 +106,16 @@ export function createPainter(canvas, { videos, images, words, onArrive }) {
         for (const path of elementImages(doc)) images.get(pictureUrl(path));
       }
       drawFrame(ctx, doc, time, env, frameInfo(doc, canvas.width, canvas.height));
+      if (debugBeatSwap)
+        paintBeatSwapDebug(ctx, doc, time, compEntries, compEdls, env.compositionOverlayEdl);
     },
-
-    /**
-     * Video clips inside composition EDLs active at `time` (plus `lookahead` seconds).
-     * The compositor uses this to acquire and preroll video slots for inner clips.
-     * @param {any} doc
-     * @param {number} time
-     * @param {number} [lookahead]
-     * @returns {{ clip: any, localTime: number, active: boolean }[]}
-     */
-    compositionClips(doc, time, lookahead = 0) {
-      const result = [];
-      for (const track of doc.tracks || []) {
-        if (track.muted) continue;
-        for (const clip of track.clips || []) {
-          if (!clip.composition?.compositionId) continue;
-          if (time >= clip.timelineEnd || time < clip.timelineStart - lookahead) continue;
-          const active = time >= clip.timelineStart;
-          const { projectId, compositionId } = clip.composition;
-          const projectEntries = compEntries.get(projectId);
-          const compEntry = projectEntries?.get(compositionId);
-          if (!compEntry) continue;
-
-          // For beat_swap, collect the current slot plus upcoming slots within lookahead
-          const sampleTimes = [time];
-          if (lookahead > 0 && compEntry.kind === 'beat_swap') {
-            for (let t = time + 0.1; t < time + lookahead; t += 0.1) sampleTimes.push(t);
-          }
-          const seen = new Set();
-          for (const sampleTime of sampleTimes) {
-            const slotId = compEntry.kind === 'beat_swap'
-              ? beatSwapSlotAt(clip, compEntry, doc, sampleTime, beatsOf)
-              : compositionId;
-            if (!slotId || seen.has(slotId)) continue;
-            seen.add(slotId);
-            fetchEdl(projectId, slotId);
-            const slotEdl = compEdls.get(slotId);
-            if (!slotEdl) continue;
-            const localTime = (clip.sourceIn ?? 0) + (sampleTime - clip.timelineStart);
-            for (const innerTrack of slotEdl.tracks || []) {
-              if (innerTrack.type !== 'video' || innerTrack.muted) continue;
-              for (const innerClip of innerTrack.clips || []) {
-                if (localTime < innerClip.timelineStart || localTime >= innerClip.timelineEnd) continue;
-                if (innerClip.sourceFile) result.push({ clip: innerClip, localTime, active: active && sampleTime === time });
-              }
-            }
-          }
-        }
-      }
-      return result;
+    set debugBeatSwap(v) {
+      debugBeatSwap = v;
     },
+    get debugBeatSwap() {
+      return debugBeatSwap;
+    },
+    compositionClips: (doc, time, lookahead = 0) =>
+      compositionClips(doc, time, lookahead, compEntries, compEdls, fetchEdl),
   };
 }
