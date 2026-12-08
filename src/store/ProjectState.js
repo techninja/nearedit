@@ -16,6 +16,8 @@ import { store } from 'hybrids';
  * @property {string} adaptationName
  * @property {string} compositionId - '' when editing an adaptation
  * @property {string} parentAdaptationId - adaptationId to return to after editing a composition
+ * @property {string} parentAdaptationName - display name of the parent adaptation
+ * @property {string} parentClipName - display name of the clip that opened this composition
  * @property {string} aspectRatio
  * @property {boolean} loaded - True once the EDL has been loaded into the edit session
  * @property {boolean} dirty - Unsaved document changes exist
@@ -33,12 +35,23 @@ const ProjectState = {
   adaptationName: '',
   compositionId: '',
   parentAdaptationId: '',
+  parentAdaptationName: '',
+  parentClipName: '',
   aspectRatio: '16:9',
   loaded: false,
   dirty: false,
   saveError: '',
   compositions: [
-    { compositionId: '', name: '', projectId: '', resolution: '1920x1080', fps: 30, duration: 0, kind: '', paramsJson: '' },
+    {
+      compositionId: '',
+      name: '',
+      projectId: '',
+      resolution: '1920x1080',
+      fps: 30,
+      duration: 0,
+      kind: '',
+      paramsJson: '',
+    },
   ],
   [store.connect]: {
     get: () => ({}),

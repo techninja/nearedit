@@ -5,6 +5,7 @@
  */
 
 import { baseEdit } from './actions/baseEdit.js';
+import { beatSwitcher } from './actions/beatSwitcher.js';
 import { generateEdit } from './actions/generateEdit.js';
 import { insertBroll } from './actions/insertBroll.js';
 import { motionPiece } from './actions/motion.js';
@@ -29,6 +30,7 @@ export const HANDLERS = {
   score: (ctx) => score(ctx),
   remove_silence: removeSilence,
   beat_sync: beatSync,
+  beat_switcher: beatSwitcher,
   add_captions: addCaptions,
   brand: applyBrand,
 };

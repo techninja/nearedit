@@ -44,7 +44,15 @@ const handleBarTab = (host, event) => setAppState(sheetAfterTap(host.layout, eve
 
 /** @param {CompositionViewHost} host */
 function openFromUrl(host) {
-  if (host.projectId && host.compositionId) enterEditor(host.projectId, '', host.compositionId);
+  if (host.projectId && host.compositionId)
+    enterEditor(
+      host.projectId,
+      '',
+      host.compositionId,
+      host.parentAdaptationId,
+      host.parentAdaptationName,
+      host.parentClipName,
+    );
 }
 
 const handleExportClose = () => setExportOpen(false);
@@ -123,6 +131,9 @@ export default define({
   [router.connect]: { url: '/editor/:projectId/composition/:compositionId' },
   projectId: '',
   compositionId: { value: '', observe: openFromUrl },
+  parentAdaptationId: '',
+  parentAdaptationName: '',
+  parentClipName: '',
   layout: store(AppState),
   page: watch(editorPageState),
   render: {

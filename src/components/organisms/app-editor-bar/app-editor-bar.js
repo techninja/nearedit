@@ -13,11 +13,11 @@ import { redo, undo } from '#utils/editor/session.js';
 import { shortcutLabel } from '#utils/keyboard/index.js';
 import { editorPageState, setExportOpen } from '#utils/ui/editorPage.js';
 import { watch } from '#utils/ui/observable.js';
-import { HOME_URL, projectUrl, editorUrl } from '#utils/ui/routes.js';
 import { saveIndicator } from '#utils/ui/saveState.js';
 import '#atoms/app-icon/index.js';
 import '#organisms/job-tray/index.js';
 import '#organisms/theme-menu/index.js';
+import { breadcrumb, backHref } from './appEditorBarBreadcrumb.js';
 
 /**
  * @typedef {Object} AppEditorBarHost
@@ -26,23 +26,17 @@ import '#organisms/theme-menu/index.js';
  */
 
 const SAVE_ICONS = { saved: 'check', saving: 'loader', error: 'alert' };
-
-/**
- * The theme menu, with the shortcut that opens it. In a template of its
- * own: an element whose tag starts like a table's (`<th…`) must not be
- * followed by expressions in the same template (`#utils/themeUi/swatch.js`).
- * @returns {import('hybrids').UpdateFunctionWithMethods<AppEditorBarHost>}
- */
 const themeMenu = () => html`<theme-menu shortcut="${shortcutLabel('theme.switch')}"></theme-menu>`;
 
-/** Open the export dialog. */
+/**
+ *
+ */
 function handleExport() {
   setExportOpen(true);
 }
 
 /**
  * @param {import('#utils/ui/saveState.js').SaveIndicator} save
- * @returns {import('hybrids').UpdateFunctionWithMethods<AppEditorBarHost>}
  */
 function saveTemplate(save) {
   if (save.kind === 'none') return html``;
@@ -80,31 +74,35 @@ export default define({
   page: watch(editorPageState),
   render: {
     value: ({ project, page }) => {
-      const { projectId, adaptationId, parentAdaptationId, compositionId } = project;
-      const back = compositionId && parentAdaptationId
-        ? editorUrl(projectId, parentAdaptationId)
-        : projectId ? projectUrl(projectId) : HOME_URL;
+      const { projectId, parentAdaptationId, compositionId, parentAdaptationName, parentClipName } =
+        project;
+      const back = backHref(compositionId, parentAdaptationId, projectId);
       const ready = page.status === 'ready';
       return html`
         <header class="app-editor-bar">
           <a
             class="icon-btn"
             href="${back}"
-            aria-label="${compositionId && parentAdaptationId ? 'Back to adaptation' : 'Back to the project'}"
-            title="${compositionId && parentAdaptationId ? 'Back to adaptation' : 'Back to the project'}"
+            aria-label="${compositionId && parentAdaptationId
+              ? 'Back to adaptation'
+              : 'Back to the project'}"
+            title="${compositionId && parentAdaptationId
+              ? 'Back to adaptation'
+              : 'Back to the project'}"
           >
             <app-icon name="chevron-left" size="sm"></app-icon>
           </a>
-          <div class="app-editor-bar-names">
-            <a class="app-editor-bar-project" href="${back}">${project.projectName}</a>
-            ${project.projectName ? html`<span class="app-editor-bar-sep">/</span>` : html``}
-            <strong class="app-editor-bar-adaptation">${project.adaptationName}</strong>
-            ${ready
-              ? html`<span class="chip app-editor-bar-aspect"
-                  >${compositionId ? 'Composition' : project.aspectRatio}</span
-                >`
-              : html``}
-          </div>
+          ${breadcrumb(
+            projectId,
+            project.projectName,
+            project.adaptationName,
+            project.aspectRatio,
+            compositionId,
+            parentAdaptationId,
+            parentAdaptationName,
+            parentClipName,
+            ready,
+          )}
           ${saveTemplate(saveIndicator(project))}
           <span class="toolbar-spacer"></span>
           <div class="toolbar-group">
@@ -133,7 +131,7 @@ export default define({
           <job-tray></job-tray>
           ${compositionId
             ? html``
-            : html`<button
+            : html` <button
                 type="button"
                 class="btn btn-primary app-editor-bar-export"
                 title="Export a video file"

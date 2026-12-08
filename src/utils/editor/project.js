@@ -27,10 +27,7 @@ function setProject(patch) {
   store.set(ProjectState, patch).catch((err) => console.error('[project] store update:', err));
 }
 
-/**
- * Write the current document (with view fields) to the server now.
- * @returns {Promise<boolean>} true when the save succeeded
- */
+/** Write the current document to the server now. @returns {Promise<boolean>} true on success */
 export async function saveNow() {
   clearTimeout(saveTimer);
   if (!open) return false;
@@ -66,7 +63,6 @@ export async function saveNow() {
   }
 }
 
-/** Save shortly, coalescing bursts of edits into one request. */
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = /** @type {any} */ (setTimeout(saveNow, SAVE_DELAY_MS));
@@ -74,26 +70,33 @@ function scheduleSave() {
 
 /**
  * Load an adaptation or composition into the editor.
- * @param {string} projectId
- * @param {string} adaptationId - '' when opening a composition
- * @param {string} [compositionId] - Set to open a composition instead
+ * @param {string} projectId @param {string} adaptationId
+ * @param {string} [compositionId] @param {string} [parentAdaptationId]
+ * @param {string} [parentAdaptationName] @param {string} [parentClipName]
  * @returns {Promise<{ project: any, adaptation: any }>}
- * @throws {import('#utils/api/http.js').ApiError}
  */
-export async function openAdaptation(projectId, adaptationId, compositionId = '', parentAdaptationId = '') {
+export async function openAdaptation(
+  projectId,
+  adaptationId,
+  compositionId = '',
+  parentAdaptationId = '',
+  parentAdaptationName = '',
+  parentClipName = '',
+) {
   await closeAdaptation();
   setProject({
     projectId,
     adaptationId,
     compositionId,
     parentAdaptationId,
+    parentAdaptationName,
+    parentClipName,
     loaded: false,
     dirty: false,
     saveError: '',
   });
   const project = await api(`/projects/${projectId}`);
-  let adaptation;
-  let edlUrl;
+  let adaptation, edlUrl;
   if (compositionId) {
     const comp = (project.compositions || []).find((c) => c.id === compositionId);
     if (!comp) throw new Error('Composition not found in this project');
@@ -104,8 +107,7 @@ export async function openAdaptation(projectId, adaptationId, compositionId = ''
     if (!adaptation) throw new Error('Adaptation not found in this project');
     edlUrl = `/projects/${projectId}/edl/${adaptationId}`;
   }
-  const saved = await api(edlUrl);
-  const { edl, view } = fromSavedDocument(saved);
+  const { edl, view } = fromSavedDocument(await api(edlUrl));
   loadDoc(edl);
   await store.set(ViewState, { ...view, playing: false, selection: [], scrollY: 0 });
   open = { projectId, adaptationId, compositionId };
@@ -133,10 +135,7 @@ export async function openAdaptation(projectId, adaptationId, compositionId = ''
   return { project, adaptation };
 }
 
-/**
- * Flush pending changes and detach from the open adaptation.
- * @returns {Promise<void>}
- */
+/** Flush pending changes and detach from the open adaptation. */
 export async function closeAdaptation() {
   stopListening?.();
   stopListening = null;
@@ -146,5 +145,5 @@ export async function closeAdaptation() {
   setProject({ loaded: false });
 }
 
-/** @returns {{ projectId: string, adaptationId: string }|null} What is open */
+/** @returns {{ projectId: string, adaptationId: string }|null} */
 export const currentAdaptation = () => open;

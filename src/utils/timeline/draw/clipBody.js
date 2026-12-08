@@ -78,8 +78,10 @@ export function drawClip(frame, track, index, lane) {
         height: height - LABEL_H,
       });
     } else if (music) drawMusicBody(scene, clip, box, kind === 'audio');
-    else if (kind === 'audio') { drawWaveform(scene, clip, box); drawBeatTicks(scene, clip, box); }
-    else if (web && kind === 'placeholder') drawWebPlaceholder(scene, clip, box);
+    else if (kind === 'audio') {
+      drawWaveform(scene, clip, box);
+      drawBeatTicks(scene, clip, box);
+    } else if (web && kind === 'placeholder') drawWebPlaceholder(scene, clip, box);
     else if (kind === 'placeholder') drawPlaceholder(scene, clip, box);
     else if (kind === 'generator') drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);
     else if (kind === 'composition') drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);

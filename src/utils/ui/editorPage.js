@@ -62,12 +62,15 @@ function onVisibility() {
   if (globalThis.document.visibilityState === 'hidden' && store.get(ProjectState).dirty) saveNow();
 }
 
-/**
- * @param {string} projectId
- * @param {string} adaptationId
- * @returns {Promise<void>}
- */
-async function open(projectId, adaptationId, compositionId = '', parentAdaptationId = '') {
+/** @param {string} projectId @param {string} adaptationId */
+async function open(
+  projectId,
+  adaptationId,
+  compositionId = '',
+  parentAdaptationId = '',
+  parentAdaptationName = '',
+  parentClipName = '',
+) {
   editorPageState.set({ ...IDLE, status: 'loading' });
   initKeyboard();
   const syncHistory = () => editorPageState.set({ canUndo: canUndo(), canRedo: canRedo() });
@@ -81,7 +84,14 @@ async function open(projectId, adaptationId, compositionId = '', parentAdaptatio
     () => globalThis.document.removeEventListener('visibilitychange', onVisibility),
   ];
   try {
-    const { project, adaptation } = await openAdaptation(projectId, adaptationId, compositionId, parentAdaptationId);
+    const { project, adaptation } = await openAdaptation(
+      projectId,
+      adaptationId,
+      compositionId,
+      parentAdaptationId,
+      parentAdaptationName,
+      parentClipName,
+    );
     loadLibrary(projectId);
     setPageTitle(adaptation.name, project.name);
     editorPageState.set({ status: 'ready' });
@@ -103,13 +113,30 @@ async function close() {
 
 /**
  * Open an adaptation or composition in the editor.
- * @param {string} projectId
- * @param {string} adaptationId - '' when opening a composition
- * @param {string} [compositionId]
- * @returns {Promise<void>}
+ * @param {string} projectId @param {string} adaptationId
+ * @param {string} [compositionId] @param {string} [parentAdaptationId]
+ * @param {string} [parentAdaptationName] @param {string} [parentClipName]
  */
-export function enterEditor(projectId, adaptationId, compositionId = '', parentAdaptationId = '') {
-  queue = queue.then(close).then(() => open(projectId, adaptationId, compositionId, parentAdaptationId));
+export function enterEditor(
+  projectId,
+  adaptationId,
+  compositionId = '',
+  parentAdaptationId = '',
+  parentAdaptationName = '',
+  parentClipName = '',
+) {
+  queue = queue
+    .then(close)
+    .then(() =>
+      open(
+        projectId,
+        adaptationId,
+        compositionId,
+        parentAdaptationId,
+        parentAdaptationName,
+        parentClipName,
+      ),
+    );
   return queue;
 }
 

@@ -4,11 +4,12 @@
  * @module utils/inspector/compositionEvents
  */
 
-import { store } from 'hybrids';
+import { store, router } from 'hybrids';
 import ProjectState from '#store/ProjectState.js';
 import { api } from '#utils/api/http.js';
 import { enterEditor } from '#utils/ui/editorPage.js';
-import { compositionEditorUrl, navigate } from '#utils/ui/routes.js';
+import { navigate } from '#utils/ui/routes.js';
+import CompositionView from '#pages/editor/composition-view.js';
 
 /**
  * Open a pool slot in the composition editor, passing the current
@@ -18,11 +19,19 @@ import { compositionEditorUrl, navigate } from '#utils/ui/routes.js';
  */
 export function handleCompositionOpenSlot(_host, event) {
   event.stopPropagation();
-  const { compositionId } = event.detail;
-  const { projectId, adaptationId } = store.get(ProjectState);
+  const { compositionId, clipName = '' } = event.detail;
+  const { projectId, adaptationId, adaptationName } = store.get(ProjectState);
   if (!projectId || !compositionId) return;
-  navigate(compositionEditorUrl(projectId, compositionId));
-  enterEditor(projectId, '', compositionId, adaptationId);
+  const params = {
+    projectId,
+    compositionId,
+    parentAdaptationId: adaptationId,
+    parentAdaptationName: adaptationName,
+    parentClipName: clipName,
+  };
+  const url = router.url(CompositionView, params);
+  if (url) navigate(String(url));
+  enterEditor(projectId, '', compositionId, adaptationId, adaptationName, clipName);
 }
 
 /**
@@ -34,7 +43,7 @@ export function handleCompositionOpenSlot(_host, event) {
 export async function handleCompositionAddSlot(_host, event) {
   event.stopPropagation();
   const { parentCompositionId } = event.detail;
-  const { projectId, adaptationId, compositions } = store.get(ProjectState);
+  const { projectId, adaptationId, adaptationName, compositions } = store.get(ProjectState);
   if (!projectId || !parentCompositionId) return;
 
   const parent = compositions.find((c) => c.compositionId === parentCompositionId);
@@ -43,12 +52,15 @@ export async function handleCompositionAddSlot(_host, event) {
   const slotName = `Clip ${pool.length + 1}`;
 
   try {
-    // Create the child composition on the server
     const child = await api(`/projects/${projectId}/compositions`, {
-      body: { name: slotName, resolution: parent?.resolution || '1920x1080', fps: parent?.fps || 30, internal: true },
+      body: {
+        name: slotName,
+        resolution: parent?.resolution || '1920x1080',
+        fps: parent?.fps || 30,
+        internal: true,
+      },
     });
 
-    // Add it to the parent's pool params
     const newPool = [...pool, { compositionId: child.id, name: child.name }];
     const newParams = { ...parentParams, pool: newPool };
     await api(`/projects/${projectId}/compositions/${parentCompositionId}`, {
@@ -56,22 +68,41 @@ export async function handleCompositionAddSlot(_host, event) {
       body: { params: newParams },
     });
 
-    // Refresh compositions in ProjectState so the inspector re-renders
-    const updatedCompositions = store.get(ProjectState).compositions.map((c) =>
-      c.compositionId === parentCompositionId
-        ? { ...c, paramsJson: JSON.stringify(newParams) }
-        : c,
-    );
-    store.set(ProjectState, {
-      compositions: [
-        ...updatedCompositions,
-        { compositionId: child.id, name: child.name, projectId, resolution: parent?.resolution || '1920x1080', fps: parent?.fps || 30, duration: 0, kind: '', paramsJson: '' },
-      ],
-    }).catch(() => {});
+    const updatedCompositions = store
+      .get(ProjectState)
+      .compositions.map((c) =>
+        c.compositionId === parentCompositionId
+          ? { ...c, paramsJson: JSON.stringify(newParams) }
+          : c,
+      );
+    store
+      .set(ProjectState, {
+        compositions: [
+          ...updatedCompositions,
+          {
+            compositionId: child.id,
+            name: child.name,
+            projectId,
+            resolution: parent?.resolution || '1920x1080',
+            fps: parent?.fps || 30,
+            duration: 0,
+            kind: '',
+            paramsJson: '',
+          },
+        ],
+      })
+      .catch(() => {});
 
-    // Navigate into the new slot
-    navigate(compositionEditorUrl(projectId, child.id));
-    enterEditor(projectId, '', child.id, adaptationId);
+    const params = {
+      projectId,
+      compositionId: child.id,
+      parentAdaptationId: adaptationId,
+      parentAdaptationName: adaptationName,
+      parentClipName: slotName,
+    };
+    const url = router.url(CompositionView, params);
+    if (url) navigate(String(url));
+    enterEditor(projectId, '', child.id, adaptationId, adaptationName, slotName);
   } catch (err) {
     console.error('[composition] add slot:', err);
   }

@@ -14,7 +14,7 @@ import { showError, showToast } from '#utils/ui/toast.js';
 
 const DEFAULT_VALUES = { name: '', resolution: '1920x1080', fps: 30 };
 
-/** @param {Partial<NonNullable<typeof projectPageState extends { get(): { compositionDialog: infer D } } ? D : never>>} patch */
+/** @param {object} patch */
 function patchDialog(patch) {
   const { compositionDialog } = projectPageState.get();
   if (compositionDialog)

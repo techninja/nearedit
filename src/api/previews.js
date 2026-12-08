@@ -4,11 +4,14 @@
  * @module api/previews
  */
 
+import { statSync } from 'node:fs';
 import { Router } from 'express';
 import { errorHandler } from './lib/httpErrors.js';
 import { intParam, numberParam } from './lib/params.js';
 import { sendFile } from './lib/sendFile.js';
 import { requireMediaFile } from './media/guards.js';
+import { requireProject } from './projects/store.js';
+import { readCompositionEdl } from './projects/compositions.js';
 import { FRAME_LIMITS, frameEtag, frameJpeg } from './previews/frame.js';
 import { THUMB_LIMITS, filmstrip } from './previews/thumbnail.js';
 import { requestWaveform } from './previews/waveform.js';
@@ -46,6 +49,31 @@ previewsRouter.get('/previews/waveform', requireMediaFile(), async (req, res) =>
   if ('file' in result) return sendFile(res, result.file, { type: 'application/json' });
   if ('data' in result) return res.json(result.data);
   res.status(202).json({ status: 'generating', jobId: result.jobId });
+});
+
+/** GET /api/previews/composition-thumbnail?projectId=&compositionId=&cols=1&height=64
+ *  Finds the first video clip in the composition and returns its thumbnail. */
+previewsRouter.get('/previews/composition-thumbnail', async (req, res, next) => {
+  try {
+    const { project } = requireProject(String(req.query.projectId || ''));
+    const saved = readCompositionEdl(project, String(req.query.compositionId || ''));
+    const videoTrack = (saved.tracks || []).find((t) => t.type === 'video');
+    const firstClip = (videoTrack?.clips || []).find((c) => c.sourceFile);
+    if (!firstClip) return res.status(404).json({ error: 'No video clip in composition' });
+    let stat;
+    try {
+      stat = statSync(firstClip.sourceFile);
+    } catch {
+      return res.status(404).json({ error: 'Source file not found' });
+    }
+    if (!stat.isFile()) return res.status(404).json({ error: 'Not a file' });
+    const cols = intParam(req.query.cols, 1, THUMB_LIMITS.cols[0], THUMB_LIMITS.cols[1]);
+    const height = intParam(req.query.height, 64, THUMB_LIMITS.height[0], THUMB_LIMITS.height[1]);
+    const file = await filmstrip(firstClip.sourceFile, stat, { cols, height });
+    sendFile(res, file, { type: 'image/jpeg' });
+  } catch (err) {
+    next(err);
+  }
 });
 
 previewsRouter.use(errorHandler);

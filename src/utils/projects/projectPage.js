@@ -25,6 +25,8 @@ import { createObservable } from '#utils/ui/observable.js';
  * @property {any} status - Provider status; null until loaded
  * @property {any[]} renders
  * @property {import('#utils/projects/adaptationActions.js').AdaptationDialog|null} dialog
+ * @property {{ editingId: string, values: { name: string, resolution: string, fps: number },
+ *   busy: boolean, error: string }|null} compositionDialog
  */
 
 const EMPTY = {
@@ -39,6 +41,7 @@ const EMPTY = {
   status: null,
   renders: [],
   dialog: null,
+  compositionDialog: null,
 };
 
 /** @type {import('#utils/ui/observable.js').Observable<ProjectPageState>} */
