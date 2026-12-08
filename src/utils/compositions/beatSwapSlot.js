@@ -104,20 +104,21 @@ export function beatSwapSlotAt(clip, compEntry, doc, time, beatsOf) {
     const seed = Number(params.seed || 0) * 1000 + idx;
     localTime = seededRandom(seed, slotIdx) * 10 + timeSinceBeat; // random offset 0..10s
   } else {
-    // 'continue': accumulate time across all previous visits to this slot.
-    const visitsBeforeNow = grid.slice(0, idx).filter((_, i) => {
+    // 'continue': accumulate the actual duration of each previous visit to this slot.
+    let accumulated = 0;
+    for (let i = 0; i < idx; i++) {
       const si =
         params.order === 'ping-pong'
           ? pingPong(i, pool.length)
           : params.order === 'random'
             ? seededRandom(params.seed, i) % pool.length
             : i % pool.length;
-      return si === slotIdx;
-    });
-    const accumulated =
-      visitsBeforeNow.length > 0
-        ? (grid[visitsBeforeNow.length] ?? beatStart) - (grid[0] ?? start)
-        : 0;
+      if (si === slotIdx) {
+        const visitStart = grid[i];
+        const visitEnd = grid[i + 1] ?? end;
+        accumulated += visitEnd - visitStart;
+      }
+    }
     localTime = accumulated + timeSinceBeat;
   }
 
