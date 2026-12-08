@@ -20,16 +20,30 @@
  * @property {boolean} [allowCustom] - A select that also accepts free text
  * @property {string} [placeholder]
  * @property {string} [accept] - Media type a `file` field picks ('text')
+ * @property {string} [group] - Section heading; fields with the same group are
+ *   visually grouped together in a `<param-form>`
+ * @property {Record<string, string|number|boolean|(string|number|boolean)[]>} [when] -
+ *   Conditional visibility: `{ otherKey: value }` or `{ otherKey: [v1, v2] }`. The
+ *   field is shown only when every named key has one of the listed values.
  */
 
 /**
  * @param {string} key
- * @param {string} label
  * @param {[number, number, number]} bounds - min, max, step
  * @param {number} def
  * @param {string} [unit]
  * @param {string} [help]
- * @returns {ActionField}
+ */
+export function isFieldShown(field, values) {
+  const { when } = field;
+  if (!when || typeof when !== 'object') return true;
+  return Object.entries(when).every(([k, allowed]) =>
+    [allowed].flat().some((want) => want === values[k] || String(want) === String(values[k])),
+  );
+}
+
+/**
+ *
  */
 export function range(key, label, [min, max, step], def, unit = '', help = '') {
   return { key, type: 'range', label, help, default: def, min, max, step, unit };

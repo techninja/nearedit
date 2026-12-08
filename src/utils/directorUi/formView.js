@@ -67,17 +67,17 @@ export function runLabel(action) {
  * @returns {any}
  */
 export function formView(state, action, modes, kit) {
-  const groups = fieldGroups(action);
+  const groups = fieldGroups(action, state.values);
   const files = getLibrary().filter((item) => item.type === 'text');
   const blocked = usesLlm(action, state.values) && !actionState({ llm: 'yes' }, state.llm).enabled;
   const fields = (/** @type {any[]} */ list) =>
-    html`<director-form
+    html`<param-form
       fields="${list}"
       values="${state.values}"
       problems="${state.problems}"
       llm="${state.llm || {}}"
       files="${files}"
-    ></director-form>`;
+    ></param-form>`;
   return html`
     <header class="director-panel-head">
       <button

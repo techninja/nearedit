@@ -8,6 +8,18 @@
 /** @typedef {import('#utils/director/actions.js').ActionSchema} ActionSchema */
 /** @typedef {import('#utils/director/fields.js').ActionField} ActionField */
 
+import { isFieldShown } from '#utils/director/fields.js';
+
+/**
+ * The fields of an action that should be visible given the current values.
+ * @param {ActionField[]} fields
+ * @param {Record<string, any>} values
+ * @returns {ActionField[]}
+ */
+export function visibleFields(fields, values) {
+  return fields.filter((f) => isFieldShown(f, values));
+}
+
 /** Forms with more fields than this tuck all but the first few under "More options". */
 const MAX_PLAIN = 6;
 const FIRST_SHOWN = 3;
@@ -27,8 +39,8 @@ export function initialValues(action) {
  * @param {ActionSchema} action
  * @returns {{ main: ActionField[], more: ActionField[] }}
  */
-export function fieldGroups(action) {
-  const fields = action?.fields || [];
+export function fieldGroups(action, values = {}) {
+  const fields = visibleFields(action?.fields || [], values);
   const first = Number.isInteger(action?.shown) && action.shown > 0 ? action.shown : FIRST_SHOWN;
   if (!action?.shown && fields.length <= MAX_PLAIN) return { main: fields, more: [] };
   return { main: fields.slice(0, first), more: fields.slice(first) };

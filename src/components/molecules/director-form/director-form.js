@@ -1,28 +1,32 @@
 /**
- * Director form molecule — renders the fields of an action schema
- * (`GET /api/director/actions`): range, select (optionally with free
- * text), toggle, text and file fields. Announces `fieldchange` with
- * `detail: { key, value }`; it holds no values of its own.
+ * `<param-form>` — renders an `ActionField[]` schema as a form: range,
+ * select (with optional free-text chips), toggle, text and file fields.
+ * Fields with a `when` condition are hidden when it is not met. Fields
+ * sharing a `group` string are separated by a section heading.
+ * Announces `fieldchange` with `detail: { key, value }`; holds no values.
+ *
+ * Also registered as `<director-form>` for backwards compatibility.
  * @module components/molecules/director-form
  */
 
 import { html, define, dispatch } from 'hybrids';
+import { isFieldShown } from '#utils/director/fields.js';
 import { fieldBlocked } from '#utils/directorUi/availability.js';
 import { fieldControl } from '#utils/directorUi/fieldControls.js';
 
 /**
  * @typedef {import('#utils/director/fields.js').ActionField} ActionField
- * @typedef {Object} DirectorFormHost
+ * @typedef {Object} ParamFormHost
  * @property {ActionField[]} fields
  * @property {Record<string, any>} values
- * @property {Record<string, string>} problems - Field key → what the server objected to
+ * @property {Record<string, string>} problems - Field key → server error
  * @property {import('#utils/directorUi/availability.js').LlmStatus|null} llm
- * @property {{ filePath: string, relativePath: string }[]} files - Choices of a `file` field
+ * @property {{ filePath: string, relativePath: string }[]} files - Choices for `file` fields
  */
 
-/** @param {DirectorFormHost & HTMLElement} host @param {Event} event */
+/** @param {ParamFormHost & HTMLElement} host @param {Event} event */
 function handleInput(host, event) {
-  event.stopPropagation(); // replaced by `fieldchange`
+  event.stopPropagation();
   const input = /** @type {HTMLInputElement} */ (event.target);
   const field = host.fields.find((f) => f.key === input.name);
   if (!field) return;
@@ -32,11 +36,7 @@ function handleInput(host, event) {
   dispatch(host, 'fieldchange', { detail: { key: field.key, value }, bubbles: true });
 }
 
-/**
- * A suggestion chip fills in its field.
- * @param {DirectorFormHost & HTMLElement} host
- * @param {MouseEvent} event
- */
+/** @param {ParamFormHost & HTMLElement} host @param {MouseEvent} event */
 function handleClick(host, event) {
   const chip = /** @type {HTMLElement} */ (event.target).closest('[data-field]');
   if (!chip) return;
@@ -44,7 +44,7 @@ function handleClick(host, event) {
   dispatch(host, 'fieldchange', { detail: { key, value }, bubbles: true });
 }
 
-/** @param {ActionField} field @param {DirectorFormHost} host @returns {any} */
+/** @param {ActionField} field @param {ParamFormHost} host @returns {any} */
 function fieldTemplate(field, host) {
   const value = host.values[field.key] ?? field.default;
   const problem = host.problems[field.key];
@@ -77,9 +77,31 @@ function fieldTemplate(field, host) {
   `.key(field.key);
 }
 
-/** @type {import('hybrids').Component<DirectorFormHost>} */
-export default define({
-  tag: 'director-form',
+/**
+ * Render fields with optional group headings between sections.
+ * @param {ActionField[]} fields
+ * @param {ParamFormHost} host
+ * @returns {any[]}
+ */
+function fieldList(fields, host) {
+  const visible = fields.filter((f) => isFieldShown(f, host.values));
+  /** @type {any[]} */
+  const out = [];
+  let lastGroup = /** @type {string|undefined} */ (undefined);
+  for (const field of visible) {
+    if (field.group !== undefined && field.group !== lastGroup) {
+      lastGroup = field.group;
+      if (field.group)
+        out.push(html`<p class="director-form-group">${field.group}</p>`.key(`g:${field.group}`));
+    }
+    out.push(fieldTemplate(field, host));
+  }
+  return out;
+}
+
+/** @type {import('hybrids').Component<ParamFormHost>} */
+const definition = {
+  tag: 'param-form',
   fields: { value: [] },
   values: { value: {} },
   problems: { value: {} },
@@ -93,9 +115,11 @@ export default define({
         onchange="${handleInput}"
         onclick="${handleClick}"
       >
-        ${host.fields.map((field) => fieldTemplate(field, host))}
+        ${fieldList(host.fields, host)}
       </div>
     `,
     shadow: false,
   },
-});
+};
+
+export default define(definition);

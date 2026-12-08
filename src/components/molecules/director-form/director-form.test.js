@@ -7,7 +7,7 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve
 
 async function mount(actionId, extra = {}) {
   const action = getAction(actionId);
-  const el = await fixture(`<director-form></director-form>`);
+  const el = await fixture(`<param-form></param-form>`);
   Object.assign(el, { fields: action.fields, values: initialValues(action), ...extra });
   await frame();
   const changes = [];
