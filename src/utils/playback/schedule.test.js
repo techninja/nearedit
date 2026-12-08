@@ -135,6 +135,17 @@ describe('audioCues', () => {
     assert.deepEqual(ids(audioCues(solo, 2)), ['voice']);
   });
 
+  it('picks up an audio file placed on a video track', () => {
+    const withAudioOnVideo = [
+      createTrack('video', {
+        trackId: 'v1',
+        clips: [clip('song', 0, 4, { sourceFile: '/m/s.mp3' })],
+      }),
+      ...tracks.slice(1),
+    ];
+    assert.ok(ids(audioCues(withAudioOnVideo, 2)).includes('song'));
+  });
+
   it('skips stills and clips without a source', () => {
     const odd = [createTrack('audio', { clips: [clip('img', 0, 4, { sourceFile: '/m/s.png' })] })];
     assert.deepEqual(audioCues(odd, 1), []);
