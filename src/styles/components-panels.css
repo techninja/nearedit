@@ -1,0 +1,55 @@
+/* Component styles aggregator — media bin, inspector, transcript. */
+@import '../components/atoms/field-number/field-number.css';
+@import '../components/atoms/field-color/field-color.css';
+@import '../components/atoms/field-font/field-font.css';
+@import '../components/atoms/field-image/field-image.css';
+@import '../components/atoms/keyframe-control/keyframe-control.css';
+@import '../components/molecules/media-row/media-row.css';
+@import '../components/molecules/media-toolbar/media-toolbar.css';
+@import '../components/molecules/media-footer/media-footer.css';
+@import '../components/molecules/media-status/media-status.css';
+@import '../components/molecules/media-marks/media-marks.css';
+@import '../components/molecules/media-quicklook/media-quicklook.css';
+@import '../components/molecules/media-details/media-details.css';
+@import '../components/organisms/media-bin/media-bin.css';
+
+/* Found pictures: the search inside the media bin, and the inspector's Credit group. */
+@import '../components/atoms/stock-mark/stock-mark.css';
+@import '../components/molecules/stock-tile/stock-tile.css';
+@import '../components/molecules/stock-search/stock-search.css';
+@import '../components/molecules/stock-results/stock-results.css';
+@import '../components/molecules/stock-detail/stock-detail.css';
+@import '../components/organisms/stock-panel/stock-panel.css';
+@import '../components/molecules/credit-inspector/credit-inspector.css';
+@import '../components/molecules/inspector-clip/inspector-clip.css';
+@import '../components/molecules/inspector-timing/inspector-timing.css';
+@import '../components/molecules/inspector-transform/inspector-transform.css';
+@import '../components/molecules/inspector-motion/inspector-motion.css';
+@import '../components/molecules/inspector-text/inspector-text.css';
+@import '../components/molecules/inspector-text-style/inspector-text-style.css';
+@import '../components/molecules/inspector-text-motion/inspector-text-motion.css';
+@import '../components/molecules/inspector-crop/inspector-crop.css';
+@import '../components/molecules/inspector-generator/inspector-generator.css';
+@import '../components/molecules/inspector-track/inspector-track.css';
+@import '../components/molecules/effect-catalog/effect-catalog.css';
+@import '../components/molecules/effect-card/effect-card.css';
+@import '../components/molecules/inspector-effects/inspector-effects.css';
+@import '../components/molecules/keyframe-strip/keyframe-strip.css';
+
+/* Captions: the style tiles, the style editor of the document's view and the
+   inspector's Captions group. */
+@import '../components/atoms/caption-tile/caption-tile.css';
+@import '../components/molecules/captions-style/captions-style.css';
+@import '../components/molecules/captions-inspector/captions-inspector.css';
+
+/* The document's view, the inspector and the transcript. */
+@import '../components/molecules/inspector-document/inspector-document.css';
+@import '../components/molecules/composition-inspector/composition-inspector.css';
+@import '../components/organisms/clip-inspector/clip-inspector.css';
+@import '../components/molecules/transcript-find/transcript-find.css';
+@import '../components/molecules/transcript-toolbar/transcript-toolbar.css';
+@import '../components/molecules/transcript-actions/transcript-actions.css';
+@import '../components/molecules/transcript-silence/transcript-silence.css';
+@import '../components/molecules/transcript-paragraph/transcript-paragraph.css';
+@import '../components/molecules/transcript-empty/transcript-empty.css';
+@import '../components/organisms/transcript-panel/transcript-panel.css';

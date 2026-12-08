@@ -1,9 +1,32 @@
 node_modules/
 src/vendor/
 src/icons.json
-data/db.json
+src/icon-nodes.json
+
+# Server state and caches
 data/registry.json
 data/renders/
 data/previews/
+data/transcode/
+data/tmp/
+data/browsers/
+data/models/
+data/kits/
+data/workflows/
+data/speech/
+
+# Local configuration
 .env.local
+
+# Project files and analysis sidecars written next to media
 .nearedit/
+*.nearedit.json
+
+# Dev fallback media folder: keep the folder, not its contents
+media/*
+!media/.gitkeep
+
+.DS_Store
+
+# Python byte code of the workers
+__pycache__/

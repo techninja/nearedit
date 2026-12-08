@@ -1,0 +1,42 @@
+/* A licence mark: its colour says how much the licence asks for, its text
+   which licence it is — the colour never speaks alone. */
+stock-mark {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+
+  & .stock-mark {
+    display: block;
+    overflow: hidden;
+    border: 1px solid transparent;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: help;
+  }
+
+  /* Owes nothing. */
+  & [data-tone='free'] {
+    background: color-mix(in srgb, var(--color-success) 16%, transparent);
+    color: var(--color-success);
+  }
+
+  /* Owes a credit. */
+  & [data-tone='credit'] {
+    background: color-mix(in srgb, var(--color-info) 16%, transparent);
+    color: var(--color-info);
+  }
+
+  /* Asks for more than a credit: share alike, non-commercial. */
+  & [data-tone='care'] {
+    background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+    color: var(--color-warning);
+  }
+
+  /* Words NearEdit cannot read as a licence. */
+  & [data-tone='unknown'] {
+    border-color: var(--color-border);
+    background: transparent;
+    color: var(--color-text-muted);
+  }
+}

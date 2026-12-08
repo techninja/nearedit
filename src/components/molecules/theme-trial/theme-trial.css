@@ -1,0 +1,84 @@
+/* A theme from a file, on trial. The frame — title bar, body, foot — is
+   `<theme-import>`'s (theme-import.css): the two are steps of one panel. */
+theme-trial {
+  & .theme-trial-what {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  & .theme-trial-what p {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  & .theme-trial-what strong {
+    color: var(--color-text);
+    font-size: var(--text-base);
+  }
+
+  & .theme-trial-naming {
+    margin-top: calc(-1 * var(--space-xs));
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  & .theme-trial-naming.theme-trial-issue {
+    color: var(--color-danger);
+  }
+
+  & .theme-trial-notes {
+    font-size: var(--text-xs);
+  }
+
+  & .theme-trial-notes summary {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  & .theme-trial-notes ul {
+    margin: var(--space-xs) 0 0;
+    padding-left: var(--space-md);
+    color: var(--color-text-muted);
+  }
+
+  & .theme-trial-notes li + li {
+    margin-top: 2px;
+  }
+
+  & .theme-trial-notes .theme-trial-moved {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  /* What moved, from which colour, to which. */
+  & .theme-trial-moved li {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto auto auto;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  & .theme-trial-moved code {
+    font-family: var(--font-mono);
+  }
+
+  & .theme-trial-colour {
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: 2px;
+  }
+
+  & .dialog-footer .btn-ghost {
+    padding-right: var(--space-xs);
+    padding-left: var(--space-xs);
+  }
+}

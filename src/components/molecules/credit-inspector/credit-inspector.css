@@ -1,0 +1,77 @@
+credit-inspector {
+  display: block;
+
+  /* The licence's mark beside the heading: its tone as on a search result. */
+  & .credit-inspector-mark {
+    font-weight: 600;
+  }
+
+  & .credit-inspector-mark[data-tone='free'] {
+    background: color-mix(in srgb, var(--color-success) 16%, transparent);
+    color: var(--color-success);
+  }
+
+  & .credit-inspector-mark[data-tone='credit'] {
+    background: color-mix(in srgb, var(--color-info) 16%, transparent);
+    color: var(--color-info);
+  }
+
+  & .credit-inspector-mark[data-tone='care'] {
+    background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+    color: var(--color-warning);
+  }
+
+  /* A field, and beside it the way to what it links to. */
+  & .credit-inspector-field {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  & .credit-inspector-field .icon-btn {
+    flex: none;
+  }
+
+  & .credit-inspector-line {
+    margin: 0;
+    padding: 2px var(--space-sm);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+
+  /* A credit the licence makes a must is said in the text colour, not whispered. */
+  & [data-standing='required'] {
+    color: var(--color-text);
+  }
+
+  & [data-standing='ask'] {
+    color: var(--color-warning);
+  }
+
+  & .credit-inspector-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm) 0;
+  }
+
+  & .credit-inspector-actions .btn {
+    flex: none;
+    gap: var(--space-xs);
+    padding: 2px var(--space-sm);
+    font-size: var(--text-xs);
+  }
+
+  & .credit-inspector-remove {
+    margin-left: auto;
+    color: var(--color-danger);
+  }
+}
+
+@media (pointer: coarse) {
+  credit-inspector .btn {
+    min-height: var(--control-h);
+  }
+}

@@ -1,114 +1,116 @@
 /**
- * Video preview — composited output using dual-mode compositor.
- * Canvas aspect ratio matches the adaptation's resolution.
+ * Video preview — the program monitor. Shows the timeline's picture at the
+ * adaptation's aspect ratio: the transport feeds it frames while playing,
+ * and while paused it follows the playhead and the document (scrub). The
+ * picture is always drawn from the edit session's current document. Over
+ * the picture lies the overlay for direct manipulation (`<preview-overlay>`).
  * @module components/organisms/video-preview
  */
 
 import { html, define, store } from 'hybrids';
 import TimelineState from '#store/TimelineState.js';
-import { Compositor } from '#utils/compositor.js';
-import { totalDuration } from '#utils/timelineMath.js';
-
-/** @type {Compositor|null} */
-let compositor = null;
-let lastScrubTime = -1;
+import ViewState from '#store/ViewState.js';
+import { getDoc } from '#utils/editor/session.js';
+import { createPreviewSurface } from '#utils/playback/previewSurface.js';
+import { formatTimecode } from '#utils/playback/timecode.js';
+import { isPlaying, onFrame, shutdown } from '#utils/playback/transport.js';
+import { warmAudio } from '#utils/playback/warmup.js';
+import '#molecules/preview-overlay/preview-overlay.js';
 
 /**
- * Parse resolution string into width/height.
- * @param {string} res - e.g. "1920x1080" or "1080x1920"
- * @returns {{ w: number, h: number }}
+ * @typedef {Object} VideoPreviewHost
+ * @property {import('#store/TimelineState.js').TimelineStateShape} timeline - Summary of the
+ *   document, replaced whenever it changes
+ * @property {import('#store/ViewState.js').ViewStateShape} view
  */
-function parseResolution(res) {
-  const [w, h] = (res || '1920x1080').split('x').map(Number);
-  return { w: w || 1920, h: h || 1080 };
+
+/** @type {WeakMap<HTMLElement, import('#utils/playback/previewSurface.js').PreviewSurface>} */
+const surfaces = new WeakMap();
+
+/**
+ * The surface driving a preview's canvas, for diagnostics and tests.
+ * @param {HTMLElement} host
+ * @returns {import('#utils/playback/previewSurface.js').PreviewSurface|undefined}
+ */
+export const previewSurface = (host) => surfaces.get(host);
+
+/** @type {WeakMap<HTMLElement, { footage: (clip: any) => { width: number, height: number }|null }>} */
+const sizers = new WeakMap();
+
+/**
+ * What the overlay needs from the players: the size of the frame a video
+ * clip is showing. One object per preview, so the overlay is not handed a
+ * new one on every render.
+ * @param {HTMLElement} host
+ * @returns {{ footage: (clip: any) => { width: number, height: number }|null }}
+ */
+function sizesOf(host) {
+  if (!sizers.has(host)) {
+    const footage = (/** @type {any} */ clip) => {
+      const slots = surfaces.get(host)?.compositor.stats().slots || [];
+      const video = slots.find((slot) => slot.clipId === clip.clipId)?.el;
+      return video?.videoWidth > 0 ? { width: video.videoWidth, height: video.videoHeight } : null;
+    };
+    sizers.set(host, { footage });
+  }
+  return sizers.get(host);
 }
 
+/**
+ * After every render — so after every change of the document or the view:
+ * make sure the canvas has a surface, that the audio of a new document is
+ * being prepared and, while paused, that the canvas shows the playhead
+ * frame of the current document.
+ * @param {VideoPreviewHost & HTMLElement} host
+ */
+function refresh(host) {
+  let surface = surfaces.get(host);
+  if (!surface) {
+    const canvas = host.querySelector('canvas');
+    if (!canvas) return;
+    surface = createPreviewSurface(canvas, canvas.closest('.video-preview'));
+    surfaces.set(host, surface);
+  }
+  const doc = getDoc();
+  warmAudio(doc.tracks);
+  if (!isPlaying()) surface.show(doc, host.view.playheadPosition);
+}
+
+/**
+ * Take frames from the transport while connected; on disconnect stop
+ * playback and release media elements and audio nodes.
+ * @param {VideoPreviewHost & HTMLElement} host
+ * @returns {() => void}
+ */
+function connect(host) {
+  const stopFrames = onFrame((time) => surfaces.get(host)?.play(getDoc(), time));
+  return () => {
+    stopFrames();
+    surfaces.get(host)?.destroy();
+    surfaces.delete(host);
+    shutdown();
+  };
+}
+
+/** @type {import('hybrids').Component<VideoPreviewHost>} */
 export default define({
   tag: 'video-preview',
-  timeline: {
-    ...store(TimelineState),
-    observe(host, val) {
-      if (!val || !compositor) return;
-
-      if (val.playing) {
-        if (!compositor.isPlaying) {
-          const dur = totalDuration(val.tracks || []);
-          compositor.startPlayback(val.tracks, val.playheadPosition, (time) => {
-            if (time >= dur) compositor.stopPlayback();
-          });
-        }
-      } else {
-        if (compositor.isPlaying) compositor.stopPlayback();
-        if (Math.abs(val.playheadPosition - lastScrubTime) > 0.01) {
-          lastScrubTime = val.playheadPosition;
-          compositor.scrub(val.tracks || [], val.playheadPosition);
-        }
-      }
-    },
-  },
+  timeline: store(TimelineState),
+  view: store(ViewState),
   render: {
-    value: () => html`
+    value: (host) => html`
       <div class="video-preview">
-        <canvas></canvas>
+        <div class="preview-frame">
+          <canvas role="img" aria-label="Program preview"></canvas>
+          <preview-overlay sizes="${sizesOf(host)}"></preview-overlay>
+          <span class="preview-timecode" aria-hidden="true"
+            >${formatTimecode(host.view.playheadPosition, host.timeline.fps)}</span
+          >
+        </div>
       </div>
     `,
     shadow: false,
-    connect(host) {
-      requestAnimationFrame(() => {
-        const canvas = host.querySelector('canvas');
-        if (!canvas) return;
-
-        const s = store.get(TimelineState);
-        const { w: outW, h: outH } = parseResolution(s?.resolution);
-        const outputAspect = outW / outH;
-        const rect = canvas.parentElement.getBoundingClientRect();
-
-        // Size canvas pixels to fit container at the output aspect ratio
-        let cw, ch;
-        if (outputAspect > rect.width / rect.height) {
-          cw = Math.floor(rect.width);
-          ch = Math.floor(rect.width / outputAspect);
-        } else {
-          ch = Math.floor(rect.height);
-          cw = Math.floor(rect.height * outputAspect);
-        }
-        canvas.width = cw;
-        canvas.height = ch;
-
-        compositor = new Compositor(cw, ch, outputAspect);
-        compositor.setOutput(canvas);
-
-        if (s) compositor.scrub(s.tracks || [], s.playheadPosition || 0);
-
-        const obs = new ResizeObserver(() => {
-          const r = canvas.parentElement.getBoundingClientRect();
-          const st = store.get(TimelineState);
-          const { w: ow, h: oh } = parseResolution(st?.resolution);
-          const aspect = ow / oh;
-          let nw, nh;
-          if (aspect > r.width / r.height) {
-            nw = Math.floor(r.width);
-            nh = Math.floor(r.width / aspect);
-          } else {
-            nh = Math.floor(r.height);
-            nw = Math.floor(r.height * aspect);
-          }
-          if (nw < 1 || nh < 1) return;
-          canvas.width = nw;
-          canvas.height = nh;
-          if (compositor) {
-            compositor.resize(nw, nh, aspect);
-            if (st && !compositor.isPlaying) compositor.scrub(st.tracks || [], st.playheadPosition || 0);
-          }
-        });
-        obs.observe(canvas.parentElement);
-        host._resizeObs = obs;
-      });
-    },
-    disconnect(host) {
-      host._resizeObs?.disconnect();
-      if (compositor) { compositor.destroy(); compositor = null; }
-      lastScrubTime = -1;
-    },
+    connect,
+    observe: refresh,
   },
 });

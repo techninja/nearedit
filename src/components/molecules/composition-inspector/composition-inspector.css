@@ -1,0 +1,32 @@
+composition-inspector {
+  display: block;
+
+  & param-form {
+    padding: var(--space-sm);
+  }
+
+  & .composition-inspector-empty {
+    padding: 4px var(--space-sm) 8px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  & .composition-inspector-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px var(--space-sm);
+  }
+
+  & .composition-inspector-slot-name {
+    font-size: var(--font-size-sm);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & .composition-inspector-actions {
+    padding: 6px var(--space-sm) var(--space-sm);
+  }
+}

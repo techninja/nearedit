@@ -1,0 +1,103 @@
+/* The status of a generated clip in the inspector: the line that says where
+   it stands, the progress of a generation, and why nothing can make it. */
+generate-inspector {
+  /* Where the clip stands: a dot in the colour of its state, a line, a button. */
+  & .generate-inspector-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--control-h);
+    padding: 2px var(--space-sm);
+    font-size: var(--text-xs);
+  }
+
+  & .generate-inspector-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    &::before {
+      display: inline-block;
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-right: var(--space-xs);
+      border-radius: 50%;
+      background: var(--color-warning);
+      content: '';
+    }
+  }
+
+  & [data-stage='ready'] .generate-inspector-text::before {
+    background: var(--color-success);
+  }
+
+  /* A stand-in is nothing wrong: a ring, not a filled warning. */
+  & [data-stage='standin'] .generate-inspector-text::before,
+  & [data-stage='cancelled'] .generate-inspector-text::before {
+    border: 2px solid var(--color-text-muted);
+    background: transparent;
+  }
+
+  & [data-stage='making'] .generate-inspector-text::before {
+    background: var(--color-info);
+    animation: generate-inspector-pulse 1.2s ease-in-out infinite;
+  }
+
+  & [data-stage='failed'] .generate-inspector-text {
+    color: var(--color-danger);
+
+    &::before {
+      background: var(--color-danger);
+    }
+  }
+
+  & .generate-inspector-progress {
+    margin: 0 var(--space-sm) var(--space-xs);
+  }
+
+  /* Before the generator says how far it is, the bar only shows that it works. */
+  & .generate-inspector-progress[data-counted='false'] .progress-bar {
+    width: 30%;
+    animation: generate-inspector-slide 1.4s ease-in-out infinite alternate;
+  }
+
+  /* Why nothing can make it, and what to do: the server's words, then ours. */
+  & .generate-inspector-why,
+  & .generate-inspector-hint {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0 var(--space-sm) var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  & .generate-inspector-reason {
+    color: var(--color-text);
+  }
+}
+
+@keyframes generate-inspector-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes generate-inspector-slide {
+  from {
+    margin-left: 0;
+  }
+
+  to {
+    margin-left: 70%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  generate-inspector [data-stage='making'] .generate-inspector-text::before,
+  generate-inspector .generate-inspector-progress[data-counted='false'] .progress-bar {
+    animation: none;
+  }
+}

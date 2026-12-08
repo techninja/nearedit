@@ -2,20 +2,49 @@
   "name": "nearedit",
   "version": "1.0.0",
   "main": "src/server.js",
+  "bin": {
+    "nearedit": "bin/nearedit.js"
+  },
   "scripts": {
     "test": "node scripts/test.js",
-    "start": "node src/server.js",
-    "dev": "node --watch --env-file=.env --env-file=.env.local src/server.js",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local src/server.js",
+    "install-browser": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/install-browser.js",
+    "install-cutout": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/install-cutout.js",
+    "install-python": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/install-python.js",
+    "install-speech": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/install-speech.js",
+    "test-project": "node scripts/make-test-project.js",
+    "dev": "node --watch --env-file-if-exists=.env --env-file-if-exists=.env.local src/server.js",
+    "watch": "clearstack check watch",
     "postinstall": "node scripts/setup.js",
     "spec": "node scripts/spec.js",
-    "release": "node scripts/release.js"
+    "release": "node scripts/release.js",
+    "render": "node --env-file-if-exists=.env --env-file-if-exists=.env.local bin/nearedit.js render",
+    "validate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local bin/nearedit.js validate",
+    "generate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local bin/nearedit.js generate",
+    "help": "node bin/nearedit.js help"
   },
-  "keywords": [],
+  "keywords": [
+    "video-editor",
+    "nle",
+    "timeline",
+    "ffmpeg",
+    "whisper",
+    "edl",
+    "web-components",
+    "hybrids",
+    "local-first"
+  ],
   "author": "",
-  "license": "ISC",
-  "description": "AI-assisted video editor — JSON EDL state, Canvas timeline, FFmpeg render",
+  "license": "MIT",
+  "description": "Browser-based, Vegas-style video editor with an AI director — JSON EDL state, canvas timeline, local media analysis, FFmpeg render",
   "dependencies": {
-    "@techninja/clearstack": "^0.3.27",
+    "@fontsource/bebas-neue": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/noto-color-emoji": "^5.3.2",
+    "@fontsource/playfair-display": "^5.3.0",
+    "@napi-rs/canvas": "^1.2.1",
     "ajv": "^8.20.0",
     "express": "^5.2.1",
     "hybrids": "^9.1.22",
@@ -31,11 +60,12 @@
     "#molecules/*": "./src/components/molecules/*",
     "#organisms/*": "./src/components/organisms/*",
     "#templates/*": "./src/components/templates/*",
-    "#pages/*": "./src/pages/*"
+    "#pages/*": "./src/pages/*",
+    "#icon-nodes": "./src/icon-nodes.json"
   },
   "devDependencies": {
     "@open-wc/testing": "^4.0.0",
-    "@techninja/clearstack": "^0.3.27",
+    "@techninja/clearstack": "^0.4.42",
     "@types/node": "^22.0.0",
     "@web/test-runner": "^0.20.0",
     "@web/test-runner-playwright": "^0.11.0",
@@ -49,5 +79,12 @@
     "stylelint": "^17.6.0",
     "stylelint-config-standard": "^40.0.0",
     "typescript": "^6.0.2"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/techninja/nearedit.git"
   }
 }

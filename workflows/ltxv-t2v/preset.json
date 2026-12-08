@@ -1,0 +1,51 @@
+{
+  "id": "ltxv-t2v",
+  "name": "LTX-Video text to video",
+  "kind": "video",
+  "backend": "comfyui",
+  "workflow": "workflow.json",
+  "inputs": {
+    "prompt": ["4", "text"],
+    "negative": ["5", "text"],
+    "seed": ["10", "noise_seed"],
+    "width": ["6", "width"],
+    "height": ["6", "height"],
+    "frames": ["6", "length"],
+    "fps": ["12", "fps"]
+  },
+  "output": "13",
+  "limits": {
+    "sizes": [[768, 512], [512, 768], [512, 512]],
+    "multiple": 32,
+    "fps": 24,
+    "maxSeconds": 4,
+    "frames": { "step": 8, "offset": 1, "max": 97 }
+  },
+  "knobs": {
+    "steps": {
+      "input": ["8", "steps"],
+      "type": "number",
+      "default": 30,
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "label": "Steps"
+    },
+    "cfg": {
+      "input": ["10", "cfg"],
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "step": 0.5,
+      "label": "Guidance"
+    }
+  },
+  "model": "LTX-Video 2B v0.9.5",
+  "license": "LTX-Video License",
+  "requires": [
+    "unet/ltx-video-2b-v0.9.5.safetensors",
+    "vae/ltxv-2b-0.9.5-vae-bf16.safetensors",
+    "clip/t5xxl_fp8_e4m3fn.safetensors"
+  ]
+}

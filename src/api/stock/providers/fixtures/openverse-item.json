@@ -1,0 +1,38 @@
+{
+  "id": "49dec960-1cc7-4738-afc6-793315cd51e9",
+  "title": "gloomy forest",
+  "indexed_on": "2020-04-06T16:20:20.705196Z",
+  "foreign_landing_url": "https://www.flickr.com/photos/56003265@N05/8394379683",
+  "url": "https://live.staticflickr.com/8043/8394379683_a49795d0e3_b.jpg",
+  "creator": "gorchakov.artem",
+  "creator_url": "https://www.flickr.com/photos/56003265@N05",
+  "license": "by",
+  "license_version": "2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "provider": "flickr",
+  "source": "flickr",
+  "category": null,
+  "filesize": null,
+  "filetype": null,
+  "tags": [
+    {
+      "name": "forest",
+      "accuracy": null,
+      "unstable__provider": "flickr"
+    },
+    {
+      "name": "gloomy",
+      "accuracy": null,
+      "unstable__provider": "flickr"
+    }
+  ],
+  "attribution": "\"gloomy forest\" by gorchakov.artem is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+  "fields_matched": [],
+  "mature": false,
+  "height": 640,
+  "width": 1024,
+  "thumbnail": "https://api.openverse.org/v1/images/49dec960-1cc7-4738-afc6-793315cd51e9/thumb/",
+  "detail_url": "https://api.openverse.org/v1/images/49dec960-1cc7-4738-afc6-793315cd51e9/",
+  "related_url": "https://api.openverse.org/v1/images/49dec960-1cc7-4738-afc6-793315cd51e9/related/",
+  "unstable__sensitivity": []
+}

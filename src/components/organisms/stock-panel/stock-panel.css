@@ -1,0 +1,125 @@
+/* Fills its parent, whether that is a flex item or a grid or block cell. */
+stock-panel {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 10rem;
+  container: stock-panel / size;
+
+  & .stock-panel {
+    flex: 1;
+    overflow: hidden;
+  }
+
+  & stock-detail {
+    flex: none;
+  }
+
+  /* The form scrolls away with the results: in a short dock the pictures get the room. */
+  & .stock-panel-body {
+    flex: 1 1 6rem;
+    min-height: 5rem;
+    overflow-y: auto;
+  }
+
+  & .stock-panel-found,
+  & .stock-panel-hidden,
+  & .stock-panel-note {
+    margin: 0;
+    padding: var(--space-xs) var(--space-sm) 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+
+  & .stock-panel-found strong {
+    color: var(--color-text);
+  }
+
+  /* What a page left out is said where it cannot be missed. */
+  & .stock-panel-hidden {
+    color: var(--color-warning);
+  }
+
+  & .stock-panel-note {
+    padding-bottom: var(--space-sm);
+  }
+
+  & .stock-panel-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm) 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  & .stock-panel-callout {
+    margin: var(--space-sm);
+    font-size: var(--text-xs);
+  }
+
+  /* A collection that needs a key: a note of what to set, in the warning tone. */
+  & .stock-panel-unavailable {
+    background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  }
+
+  & .stock-panel-unavailable > app-icon {
+    color: var(--color-warning);
+  }
+
+  & .stock-panel-callout .btn {
+    margin-top: var(--space-xs);
+    padding: 2px var(--space-sm);
+    font-size: var(--text-xs);
+  }
+
+  & .stock-panel-start strong {
+    color: var(--color-text);
+  }
+
+  & .empty-state {
+    font-size: var(--text-xs);
+  }
+}
+
+/* A short panel (a phone's sheet, a low dock): the line about the chosen
+   picture is its title and the button; the rest opens under the pointer or
+   with the "i" beside the title — who made it and its licence are on the
+   tile as well. */
+@container stock-panel (height < 24rem) {
+  stock-panel stock-detail {
+    position: relative;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* It opens above the line, so the button stays under the finger that pressed it. */
+  stock-panel .stock-detail-about {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    display: none;
+    padding: var(--space-xs) var(--space-sm);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+
+  stock-panel stock-detail:hover .stock-detail-about,
+  stock-panel .stock-detail[data-more='yes'] .stock-detail-about {
+    display: flex;
+  }
+
+  stock-panel .stock-detail-more {
+    display: inline-flex;
+  }
+}
+
+@media (pointer: coarse) {
+  stock-panel {
+    --control-h: 2.25rem;
+  }
+}
