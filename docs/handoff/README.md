@@ -16,15 +16,62 @@ in the repository, and this folder is the way in.
 The work is on the branch `claude/nle-buildout`. No pull request was
 opened: that is the owner's call.
 
-## Session notes — compositions, beat-switcher transitions, and diff cleanup (December 2026)
+## Session notes — CI fixes, architecture decisions (December 2026)
 
-Two sessions. The first built the compositions feature end-to-end and all
-four beat-switcher transition modes. The second cleaned up the resulting
-diff so all spec checks are green before merging.
+This session fixed CI failures from the compositions branch, made
+architectural decisions about the preview pipeline, and wrote two new
+briefs.
 
-### Compositions and beat-switcher transitions
+### CI fixes committed
 
-Everything below is committed on `claude/nle-buildout`.
+- `beat_switcher` registered in `ACTIONS` and `actionsTimeline.js`
+- `mediaLayer.js`: restored `dissolvePartner` check in `layerFades` so
+  the outgoing clip stays opaque during a cross-fade (fixes
+  `plan.test.js`, `route.test.js`, `video.test.js`)
+- Theme `clipComposition`: added explicit colour to `studio.js` (`#818cf8`),
+  `daylight.js` (`#4f46e5`), `contrast.js` (`#a5b4fc`) builtin JS objects
+- `web-test-runner.config.js`: `#icon-nodes` bare specifier now resolves
+  in browser tests
+- `beatSwapSlot.js`: `continue` playMode now accumulates actual visit
+  durations instead of indexing grid by visit count
+- CI runner pinned to `ubuntu-24.04` (Playwright 1.60 lacks 26.04 support)
+
+### Pre-existing failures (not introduced by this branch)
+
+11 failures remain after fixes. Root causes:
+
+- `pipeline.test.js` — dissolve pixel math; outgoing clip compositing
+- `beatSwitcher.test.js` — `audioFile` required field not in schema
+- `themes/routes.test.js` — 2 tests; JS builtin objects as source of
+  truth for theme colours (see brief 11)
+
+These need a focused session with the right files open.
+
+### Architecture decisions
+
+**Theme colours**: JS objects in `src/utils/theme/builtin/*.js` are a
+parallel representation of the CSS custom properties in
+`src/styles/themes/*.css`. The CSS files are the right source of truth.
+The server should parse them at startup rather than maintaining JS copies.
+See [brief 11](./briefs/11-css-source-of-truth.md).
+
+**Preview pipeline**: the browser compositor (`src/utils/playback/`)
+exists to solve media decode latency. The server already has a correct,
+fast render path. The right architecture is a WebSocket frame stream:
+server renders at preview resolution, streams JPEG frames, browser paints
+them. Audio stays browser-side. Phase 1 is a timing PoC before any
+migration. See [brief 12](./briefs/12-preview-stream.md).
+
+### What to do next session
+
+1. **Fix pre-existing test failures** — `pipeline.test.js` dissolve,
+   `beatSwitcher.test.js` audioFile field, then get CI green
+2. **Brief 11** — CSS source of truth migration; unblocks the theme
+   test failures permanently
+3. **Brief 12 phase 1** — preview stream PoC; prove the timing claim
+   before migrating the compositor
+4. **Double-click to open composition** — still outstanding from last
+   session
 
 **Render pipeline for composition clips** (`src/api/render/`)
 
@@ -197,6 +244,8 @@ back.
 | 8 | [Audio clean-up, loudness](./briefs/08-audio-cleanup.md) | One switch to clean a voice; exports at the loudness a platform expects |
 | 9 | [Director covers a narration](./briefs/09-director-cover.md) | From a script to a narrated, covered, credited, captioned video |
 | 10 | [Smaller items](./briefs/10-smaller-items.md) | By area |
+| 11 | [CSS source of truth](./briefs/11-css-source-of-truth.md) | Parse theme CSS on the server; delete the parallel JS colour objects |
+| 12 | [Preview stream](./briefs/12-preview-stream.md) | Server renders frames → streams over WebSocket → browser paints; eliminates the browser compositor |
 
 A brief is a starting point, not a specification: the method that worked
 ([METHOD.md](./METHOD.md)) writes the feature's document in
