@@ -153,64 +153,132 @@ current pattern of baking logo stings into the kit as pre-rendered video.
    parent adaptation via `parentAdaptationId` in `ProjectState`.
 4. **Clip embedding** — `composition` block in EDL, `clipKind`, compositor
    rendering in `drawClip.js` (recursive `drawFrame` into offscreen canvas
-   at correct `outWidth/outHeight`), drag-to-timeline from Create tab.
+   at the composition's own resolution), drag-to-timeline from Create tab.
+   Composition placed with `fit: 'contain'`; `sourceIn < 0` clamped to 0;
+   background fill skipped (`opaque: false`) so fades and alpha work.
 5. **Beat-switcher — pool UI** — `composition-inspector` shows pool slots
    with "Open in editor" / "Add slot". `paramsJson` string in `ProjectState`
    sidesteps Hybrids nested-object stripping.
 6. **Beat-switcher — live preview** — `beatSwapSlotAt()` resolves the active
-   pool slot from beat data at render time. Browser host (`paintFrame.js`)
-   fetches project composition entries and slot EDLs, samples upcoming beat
-   slots within `VIDEO_PREROLL` lookahead. Server host (`env.js`) resolves
-   slots synchronously via `readSidecar`. `compositor.js` acquires video
-   slots for inner composition clips via `painter.compositionClips()`.
+   pool slot and local time from beat data at render time. Browser host
+   (`paintFrame.js`) fetches project composition entries and slot EDLs
+   eagerly (all pool slots fetched as soon as entries load), samples upcoming
+   beat slots within `VIDEO_PREROLL` lookahead. Inner clips prerolled even
+   when `sourceIn` is negative. Server host (`env.js`) resolves slots
+   synchronously via `readSidecar`. `compositor.js` acquires video slots for
+   inner composition clips via `painter.compositionClips()`.
 7. **Beat-switcher — Create tile** — synthetic `beat_swap` catalog entry
    under Auto Editor category, thumbnail via `beatSwapThumb()`, click/drop
    creates composition server-side then places clip.
 8. **Beat tick marks** — `drawBeatTicks()` on audio clips in the timeline.
 9. **Icon generator** — `icon.js` generator, `icon-nodes.json` build script,
    6 presets.
+10. **Server-side render** — composition clips routed to canvas path;
+    inner source files probed via `renderSources` (samples full clip
+    duration to catch all beat-swap slots); inner footage frame windows
+    translated to outer timeline frames in `collectCompositionMedia`.
+11. **Beat-switcher — playback position** — `playMode` param
+    (`continue` / `restart` / `random`); `beatSwapSlotAt` returns
+    `{ compositionId, localTime }`; `_localTime` threaded through
+    `compositionEdl` to `drawClip`.
+12. **Cross-fade compositing fix** — `drawTrack` gives each clip its own
+    surface during a cross-fade so clips composite independently against
+    the background. `videoOpacity` now always applies `fadeOut` (no longer
+    suppressed when a dissolve partner is present).
+13. **Beat-switcher — transitions (runtime)** — all four transition modes
+    work without requiring a rebuild step. `beatSwapFlash.js` computes
+    transitions at render time from the beat grid:
+    - `cut` — hard cut, no overlay (default).
+    - `flash` / `dip` — `flashOverlayEdl()` synthesises a solid generator
+      clip at the correct cosine-curved alpha each frame; rendered via
+      `compositionOverlayEdl` host hook; `screen` blend for flash,
+      `source-over` for dip. Verified in preview and server render.
+    - `dissolve` — `dissolveTransition()` returns the incoming slot EDL +
+      localTime + alpha (linear ramp over `transitionDuration` leading into
+      each beat); rendered in `drawSource` by compositing incoming on top
+      of outgoing at the dissolve alpha. Verified in preview.
+    Both hooks (`compositionOverlayEdl`, `compositionDissolve`) implemented
+    in browser host (`paintFrame.js`) and server host (`env.js`).
+14. **Beat-switcher — inspector params** — `composition-inspector` renders
+    a `<param-form>` for all beat-swap fields (transition, playMode, order,
+    stutter, etc.); changes saved to API and optimistically reflected in
+    `ProjectState`. Pool read from raw `params` (not `resolveBeatSwapParams`
+    which drops unknown keys).
+15. **Editor breadcrumb + back button** — `parentAdaptationId`,
+    `parentAdaptationName`, `parentClipName` stored in `ProjectState` and
+    as router-tracked properties on `composition-view` (persisted in
+    `history.state`). Back button returns to the parent adaptation. Breadcrumb
+    shows full four-level path: Project / Adaptation / Clip / Composition.
+    Navigation uses `router.url(CompositionView, params)` so state survives
+    browser back/forward.
 
 ### Not yet done
 
-- **Server-side render of composition clips** — the FFmpeg render pipeline
-  (`src/api/render/`) has no handling for `kind === 'composition'`. A
-  composition clip in an adaptation causes a "Cannot read source file" error
-  at render time. The fix is to pre-render each composition to a temp video
-  file (or render it frame-by-frame through the canvas path) before the
-  main encode. See § Render below.
-- **Back-button history** — navigating back from a composition slot editor
-  to the parent adaptation editor doesn't always restore the correct state.
+- **Double-click to open** — double-clicking a composition clip in the
+  timeline should open the composition editor.
 - **Preroll buffer for slow sources** — 4K native files inside pool slots
   decode slowly; a rendered frame buffer (render-ahead, store `ImageBitmap`s,
   play from store) would fix smooth playback. Spec separately.
 - **Brand kit integration** — kit compositions registered on apply.
-- **Double-click to open** — double-clicking a composition clip in the
-  timeline should open the composition editor.
 
 ## Render pipeline — composition clips
 
-The render pipeline (`src/api/render/`) currently handles: video, audio,
-image, title, generator, element, cutout. It does not handle `composition`.
+Composition clips are routed to the canvas path by `clipNeeds` in
+`route.js` (pushes `'composition'` as a canvas reason). The canvas path
+handles them via recursive `drawFrame`. Inner source files are collected
+by `renderSources` (samples across the clip's duration to catch all
+beat-swap slots) and probed before the render starts. Inner footage frame
+windows are translated from composition-local time to outer timeline frames
+in `collectCompositionMedia` so `footage.advance(at)` delivers the right
+frame at the right moment.
 
-The correct approach for the server render:
+Key behaviours:
 
-1. **Pre-render pass** — before the main encode, walk the EDL for
-   composition clips. For each unique `compositionId`, render the
-   composition's EDL to a temp MP4 in `workDir` using the existing canvas
-   render path (`parts.js` / `canvas/`). For beat-swap compositions, render
-   each pool slot separately and stitch them at the beat boundaries (or
-   render the full beat-swap duration as one pass using `beatSwapSlotAt` to
-   pick the right slot per frame — the canvas path already does this via
-   `env.compositionEdl`).
-2. **Substitute** — replace each composition clip in the EDL with a video
-   clip pointing at the pre-rendered temp file, same `sourceIn`/`sourceOut`.
-3. **Main encode** — proceeds as normal with no composition clips remaining.
+- `drawFrame` takes an `opaque` parameter (default `true`). Compositions
+  rendered as clips pass `false` so the background fill is skipped and
+  fades work correctly against a transparent surface.
+- `drawClip` forces `fit: 'contain'` for composition clips so a 900×900
+  composition in a 1920×1080 frame is not cropped.
+- `sourceIn < 0` on a composition clip is clamped to 0 — negative source
+  offsets have no meaning for compositions.
+- Transitions are applied in `drawSource` via two `HostEnv` hooks:
+  `compositionOverlayEdl` (flash/dip) and `compositionDissolve` (dissolve).
+  Both are implemented in the browser host (`paintFrame.js`) and server
+  host (`env.js`). No rebuild step is required.
 
-Alternatively, the canvas render path already handles composition clips
-correctly (it calls `drawFrame` recursively). The issue is only in the
-FFmpeg path. Segments that contain composition clips could be forced onto
-the canvas path by `segmentRules.js` — the simplest fix.
+## Beat-switcher — playback position (`playMode`)
 
-The canvas path is already used for segments with text, generators, effects
-and keyframes. Adding `'composition'` to that condition in `segmentRules.js`
-would make composition clips render correctly with no other changes.
+`beatSwapSlotAt` now returns `{ compositionId, localTime }` instead of
+just the ID. `localTime` is computed according to `params.playMode`:
+
+| Value | Behaviour |
+| ----- | --------- |
+| `continue` | Accumulates time across all previous visits to this slot — resumes where it left off |
+| `restart` | Always starts from `t = 0` each time the slot is activated |
+| `random` | Jumps to a seeded-random offset each visit; deterministic per beat index so scrubbing is stable |
+
+`localTime` is stored on the returned EDL object as `_localTime` and read
+by `drawClip` in place of the standard `sourceIn + (time − timelineStart)`
+calculation.
+
+## Beat-switcher — transitions
+
+All four transition modes are computed at render time from the beat grid
+by `beatSwapFlash.js` — no rebuild step is needed.
+
+| Mode | Behaviour |
+| ---- | --------- |
+| `cut` | Hard cut at each beat. No overlay. |
+| `flash` | `flashOverlayEdl()` synthesises a white solid generator clip at cosine-curved alpha, composited with `screen` blend. Peaks on the beat, fades over `transitionDuration`. |
+| `dip` | Same as flash but black solid, `source-over` blend. |
+| `dissolve` | `dissolveTransition()` returns the incoming slot EDL + localTime + alpha (linear 0→1 over `transitionDuration` leading into the beat). `drawSource` composites incoming on top of outgoing at that alpha. |
+
+The `HostEnv` interface has two hooks:
+
+- `compositionOverlayEdl(clip, doc, time)` — returns a synthetic EDL for
+  flash/dip, or null.
+- `compositionDissolve(clip, doc, time)` — returns
+  `{ edl, localTime, alpha }` for dissolve, or null.
+
+Both are implemented in the browser host (`paintFrame.js`) and server
+host (`env.js`).

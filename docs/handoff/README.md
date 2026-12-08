@@ -16,6 +16,91 @@ in the repository, and this folder is the way in.
 The work is on the branch `claude/nle-buildout`. No pull request was
 opened: that is the owner's call.
 
+## Session notes — compositions, beat-switcher transitions, and diff cleanup (December 2026)
+
+Two sessions. The first built the compositions feature end-to-end and all
+four beat-switcher transition modes. The second cleaned up the resulting
+diff so all spec checks are green before merging.
+
+### Compositions and beat-switcher transitions
+
+Everything below is committed on `claude/nle-buildout`.
+
+**Render pipeline for composition clips** (`src/api/render/`)
+
+- `route.js` — `clipNeeds` pushes `'composition'` as a canvas reason;
+  `clipNeeds` curved-fade-out check no longer gated on `videoFadeOutWindow`.
+- `scope.js` — `renderSources` samples across the full clip duration to
+  collect all beat-swap pool slot files for probing.
+- `prepare.js` — creates a server `env` to resolve composition EDLs before
+  probing, so inner files are included.
+- `canvas/plan.js` — `collectCompositionMedia` builds a composition-local
+  timing context and translates inner clip frame windows to outer timeline
+  frames; composition tracks pushed into `shown` so images load.
+- `canvas/segment.js` — passes `host.env` into `buildCanvasPlan`.
+
+**Compositor fixes** (`src/utils/compose/`)
+
+- `drawFrame.js` — `opaque` parameter (default `true`); compositions pass
+  `false` so background fill is skipped and fades work against transparency.
+  Cross-fade compositing: `drawTrack` gives each clip its own surface when
+  `layers.length > 1` so clips dissolve correctly against the background.
+- `drawClip.js` — composition surface acquired at composition's own
+  resolution; placed with `drawPicture` + `fit: 'contain'`; `sourceIn`
+  clamped to 0; uses `compEdl._localTime` when present. Dissolve and
+  flash/dip overlay passes added.
+- `host.js` — `compositionOverlayEdl` and `compositionDissolve` added to
+  `HostEnv` interface and wired through `composeFor`.
+- `levels.js` — `videoOpacity` now always applies `fadeOut` (no longer
+  suppressed when a dissolve partner is present on the same track).
+- `mediaLayer.js` — `layerFades` updated to match: always applies `fadeOut`.
+
+**Beat-switcher** (`src/utils/compositions/`)
+
+- `beatSwapSlot.js` — returns `{ compositionId, localTime }` instead of
+  just the ID. Implements `playMode`: `continue`, `restart`, `random`.
+- `beatSwap.js` — `playMode` field added to schema and inspector.
+- `beatSwapFlash.js` — new file. `flashOverlayEdl()` synthesises a solid
+  generator clip at cosine-curved alpha for flash/dip. `dissolveTransition()`
+  returns incoming slot EDL + localTime + linear alpha for dissolve. Both
+  computed at render time from the beat grid — no rebuild needed.
+- `paintFrame.js` — eager pool slot EDL fetch; `compositionOverlayEdl` and
+  `compositionDissolve` host hooks implemented. Debug overlay present but
+  off (`debugBeatSwap = false`); enable from browser console.
+
+**Server host** (`src/api/compose/env.js`)
+
+- `compositionOverlayEdl` and `compositionDissolve` implemented using
+  `readSidecar` for beats and `readCompositionEdl` for slot EDLs.
+
+### Inspector + navigation
+
+- `composition-inspector` — `<param-form>` added for all beat-swap fields;
+  `handleParamChange` saves to API and updates `ProjectState` optimistically.
+  Pool read from raw `params` (not `resolveBeatSwapParams` which drops
+  unknown keys including `pool`).
+- `ProjectState` — `parentAdaptationName` and `parentClipName` added.
+- `compositionEvents.js` — navigation uses `router.url(CompositionView,
+  params)` so `parentAdaptationId/Name/ClipName` are stored in
+  `history.state` and survive back/forward.
+- `app-editor-bar` — four-level breadcrumb: Project / Adaptation / Clip /
+  Composition. Adaptation name is a link back.
+- `composition-view.js` — `parentAdaptationId/Name/ClipName` declared as
+  properties so the router tracks them.
+
+### What to do next session
+
+1. **Double-click to open** — double-clicking a composition clip in the
+   timeline should push the composition editor onto the router stack.
+2. **Preroll buffer** — 4K sources in beat-swap pool slots decode slowly.
+   Spec and implement a render-ahead `ImageBitmap` store.
+3. **`npm run spec all` + `npm test`** — run the full suite and fix any
+   failures before merging. The suite was not run this session.
+4. **Dissolve server render** — flash was verified in server render;
+   dissolve was only verified in preview. Run a render with dissolve set.
+5. **Brand kit integration** — kit compositions registered on apply
+   (lower priority, separate session).
+
 ## Checking it yourself
 
 ```bash
