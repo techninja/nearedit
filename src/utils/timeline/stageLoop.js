@@ -19,6 +19,7 @@ import {
   onCacheFill,
 } from '#utils/playback/bufferState.js';
 import { onArrival } from './arrivals.js';
+import { onEntityFrameLoaded } from '#utils/timeline/entityThumbCache.js';
 import { drawScene } from './draw/scene.js';
 import { getEdgeTrim, onEdgeTrim } from './edgeTrim.js';
 import { setStageSize } from './metrics.js';
@@ -91,6 +92,7 @@ export function attachLoop(stage) {
     onPendingRipple(stage.invalidate),
     onLibraryChange(stage.invalidate),
     onArrival(stage.invalidate),
+    onEntityFrameLoaded(stage.invalidate),
     onFrame(stage.invalidate),
     onBufferFill(() => {
       stage.invalidate();

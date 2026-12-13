@@ -13,6 +13,7 @@ import { getWave } from '#utils/timeline/waveCache.js';
 import { webDuration } from '#utils/web/clip.js';
 import { hatch } from './shapes.js';
 import { beatsOf, MIN_BEAT_PX } from '#utils/timeline/beats.js';
+export { drawEntityStrip } from './clipEntity.js';
 
 /** @typedef {import('./scene.js').Scene} Scene */
 /** @typedef {import('#utils/edl/types.js').Clip} Clip */

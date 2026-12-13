@@ -15,7 +15,13 @@ import { edgeOverlaps } from '#utils/timeline/visible.js';
 import { isMusicClip } from '#utils/music/clip.js';
 import { isWebClip } from '#utils/web/clip.js';
 import { drawBadges } from './badges.js';
-import { drawFilmstrip, drawPlaceholder, drawWaveform, drawBeatTicks } from './clipContent.js';
+import {
+  drawFilmstrip,
+  drawPlaceholder,
+  drawWaveform,
+  drawBeatTicks,
+  drawEntityStrip,
+} from './clipContent.js';
 import {
   BADGE_W,
   drawEffectBadge,
@@ -24,6 +30,7 @@ import {
   showsBadge,
 } from './clipMarks.js';
 import { clipColor, clipLabel, faceScene } from './clipFace.js';
+import { currentAdaptation } from '#utils/editor/project.js';
 import { drawElementBody, drawElementMark } from './elementClip.js';
 import { drawFadeHandle, drawFadeRamp } from './fades.js';
 import { drawMusicBody, drawMusicMark } from './musicClip.js';
@@ -83,9 +90,15 @@ export function drawClip(frame, track, index, lane) {
       drawBeatTicks(scene, clip, box);
     } else if (web && kind === 'placeholder') drawWebPlaceholder(scene, clip, box);
     else if (kind === 'placeholder') drawPlaceholder(scene, clip, box);
-    else if (kind === 'generator') drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);
-    else if (kind === 'composition') drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);
-    else if (kind === 'element') drawElementBody(scene, clip, box);
+    else if (kind === 'generator') {
+      const adapt = currentAdaptation();
+      if (!adapt || !drawEntityStrip(scene, clip, box, adapt.projectId, adapt.adaptationId))
+        drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);
+    } else if (kind === 'composition') {
+      const adapt = currentAdaptation();
+      if (!adapt || !drawEntityStrip(scene, clip, box, adapt.projectId, adapt.adaptationId))
+        drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);
+    } else if (kind === 'element') drawElementBody(scene, clip, box);
   }
   const overlaps = edgeOverlaps(track.clips, index);
   // The label starts after a cross-fade, where the outgoing clip still shows.
