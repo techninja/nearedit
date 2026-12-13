@@ -94,7 +94,17 @@ previewsRouter.get('/previews/entity', async (req, res, next) => {
     const adaptation = findAdaptation(project, String(req.query.adaptationId || ''));
     const found = findClip(adaptation.edl, clipId);
     if (!found) return res.status(404).json({ error: 'Clip not found' });
-    const file = await renderEntityFrame(dir, found.clip, found.track, project, time, w, h);
+    const isComp = !!found.clip.composition?.compositionId;
+    const file = await renderEntityFrame(
+      dir,
+      found.clip,
+      found.track,
+      project,
+      time,
+      w,
+      h,
+      isComp ? adaptation.edl : undefined,
+    );
     sendFile(res, file, { type: 'image/avif' });
   } catch (err) {
     next(err);

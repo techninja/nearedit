@@ -25,6 +25,7 @@ import { createEnv } from './env.js';
  * @param {import('#utils/compose/host.js').HostEnv} [options.env] - Reuse an
  *   environment (and its pooled canvases) across many frames of one size;
  *   `images`, `frameOf` and `words` are then ignored
+ * @param {boolean} [options.opaque] - Fill background before drawing (default true)
  * @returns {any} A canvas: `getContext('2d').getImageData()` for pixels,
  *   `toBuffer('image/png')` for a file, `data()` for the raw RGBA buffer
  */
@@ -34,6 +35,13 @@ export function renderFrame(edl, time, options = {}) {
   const height = Math.max(1, Math.round(options.height || (width * out.height) / out.width));
   const env = options.env || createEnv(options);
   const canvas = createCanvas(width, height);
-  drawFrame(canvas.getContext('2d'), edl, time, env, frameInfo(edl, width, height));
+  drawFrame(
+    canvas.getContext('2d'),
+    edl,
+    time,
+    env,
+    frameInfo(edl, width, height),
+    options.opaque ?? true,
+  );
   return canvas;
 }

@@ -4,7 +4,9 @@
  * result as an AVIF file in `<project>/.cache/entities/`.
  *
  * Cache keys are content-addressed: changing a clip's source, effects or
- * generator params produces a new key; moving it on the timeline does not.
+ * generator params produces a new key; moving it on the timeline does not
+ * (except for composition/beat-swap clips where timeline position affects
+ * which slot is active — timelineStart is included in their hash).
  * @module api/previews/entity
  */
 
@@ -19,20 +21,21 @@ import { openEntityCache } from '../lib/projectCache.js';
 import { hash } from '../lib/fileCache.js';
 import { describeSource } from '../render/sources.js';
 import { readSidecar } from '../lib/sidecar.js';
-import { collectCompSources } from './entitySources.js';
+import { collectCompSources, singleClipEdl, soloTrackEdl } from './entityEdl.js';
 
 /**
  * Content hash for a clip's entity cache entry.
- * Covers only what affects that clip's own output.
  * @param {any} clip
  * @returns {string}
  */
 export function entityHash(clip) {
+  const isComp = !!clip.composition?.compositionId;
   const parts = [
     clip.clipId || '',
     clip.sourceFile || '',
     clip.sourceIn ?? '',
     clip.sourceOut ?? '',
+    isComp ? (clip.timelineStart ?? '') : '',
     clip.updatedAt || '',
     clip.opacity ?? '',
     clip.blendMode || '',
@@ -45,46 +48,30 @@ export function entityHash(clip) {
 }
 
 /**
- * Build a minimal single-clip EDL for isolated rendering.
- * The clip is placed at timelineStart=0 with sourceIn clamped to >= 0.
- * @param {any} clip
- * @param {any} track
- * @param {any} project
- * @param {number} fps
- * @returns {any}
- */
-function singleClipEdl(clip, track, project, fps) {
-  const duration = clip.timelineEnd - clip.timelineStart;
-  const sourceIn = Math.max(0, clip.sourceIn || 0);
-  const isolated = {
-    ...clip,
-    timelineStart: 0,
-    timelineEnd: duration,
-    sourceIn,
-    sourceOut: sourceIn + duration,
-  };
-  return {
-    fps,
-    resolution: project.resolution || '1920x1080',
-    tracks: [{ ...track, clips: [isolated] }],
-    compositions: project.compositions || [],
-  };
-}
-
-/**
- * Render one clip in isolation at `time` (in the clip's own timeline),
- * write AVIF to the entity cache, and return the file path.
- * Returns a cached path immediately on a hit.
+ * Render one clip in isolation at `time`, write AVIF to the entity cache.
+ * For composition clips, `time` is absolute timeline seconds and
+ * `adaptationEdl` must be supplied so beat-swap slot selection works.
+ * For all other clips, `time` is clip-local seconds (0 = clip start).
  * @param {string} projectFolder
  * @param {any} clip
  * @param {any} track
  * @param {any} project
- * @param {number} time - Seconds within the clip (0 = clip start)
+ * @param {number} time
  * @param {number} width
  * @param {number} height
+ * @param {any} [adaptationEdl] - Required for composition clips
  * @returns {Promise<string>} Absolute path to the AVIF file
  */
-export async function renderEntityFrame(projectFolder, clip, track, project, time, width, height) {
+export async function renderEntityFrame(
+  projectFolder,
+  clip,
+  track,
+  project,
+  time,
+  width,
+  height,
+  adaptationEdl,
+) {
   const cacheDir = await openEntityCache(projectFolder);
   const h = entityHash(clip);
   const fileName = `${clip.clipId}_${h}_${Math.round(time * 1000)}_${width}x${height}.avif`;
@@ -92,7 +79,11 @@ export async function renderEntityFrame(projectFolder, clip, track, project, tim
   if (existsSync(filePath)) return filePath;
 
   const fps = project.fps || 30;
-  const edl = singleClipEdl(clip, track, project, fps);
+  const isComp = !!clip.composition?.compositionId;
+  const edl =
+    isComp && adaptationEdl
+      ? soloTrackEdl(clip, track, adaptationEdl)
+      : singleClipEdl(clip, track, project, fps);
 
   const host = createCanvasHost();
   const sources = new Map();
@@ -100,9 +91,7 @@ export async function renderEntityFrame(projectFolder, clip, track, project, tim
     const sidecar = readSidecar(clip.sourceFile);
     if (sidecar) sources.set(clip.sourceFile, describeSource(sidecar));
   }
-  if (clip.composition?.compositionId) {
-    collectCompSources(project, clip.composition.compositionId, sources);
-  }
+  if (isComp) collectCompSources(project, clip.composition.compositionId, sources);
 
   const decoders = createSequentialDecoderPool();
   try {
@@ -121,12 +110,10 @@ export async function renderEntityFrame(projectFolder, clip, track, project, tim
         }
       }),
     );
-
     const stillPaths = [];
     collectStills(edl, time, host.env, stillPaths);
     if (stillPaths.length) await host.load(stillPaths);
-
-    const canvas = renderFrame(edl, time, { width, height, env: host.env });
+    const canvas = renderFrame(edl, time, { width, height, env: host.env, opaque: false });
     const avif = canvas.toBuffer('image/avif');
     await writeFile(filePath, avif);
   } finally {

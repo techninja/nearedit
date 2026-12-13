@@ -58,10 +58,18 @@ export function drawEntityStrip(scene, clip, box, projectId, adaptationId) {
   const firstTile = Math.floor((left - origin) / tileWidth);
   const clipDur = clip.timelineEnd - clip.timelineStart;
   const fps = scene.doc.fps || 30;
+  const isComp = !!clip.composition?.compositionId;
   for (let i = firstTile; origin + i * tileWidth < right; i++) {
     const tileX = origin + i * tileWidth;
-    const sourceTime = Math.max(0, clip.sourceIn || 0) + (tileX + tileWidth / 2 - box.x0) / vp.pps;
-    const t = Math.max(0, Math.min(sourceTime, clipDur - 1 / fps));
+    const offsetSecs = (tileX + tileWidth / 2 - box.x0) / vp.pps;
+    // Composition clips need absolute timeline time for beat-swap slot resolution.
+    // All other clips use clip-local time (0 = clip start).
+    const t = isComp
+      ? Math.max(
+          clip.timelineStart,
+          Math.min(clip.timelineStart + offsetSecs, clip.timelineEnd - 1 / fps),
+        )
+      : Math.max(0, Math.min(Math.max(0, clip.sourceIn || 0) + offsetSecs, clipDur - 1 / fps));
     const w = Math.round(tileWidth);
     const h = Math.round(stripH);
     const frame = getEntityFrame(clip.clipId, projectId, adaptationId, t, w, h);
