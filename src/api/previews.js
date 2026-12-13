@@ -15,6 +15,9 @@ import { readCompositionEdl } from './projects/compositions.js';
 import { FRAME_LIMITS, frameEtag, frameJpeg } from './previews/frame.js';
 import { THUMB_LIMITS, filmstrip } from './previews/thumbnail.js';
 import { requestWaveform } from './previews/waveform.js';
+import { renderEntityFrame } from './previews/entity.js';
+import { findClip } from '#utils/edl/query.js';
+import { findAdaptation } from './projects/adaptations.js';
 
 export const previewsRouter = Router();
 
@@ -71,6 +74,28 @@ previewsRouter.get('/previews/composition-thumbnail', async (req, res, next) => 
     const height = intParam(req.query.height, 64, THUMB_LIMITS.height[0], THUMB_LIMITS.height[1]);
     const file = await filmstrip(firstClip.sourceFile, stat, { cols, height });
     sendFile(res, file, { type: 'image/jpeg' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * GET /api/previews/entity?projectId=&clipId=&time=&w=160&h=90
+ * Render one clip in isolation at thumbnail resolution. Returns AVIF.
+ * Writes to <project>/.cache/entities/ and serves from cache on repeat.
+ */
+previewsRouter.get('/previews/entity', async (req, res, next) => {
+  try {
+    const { project, dir } = requireProject(String(req.query.projectId || ''));
+    const clipId = String(req.query.clipId || '');
+    const time = numberParam(req.query.time, 0, 0, Number.MAX_SAFE_INTEGER);
+    const w = intParam(req.query.w, 160, 16, 960);
+    const h = intParam(req.query.h, 90, 16, 540);
+    const adaptation = findAdaptation(project, String(req.query.adaptationId || ''));
+    const found = findClip(adaptation.edl, clipId);
+    if (!found) return res.status(404).json({ error: 'Clip not found' });
+    const file = await renderEntityFrame(dir, found.clip, found.track, project, time, w, h);
+    sendFile(res, file, { type: 'image/avif' });
   } catch (err) {
     next(err);
   }
