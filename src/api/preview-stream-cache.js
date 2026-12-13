@@ -16,23 +16,20 @@
  * @module api/preview-stream-cache
  */
 
-import { open, writeFile, readFile, mkdir, stat } from 'node:fs/promises';
+import { open, writeFile, readFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { getConfig } from './lib/config.js';
+import { openPreviewCache } from './lib/projectCache.js';
 import { frameHash, buildFrameVersionFn, cachedRanges } from './preview-stream-versions.js';
 
 export { frameHash, buildFrameVersionFn };
 
 const CACHE_VERSION = 1;
 
-/** @param {string} adaptationId @returns {{ binPath: string, idxPath: string }} */
-function cachePaths(adaptationId) {
+/** @param {string} dir @param {string} adaptationId @returns {{ binPath: string, idxPath: string }} */
+function cachePaths(dir, adaptationId) {
   const safe = adaptationId.replace(/[^a-zA-Z0-9_-]/g, '_');
-  return {
-    binPath: join(getConfig().previewsDir, `${safe}.bin`),
-    idxPath: join(getConfig().previewsDir, `${safe}.idx`),
-  };
+  return { binPath: join(dir, `${safe}.bin`), idxPath: join(dir, `${safe}.idx`) };
 }
 
 /**
@@ -48,15 +45,16 @@ function cachePaths(adaptationId) {
 
 /**
  * Open (or create) the frame cache for one adaptation.
+ * @param {string} projectFolder
  * @param {string} adaptationId
  * @param {number} fps
  * @param {number} width
  * @param {number} height
  * @returns {Promise<FrameCache>}
  */
-export async function openCache(adaptationId, fps, width, height) {
-  await mkdir(getConfig().previewsDir, { recursive: true });
-  const { binPath, idxPath } = cachePaths(adaptationId);
+export async function openCache(projectFolder, adaptationId, fps, width, height) {
+  const dir = await openPreviewCache(projectFolder, adaptationId);
+  const { binPath, idxPath } = cachePaths(dir, adaptationId);
 
   /** @type {{ v: number, fps: number, width: number, height: number, frames: Record<string, [number, number]> }} */
   let index = { v: CACHE_VERSION, fps, width, height, frames: {} };

@@ -64,7 +64,7 @@ editorially correct and fast. `normal` blending is identical.
 <project-folder>/
   .cache/
     entities/
-      <clipId>_<contentHash>.jxl   ← per-entity thumbnail strip
+      <clipId>_<contentHash>.avif   ← per-entity thumbnail strip
     previews/
       <adaptationId>.bin            ← composited frame cache (derived)
       <adaptationId>.idx
@@ -82,22 +82,24 @@ not in `data/` beside the server code. This means:
 The existing `data/previews/` cache is migrated to this location on
 first open of a project that has one.
 
-## File format: JPEG XL
+## File format: AVIF
 
-JPEG XL (`.jxl`) is the format for entity cache files.
+AVIF (`.avif`) is the format for entity cache files.
 
 - **Transparency.** Alpha channel support is first-class, unlike JPEG.
   Entity frames need transparency for correct stacking.
-- **Compression.** Lossless JXL is ~35% smaller than lossless WebP for
-  photographic content; lossy JXL at quality 80 is comparable to WebP
-  at quality 85 with better detail retention.
-- **Browser support.** Supported in Chromium since 2023, Firefox since
-  2024, Safari since 2024. As of December 2026 it is universally
-  available in evergreen browsers. The server uses `@napi-rs/canvas`
-  which exposes `canvas.toBuffer('image/jxl')` via the underlying Skia.
-- **Future path.** JPEG XL's lossless mode is a candidate for the
-  composited preview cache too, replacing the current JPEG-in-binary
-  format.
+- **Compression.** Lossy AVIF at quality 80 beats WebP at equivalent
+  quality with better detail retention; lossless AVIF is competitive
+  with lossless WebP for photographic content.
+- **Support.** `@napi-rs/canvas` 1.2.1 (the pinned version) encodes
+  AVIF via `canvas.toBuffer('image/avif')` — confirmed working. No
+  additional dependency needed.
+- **Browser support.** Supported in all evergreen browsers since 2023.
+  Hardware decode is available on every 2026 device.
+
+JPEG XL was the original choice but `@napi-rs/canvas` 1.2.1 does not
+expose `image/jxl` — it supports JPEG, PNG, WebP and AVIF only. AVIF
+is the right call: smaller than WebP, alpha support, zero extra deps.
 
 The composited preview cache (`.bin`/`.idx`) continues to use JPEG for
 now — it is a derived artifact and can be regenerated; format migration
@@ -210,13 +212,12 @@ preview stream speedup comes with step 5.
 
 ## Known open questions
 
-- `@napi-rs/canvas` JXL encode/decode support: verify `toBuffer('image/jxl')`
-  is available in the version pinned in `package.json`. If not, WebP with
-  alpha is the fallback until the canvas library is updated.
+- `@napi-rs/canvas` AVIF encode confirmed working via `toBuffer('image/avif')`
+  in version 1.2.1. JXL is not available in this version.
 - Single-clip EDL for entity render: a clip with `sourceIn < 0` (like the
   beat-swap clip in the test project) needs the same `Math.max(0, ...)` clamp
   that `drawSource` applies. Document this in the entity render path.
 - Composited preview cache migration: decide whether to keep `.bin`/`.idx`
-  format or move to a flat directory of JXL files (simpler, easier to
-  inspect, no custom index). The flat directory is preferred if JXL encode
+  format or move to a flat directory of AVIF files (simpler, easier to
+  inspect, no custom index). The flat directory is preferred if AVIF encode
   is fast enough (target < 5 ms per frame at 960×540).

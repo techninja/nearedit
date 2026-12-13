@@ -44,7 +44,7 @@ export function collectProbes(tracks, probes) {
  */
 export async function openSession(ws, message, startFillFromFrame, sendCacheState) {
   const { projectId, adaptationId, width = 960, height = 540 } = message;
-  const { project } = requireProject(projectId);
+  const { project, dir: projectFolder } = requireProject(projectId);
   const adaptation = findAdaptation(project, adaptationId);
   const edl = adaptation.edl;
 
@@ -118,7 +118,7 @@ export async function openSession(ws, message, startFillFromFrame, sendCacheStat
     `[preview-stream] preview_open adaptation=${adaptationId} updatedAt=${updatedAt} totalFrames=${totalFrames}`,
   );
 
-  openCache(adaptationId, fps, width, height)
+  openCache(projectFolder, adaptationId, fps, width, height)
     .then((cache) => {
       session.cache = cache;
       sendCacheState(ws, session);
