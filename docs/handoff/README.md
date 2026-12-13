@@ -16,7 +16,131 @@ in the repository, and this folder is the way in.
 The work is on the branch `claude/nle-buildout`. No pull request was
 opened: that is the owner's call.
 
-## Session notes — Beat-swap black frame fix + Brief 13 (December 2026)
+## Session notes — Brief 13 implementation + alpha render pipeline (December 2026)
+
+### What was built
+
+- **Brief 13 steps 1–4 complete** — per-entity render cache fully wired:
+  - Step 1: `src/api/lib/projectCache.js` — `.cache/previews/` and
+    `.cache/entities/` inside the project folder; migrates legacy
+    `data/previews/` on first open.
+  - Step 2: `GET /api/previews/entity` endpoint — renders one clip in
+    isolation (transparent background, `opaque: false`), writes AVIF to
+    `.cache/entities/`, content-addressed cache key.
+  - Step 3: `src/utils/timeline/entityThumbCache.js` — browser-side LRU
+    cache; fetches AVIF, decodes to `ImageBitmap`, 400-frame cap.
+  - Step 4: `clipBody.js` — generator, composition and title clips now
+    show entity filmstrips; fall back to colour swatch while loading.
+    `stageLoop.js` subscribes to `onEntityFrameLoaded` for redraws.
+
+- **Entity render isolation fixes** — several rounds of fixes:
+  - `renderFrame` gains `opaque` option; entity renders pass `opaque: false`
+    so background is transparent (not black).
+  - `entityEdl.js`: `singleClipEdl` for non-composition clips;
+    `soloTrackEdl` for composition clips — keeps audio tracks (beat
+    detection) but strips other video tracks so layers above don't bleed in.
+  - Beat-swap clips use full adaptation EDL + absolute timeline time so
+    `beatSwapSlotAt` resolves the correct slot at each tile position.
+    `timelineStart` included in entity hash so moving a beat-swap clip
+    invalidates its cached frames.
+  - `entitySources.js` → `entityEdl.js`: `collectCompSources` walks
+    beat-swap pool slots to populate the sources map for footage decode.
+  - `clipEntity.js`: `PAD_TOP=4` so clip colour band stays visible;
+    checkerboard background for transparent frames; composition clips
+    send absolute timeline time to `getEntityFrame`.
+
+- **Preview stream invalidation on doc changes** — `previewSurface.js`
+  subscribes to `onDocChange`; any non-transient, non-load change calls
+  `doInvalidate()` (clears cache state, sends `preview_invalidate`,
+  re-seeks current frame). Replaces the composition-params-only path.
+
+- **Server EDL reload on invalidate** — `preview_invalidate` handler in
+  `preview-stream.js` now calls `requireProject` + `findAdaptation` to
+  re-read the EDL from disk, so text edits and generator param changes
+  are picked up by the render path immediately. Also updates
+  `session.project` for fresh composition data.
+
+- **Alpha render pipeline** — three transparent output formats confirmed
+  working in FFmpeg 6.1:
+  - `alpha-webm`: VP9 + WebM, `yuva420p`, ~8KB/2s 1080p, browser-native
+  - `alpha-prores`: ProRes 4444 + MOV, `yuva444p10le`, ~2MB/2s, NLE handoff
+  - `alpha-ffv1`: FFV1 + MKV, `yuva420p`, ~140KB/2s, lossless archive
+  - `alphaPresets.js`: codec/container args, `listAlphaPresets()`
+  - `presets.js`: `alphaFormat` field on `RenderPreset`; alpha presets
+    included in `getPreset`/`listPresets`
+  - `encodeArgs.js`: `rgba` pipe input + alpha codec when `alphaFormat` set
+  - `videoGraph.js`: `format=yuva420p` output when alpha
+  - `plan.js` + `mux.js`: alpha container/codec in final output
+  - `route.js`: `null`/`''` background → `'transparent'` reason, forces
+    canvas path
+  - `drawFrame.js`: skips background fill when `edl.background` is
+    null/empty/transparent
+  - `savedDocument.js`: persists `background: null` (transparent intent)
+  - `segment.js` + `still.js`: pass `opaque=false` to `drawFrame` when
+    background is transparent
+
+### Files changed
+
+- `src/api/lib/projectCache.js` — new: `openPreviewCache`, `openEntityCache`
+- `src/api/preview-stream-cache.js` — `openCache` takes `projectFolder`
+- `src/api/preview-stream-session.js` — passes `dir` to `openCache`
+- `src/api/previews/entity.js` — entity render, `entityHash`, `renderEntityFrame`
+- `src/api/previews/entityEdl.js` — `singleClipEdl`, `soloTrackEdl`, `collectCompSources`
+- `src/api/previews.js` — `GET /api/previews/entity` route
+- `src/api/preview-stream.js` — EDL reload on `preview_invalidate`; `findAdaptation` import
+- `src/api/compose/renderFrame.js` — `opaque` option
+- `src/api/render/alphaPresets.js` — new: alpha codec/container args + presets
+- `src/api/render/presets.js` — `alphaFormat` typedef; imports `listAlphaPresets`
+- `src/api/render/encodeArgs.js` — alpha pipe/codec/container
+- `src/api/render/videoGraph.js` — `yuva420p` output format when alpha
+- `src/api/render/plan.js` + `mux.js` — alpha container in output args
+- `src/api/render/route.js` — `'transparent'` reason for null background
+- `src/utils/compose/drawFrame.js` — skip fill when background null/transparent
+- `src/utils/edl/savedDocument.js` — `background: null` persists
+- `src/api/render/canvas/segment.js` + `still.js` — `opaque=false` when transparent
+- `src/utils/timeline/entityThumbCache.js` — new: browser entity frame LRU cache
+- `src/utils/timeline/draw/clipEntity.js` — new: `drawEntityStrip`
+- `src/utils/timeline/draw/clipContent.js` — re-exports `drawEntityStrip`
+- `src/utils/timeline/draw/clipBody.js` — entity strip for generator/composition/title
+- `src/utils/timeline/stageLoop.js` — `onEntityFrameLoaded` subscription
+- `src/utils/playback/previewSurface.js` — `onDocChange` invalidation + re-seek
+
+### Known remaining issues
+
+- **Brief 13 step 5 not done** — `renderOneFrame` fast path (composite
+  from entity cache when all clips warm, skip FFmpeg). The invalidation
+  granularity is already correct; the speed benefit for 4K-under-text
+  scenarios comes with step 5.
+- **Entity cache not invalidated on text edit** — `entityHash` includes
+  `clip.text` but the browser cache key uses `clip.clipId` + time + size.
+  After a text edit the old AVIF is still on disk under the old hash;
+  the new request uses a new hash and renders fresh. Old files accumulate
+  until the user clears `.cache/entities/`. No eviction yet.
+- **Alpha render UI not wired** — `edl.background` has no picker in the
+  inspector; alpha presets appear in `listPresets()` but the export
+  dialog doesn't show them yet. Set `background: null` in the EDL JSON
+  and pick `alpha-webm`/`alpha-prores`/`alpha-ffv1` as the preset to use.
+- **Render preset storage not built** — user-saved presets
+  (`~/.local/share/nearedit/render-presets.json`) agreed but not
+  implemented.
+- **Pre-existing test failures** — `pipeline.test.js` dissolve,
+  `beatSwitcher.test.js` audioFile field, `themes/routes.test.js`.
+- **`npm test`** — not run this session; spec checks 11/11 throughout.
+
+### What to do next session
+
+1. **Alpha render UI** — `edl.background` colour picker + transparent
+   toggle in the document inspector; export dialog shows alpha presets
+   and warns on mismatch
+2. **Render preset storage** — `~/.local/share/nearedit/render-presets.json`;
+   user can save/load/delete presets; export dialog reads them
+3. **Brief 13 step 5** — `renderOneFrame` fast path: composite from
+   entity cache when all clips warm, fall back to full render on miss
+4. **Fix pre-existing test failures** and run `npm test`
+5. **Brief 4 (HDR/4K)** — proxy generation; `.cache/` folder from
+   Brief 13 is the right home
+
+---
 
 ### What was built — beat-swap fix + Brief 13
 
@@ -698,7 +822,7 @@ back.
 | 4 | [HDR and 4K](./briefs/04-hdr-and-4k.md) | One definition of how HDR becomes the SDR picture, in every decode; then renditions so the preview can play what phones film. Step 1 (filmstrip memory) is done |
 | 1 | [Credits roll](./briefs/01-credits-roll.md) | Names from a spreadsheet — pasted, a CSV, or a published sheet — with a proof sheet so a typo cannot ship unseen |
 | 2 | [Filler words](./briefs/02-filler-words.md) | Find the ums and the dead air in the transcript, take them out in one step |
-| 3 | [Export formats, chapters](./briefs/03-export-formats.md) | WebM, ProRes, HEVC, sound only; chapters from markers |
+| 3 | [Export formats, chapters](./briefs/03-export-formats.md) | WebM, ProRes, HEVC, sound only; chapters from markers. **Alpha pipeline done** (VP9/WebM, ProRes 4444, FFV1); UI and preset storage remaining |
 | 5 | [Tracking and censor](./briefs/05-tracking-censor.md) | Follow something through a clip as ordinary keyframes; cover what is inside a shape |
 | 6 | [Recording](./briefs/06-recording.md) | Voiceover to the picture, camera, screen — from the browser into the project |
 | 7 | [Speed](./briefs/07-speed.md) | Slow, fast, freeze, reverse — after one mapping replaces the assumption that a clip plays at 1× |
@@ -707,7 +831,7 @@ back.
 | 10 | [Smaller items](./briefs/10-smaller-items.md) | By area |
 | 11 | [CSS source of truth](./briefs/11-css-source-of-truth.md) | Parse theme CSS on the server; delete the parallel JS colour objects |
 | 12 | [Preview stream](./briefs/12-preview-stream.md) | ~~Server renders frames → streams over WebSocket → browser paints; eliminates the browser compositor~~ **Done.** Proxy generation for 4K AV1 remaining |
-| 13 | [Per-entity render cache](./briefs/13-entity-cache.md) | One cache, two consumers: per-clip JXL frames in `.cache/` beside the project serve timeline filmstrips and accelerate the composited preview stream |
+| 13 | [Per-entity render cache](./briefs/13-entity-cache.md) | **Steps 1–4 done**: `.cache/` folder, entity endpoint, browser cache, timeline filmstrips for all clip types. Step 5 (renderOneFrame fast path) remaining |
 
 A brief is a starting point, not a specification: the method that worked
 ([METHOD.md](./METHOD.md)) writes the feature's document in
