@@ -94,7 +94,7 @@ export function drawClip(frame, track, index, lane) {
       const adapt = currentAdaptation();
       if (!adapt || !drawEntityStrip(scene, clip, box, adapt.projectId, adapt.adaptationId))
         drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);
-    } else if (kind === 'composition') {
+    } else if (kind === 'composition' || kind === 'title') {
       const adapt = currentAdaptation();
       if (!adapt || !drawEntityStrip(scene, clip, box, adapt.projectId, adapt.adaptationId))
         drawGeneratorSwatch(scene, clip, box, y + LABEL_H + 1);

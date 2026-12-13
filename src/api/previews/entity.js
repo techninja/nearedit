@@ -19,6 +19,7 @@ import { openEntityCache } from '../lib/projectCache.js';
 import { hash } from '../lib/fileCache.js';
 import { describeSource } from '../render/sources.js';
 import { readSidecar } from '../lib/sidecar.js';
+import { collectCompSources } from './entitySources.js';
 
 /**
  * Content hash for a clip's entity cache entry.
@@ -38,6 +39,7 @@ export function entityHash(clip) {
     JSON.stringify(clip.effects || []),
     JSON.stringify(clip.generator || null),
     JSON.stringify(clip.composition || null),
+    JSON.stringify(clip.text || null),
   ];
   return hash(parts.join('|'), 20);
 }
@@ -97,6 +99,9 @@ export async function renderEntityFrame(projectFolder, clip, track, project, tim
   if (clip.sourceFile) {
     const sidecar = readSidecar(clip.sourceFile);
     if (sidecar) sources.set(clip.sourceFile, describeSource(sidecar));
+  }
+  if (clip.composition?.compositionId) {
+    collectCompSources(project, clip.composition.compositionId, sources);
   }
 
   const decoders = createSequentialDecoderPool();

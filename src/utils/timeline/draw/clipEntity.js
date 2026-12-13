@@ -1,5 +1,5 @@
 /**
- * Entity filmstrip for generator and composition clips.
+ * Entity filmstrip for generator, composition and title clips.
  * Tiles one entity frame per tileWidth pixels across the clip body,
  * fetching frames from the entity cache via entityThumbCache.
  * @module utils/timeline/draw/clipEntity
@@ -9,6 +9,24 @@ import { getEntityFrame } from '#utils/timeline/entityThumbCache.js';
 
 /** @typedef {import('./scene.js').Scene} Scene */
 /** @typedef {{ x0: number, x1: number, y: number, height: number }} Box */
+
+/** Top padding so the clip colour band stays visible above the strip. */
+const PAD_TOP = 4;
+
+/** Checkerboard so transparent frames don't look black. */
+function checkerPattern(ctx) {
+  const s = 6;
+  const pat = document.createElement('canvas');
+  pat.width = s * 2;
+  pat.height = s * 2;
+  const pc = pat.getContext('2d');
+  pc.fillStyle = '#555';
+  pc.fillRect(0, 0, s * 2, s * 2);
+  pc.fillStyle = '#444';
+  pc.fillRect(0, 0, s, s);
+  pc.fillRect(s, s, s, s);
+  return ctx.createPattern(pat, 'repeat');
+}
 
 /**
  * Draw entity frames tiled across a clip's body.
@@ -22,14 +40,19 @@ import { getEntityFrame } from '#utils/timeline/entityThumbCache.js';
  */
 export function drawEntityStrip(scene, clip, box, projectId, adaptationId) {
   const { ctx, vp } = scene;
-  const tileWidth = Math.max(8, box.height * (16 / 9));
+  const stripY = box.y + PAD_TOP;
+  const stripH = box.height - PAD_TOP;
+  if (stripH < 4) return false;
+  const tileWidth = Math.max(8, stripH * (16 / 9));
   const left = Math.max(box.x0, 0);
   const right = Math.min(box.x1, vp.width);
   if (right <= left) return false;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(left, box.y, right - left, box.height);
+  ctx.rect(left, stripY, right - left, stripH);
   ctx.clip();
+  ctx.fillStyle = checkerPattern(ctx);
+  ctx.fillRect(left, stripY, right - left, stripH);
   let drew = false;
   const origin = box.x0;
   const firstTile = Math.floor((left - origin) / tileWidth);
@@ -40,10 +63,10 @@ export function drawEntityStrip(scene, clip, box, projectId, adaptationId) {
     const sourceTime = Math.max(0, clip.sourceIn || 0) + (tileX + tileWidth / 2 - box.x0) / vp.pps;
     const t = Math.max(0, Math.min(sourceTime, clipDur - 1 / fps));
     const w = Math.round(tileWidth);
-    const h = Math.round(box.height);
+    const h = Math.round(stripH);
     const frame = getEntityFrame(clip.clipId, projectId, adaptationId, t, w, h);
     if (frame.state === 'ready' && frame.bitmap) {
-      ctx.drawImage(frame.bitmap, tileX, box.y, tileWidth + 0.5, box.height);
+      ctx.drawImage(frame.bitmap, tileX, stripY, tileWidth + 0.5, stripH);
       drew = true;
     }
   }
