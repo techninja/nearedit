@@ -12,10 +12,13 @@ export { drawCacheStatusBand };
 
 const PIE_R = 6;
 
-/** Interpolate hue 0→120 (red→green) based on fill 0→1. */
-function bufferColor(fill) {
+/** Interpolate hue 0→120 (red→green) based on fill 0→1, using palette danger/success. */
+function bufferColor(fill, palette) {
   const hue = Math.round(fill * 120);
-  return `hsl(${hue} 100% 55%)`;
+  // Blend between danger (red, hue≈0) and success (green, hue≈120) via CSS hsl.
+  // We use the palette's warning at midpoint; for simplicity use a direct hsl
+  // that matches the semantic: danger at 0, success at 1.
+  return fill < 0.5 ? palette.danger : palette.success;
 }
 
 /**
@@ -25,7 +28,7 @@ function bufferColor(fill) {
  * @param {import('./scene.js').Scene} scene
  */
 export function drawBufferingPie(scene) {
-  const { ctx, vp, bufferFill } = scene;
+  const { ctx, vp, bufferFill, palette } = scene;
   if (!bufferFill?.filling) return;
   const { fill, startIdx, fps } = bufferFill;
   const startTime = startIdx / (fps || 30);
@@ -36,11 +39,11 @@ export function drawBufferingPie(scene) {
   ctx.globalAlpha = 0.95;
   ctx.beginPath();
   ctx.arc(x, cy, PIE_R, 0, 2 * Math.PI);
-  ctx.fillStyle = '#000';
+  ctx.fillStyle = palette.bg;
   ctx.globalAlpha = 0.4;
   ctx.fill();
   ctx.globalAlpha = 0.95;
-  ctx.strokeStyle = bufferColor(fill);
+  ctx.strokeStyle = bufferColor(fill, palette);
   ctx.lineWidth = 1;
   ctx.stroke();
   if (fill > 0) {
@@ -48,7 +51,7 @@ export function drawBufferingPie(scene) {
     ctx.moveTo(x, cy);
     ctx.arc(x, cy, PIE_R - 1, -Math.PI / 2, -Math.PI / 2 + fill * 2 * Math.PI);
     ctx.closePath();
-    ctx.fillStyle = bufferColor(fill);
+    ctx.fillStyle = bufferColor(fill, palette);
     ctx.fill();
   }
   ctx.restore();

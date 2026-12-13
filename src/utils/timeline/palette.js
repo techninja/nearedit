@@ -40,6 +40,9 @@ export const TOKENS = {
   text: '--color-text',
   muted: '--color-text-muted',
   primary: '--color-primary',
+  danger: '--color-danger',
+  success: '--color-success',
+  info: '--color-info',
   sans: '--font-sans',
   mono: '--font-mono',
 };

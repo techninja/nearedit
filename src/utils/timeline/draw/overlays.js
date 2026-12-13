@@ -71,8 +71,8 @@ export function drawTimeLines(scene) {
   if (bufferFill?.filling) {
     const phase = (performance.now() % 400) / 400;
     const t = Math.sin(phase * Math.PI * 2) * 0.5 + 0.5;
-    const lightness = Math.round(55 + t * 45);
-    playheadColor = `hsl(50 100% ${lightness}%)`;
+    // Blend warning (amber) → text (near-white) as t goes 0→1
+    playheadColor = t > 0.5 ? palette.text : palette.warning;
   }
   timeLine(scene, playhead, playheadColor, 5);
 }

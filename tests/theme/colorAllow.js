@@ -31,6 +31,7 @@ const THEME = [
 const PICTURE = [
   { path: 'src/styles/picture.css', why: 'frames and marks on a picture: the same in every theme' },
   { path: 'src/utils/compose/', why: 'the compositor: it paints the picture' },
+  { path: 'src/utils/compositions/', why: 'beat-swap flash/dip: colours written into a generator clip EDL' },
   { path: 'src/utils/captions/', why: 'caption styles: colours of the picture' },
   {
     path: 'src/utils/brand/',

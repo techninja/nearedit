@@ -14,15 +14,15 @@ import { getEntityFrame } from '#utils/timeline/entityThumbCache.js';
 const PAD_TOP = 4;
 
 /** Checkerboard so transparent frames don't look black. */
-function checkerPattern(ctx) {
+function checkerPattern(ctx, palette) {
   const s = 6;
   const pat = document.createElement('canvas');
   pat.width = s * 2;
   pat.height = s * 2;
   const pc = pat.getContext('2d');
-  pc.fillStyle = '#555';
+  pc.fillStyle = palette.grid;
   pc.fillRect(0, 0, s * 2, s * 2);
-  pc.fillStyle = '#444';
+  pc.fillStyle = palette.bg;
   pc.fillRect(0, 0, s, s);
   pc.fillRect(s, s, s, s);
   return ctx.createPattern(pat, 'repeat');
@@ -39,7 +39,7 @@ function checkerPattern(ctx) {
  * @returns {boolean}
  */
 export function drawEntityStrip(scene, clip, box, projectId, adaptationId) {
-  const { ctx, vp } = scene;
+  const { ctx, vp, palette } = scene;
   const stripY = box.y + PAD_TOP;
   const stripH = box.height - PAD_TOP;
   if (stripH < 4) return false;
@@ -51,7 +51,7 @@ export function drawEntityStrip(scene, clip, box, projectId, adaptationId) {
   ctx.beginPath();
   ctx.rect(left, stripY, right - left, stripH);
   ctx.clip();
-  ctx.fillStyle = checkerPattern(ctx);
+  ctx.fillStyle = checkerPattern(ctx, palette);
   ctx.fillRect(left, stripY, right - left, stripH);
   let drew = false;
   const origin = box.x0;

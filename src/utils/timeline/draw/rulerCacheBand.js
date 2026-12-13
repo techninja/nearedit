@@ -21,7 +21,7 @@ import { timeToX } from '#utils/timeline/viewport.js';
  * @param {Scene} scene
  */
 export function drawCacheStatusBand(scene) {
-  const { ctx, vp, cacheState, bufferFill, doc } = scene;
+  const { ctx, vp, cacheState, bufferFill, doc, palette } = scene;
   if (!cacheState?.totalFrames) return;
   const fps = doc?.fps || 30;
   const totalTime = cacheState.totalFrames / fps;
@@ -71,22 +71,22 @@ export function drawCacheStatusBand(scene) {
     }
     let color, alpha;
     if (inRanges(invalidRanges, frame)) {
-      color = '#f87171';
+      color = palette.danger;
       alpha = 0.5;
     } else if (buffered?.has(frame)) {
-      color = '#4ade80';
+      color = palette.success;
       alpha = 0.9;
     } else if (inRanges(cachedRanges, frame)) {
-      color = '#22c55e';
+      color = palette.region;
       alpha = 0.55;
     } else if (rendering?.has(frame)) {
-      color = '#fbbf24';
+      color = palette.warning;
       alpha = 0.85;
     } else if (frame <= requestedHWM && frame >= (bufferFill?.startIdx ?? 0)) {
-      color = '#bfdbfe';
+      color = palette.info;
       alpha = 0.6;
     } else if (isFilling) {
-      color = '#2dd4bf';
+      color = palette.snap;
       alpha = 0.2;
     } else {
       flush(px);
@@ -105,7 +105,7 @@ export function drawCacheStatusBand(scene) {
     const px = Math.round(timeToX(vp, bufferFill.startIdx / (bufferFill.fps || 30)));
     if (px >= 0 && px <= vp.width) {
       ctx.globalAlpha = pulse;
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = palette.text;
       ctx.fillRect(Math.max(0, px - 1), y, 3, h);
     }
   }
