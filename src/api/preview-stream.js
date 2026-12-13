@@ -7,6 +7,7 @@
  */
 
 import { requireProject } from './projects/store.js';
+import { findAdaptation } from './projects/adaptations.js';
 import { buildFrameVersionFn } from './preview-stream-cache.js';
 import { stopFill } from './preview-stream-fill.js';
 import { openSession } from './preview-stream-session.js';
@@ -88,17 +89,25 @@ export async function handlePreviewMessage(ws, message) {
       if (!session) return;
       try {
         const { project } = requireProject(message.projectId ?? session.edl._projectId ?? '');
+        const adaptationId = session.edl._adaptationId ?? '';
+        const adaptation = findAdaptation(project, adaptationId);
+        // Re-read the EDL from disk so text edits, generator changes etc. are picked up.
+        const freshEdl = adaptation.edl;
+        freshEdl._adaptationId = adaptationId;
+        freshEdl._projectId = session.edl._projectId;
+        session.edl = freshEdl;
+        session.project = project;
         const compositionVersions = new Map(
           (project.compositions || []).map((c) => [c.id, c.updatedAt || '']),
         );
-        const fps = session.edl.fps || 30;
+        const fps = freshEdl.fps || 30;
         session.frameVersionFn = buildFrameVersionFn(
           session.updatedAt,
           fps,
-          session.edl.tracks || [],
+          freshEdl.tracks || [],
           compositionVersions,
         );
-        console.log(`[preview-stream] preview_invalidate: rebuilt frameVersionFn`);
+        console.log(`[preview-stream] preview_invalidate: reloaded EDL + rebuilt frameVersionFn`);
         sendCacheState(ws, session);
         startFillFromFrame(session, ws, 0);
       } catch (err) {

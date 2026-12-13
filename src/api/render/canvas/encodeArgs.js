@@ -10,6 +10,7 @@
 import { GLOBAL_ARGS } from '../context.js';
 import { filter } from '../expr.js';
 import { SEGMENT_ARGS, videoArgs } from '../presets.js';
+import { alphaVideoArgs, alphaVfChain, alphaContainerArgs } from '../alphaPresets.js';
 
 /**
  * @param {Object} how
@@ -24,11 +25,26 @@ import { SEGMENT_ARGS, videoArgs } from '../presets.js';
  * @returns {string[]} Reads `width × height × 4` bytes per frame from stdin
  */
 export function encodeArgs({ width, height, timing, preset, output }, lossless = false) {
-  // The canvas is opaque once the background is filled: the fourth byte is padding.
+  const alphaFormat = preset.alphaFormat || null;
+  const pixFmt = alphaFormat ? 'rgba' : 'rgb0';
   const input = [
-    ...['-f', 'rawvideo', '-pix_fmt', 'rgb0', '-video_size', `${width}x${height}`],
+    ...['-f', 'rawvideo', '-pix_fmt', pixFmt, '-video_size', `${width}x${height}`],
     ...['-framerate', timing.fpsText, '-i', 'pipe:0'],
   ];
+  if (alphaFormat) {
+    const vf = alphaVfChain(alphaFormat);
+    const container = alphaContainerArgs(alphaFormat, output).slice(0, -1); // drop output path
+    return [
+      ...GLOBAL_ARGS,
+      ...input,
+      '-vf',
+      vf,
+      ...alphaVideoArgs(alphaFormat, timing),
+      '-an',
+      ...container,
+      output,
+    ];
+  }
   const container = ['-an', ...SEGMENT_ARGS, output];
   if (lossless) {
     const exact = ['-c:v', 'libx264rgb', '-preset', 'ultrafast', '-qp', '0', '-pix_fmt', 'rgb24'];
@@ -43,8 +59,6 @@ export function encodeArgs({ width, height, timing, preset, output }, lossless =
       ...container,
     ];
   }
-  // Without the matrix swscale would write BT.601; without setsar the stream
-  // would lack the 1:1 pixel shape the filter-graph segments declare.
   const toYuv = filter('scale', {
     ...{ out_color_matrix: 'bt709', out_range: 'tv' },
     flags: `${preset.scaleFlags}+full_chroma_inp`,

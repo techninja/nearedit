@@ -12,6 +12,7 @@ import { createContext, GLOBAL_ARGS, PROGRESS_ARGS } from './context.js';
 import { num } from './expr.js';
 import { describePlan } from './plan.js';
 import { audioArgs, CONTAINER_ARGS } from './presets.js';
+import { alphaContainerArgs, alphaExtension } from './alphaPresets.js';
 
 const LIST_NAME = 'segments.ffconcat';
 
@@ -39,6 +40,12 @@ export function buildMuxPlan(edl, options) {
   });
 
   const filterComplex = buildAudioGraph(ctx.tracks, ctx).chains.join(';\n');
+  const alphaFormat = preset.alphaFormat || null;
+  const ext = alphaFormat ? alphaExtension(alphaFormat) : '.mp4';
+  const outPath = options.outputPath || `output${ext}`;
+  const containerArgs = alphaFormat
+    ? alphaContainerArgs(alphaFormat, outPath).slice(0, -1)
+    : CONTAINER_ARGS;
   const args = [
     ...GLOBAL_ARGS,
     ...PROGRESS_ARGS,
@@ -46,8 +53,8 @@ export function buildMuxPlan(edl, options) {
     ...ctx.graphArgs(filterComplex),
     ...['-map', '0:v:0', '-c:v', 'copy'],
     ...['-map', '[aout]', ...audioArgs(preset)],
-    ...CONTAINER_ARGS,
-    options.outputPath || 'output.mp4',
+    ...containerArgs,
+    outPath,
   ];
   return describePlan(ctx, args, filterComplex);
 }

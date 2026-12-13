@@ -11,6 +11,7 @@ import { setBufferState, setCacheState, getCacheState } from '#utils/playback/bu
 import { getView } from '#utils/editor/view.js';
 import { registerPlayGate, waitForAudio } from '#utils/playback/transport.js';
 import { watchPixelRatio, fitCanvas } from '#utils/playback/previewSurfaceSize.js';
+import { onDocChange } from '#utils/editor/session.js';
 
 /**
  * @typedef {ReturnType<typeof createPreviewSurface>} PreviewSurface
@@ -69,14 +70,22 @@ export function createPreviewSurface(canvas, box, ids, streamFactory = openPrevi
     stream.startPlay(from);
   });
 
-  // Invalidate preview cache when composition params change
-  const onCompositionParamsChanged = () => {
-    // Snapshot current cached ranges as invalidated so the ruler shows them
-    // as stale until the server re-renders them.
+  function doInvalidate() {
     const current = getCacheState();
     setCacheState({ ...current, invalidatedRanges: current.ranges, ranges: [] });
     stream.invalidate();
-  };
+    // Re-request the current frame so the preview updates immediately.
+    stream.seek(getView().playheadPosition);
+  }
+
+  // Invalidate preview cache on any real doc change (text edits, clip moves, etc.)
+  const stopDocWatch = onDocChange((_doc, info) => {
+    if (info.transient || info.reason === 'load') return;
+    doInvalidate();
+  });
+
+  // Invalidate on composition param changes (beat-swap, etc.)
+  const onCompositionParamsChanged = () => doInvalidate();
   window.addEventListener('composition-params-changed', onCompositionParamsChanged);
 
   // ── public API (matches what video-preview.js and tests expect) ───────────
@@ -115,6 +124,7 @@ export function createPreviewSurface(canvas, box, ids, streamFactory = openPrevi
       registerPlayGate(null);
       observer.disconnect();
       stopWatching();
+      stopDocWatch();
       window.removeEventListener('composition-params-changed', onCompositionParamsChanged);
       stream.close();
     },

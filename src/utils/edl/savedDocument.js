@@ -46,7 +46,7 @@ function viewOf(source) {
  */
 export function toSavedDocument(edl, view = {}) {
   const { version, fps, resolution, background, tracks, markers, regions } = edl;
-  const saved = { version, fps, resolution, background: background || '#000000', tracks };
+  const saved = { version, fps, resolution, background: background ?? null, tracks };
   // The document's own fonts and its caption style, when it has any.
   const fonts = edl.fonts?.length ? { fonts: edl.fonts } : {};
   const extras = edl.captions ? { ...fonts, captions: edl.captions } : fonts;

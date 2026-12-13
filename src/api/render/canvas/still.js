@@ -58,7 +58,16 @@ export async function renderStill(edl, time, options = {}) {
     await footage.advance(plan.startFrame);
     const canvas = createCanvas(plan.width, plan.height);
     const info = frameInfo(plan.doc, plan.width, plan.height);
-    drawFrame(canvas.getContext('2d'), plan.doc, plan.startFrame / plan.fps, host.env, info);
+    drawFrame(
+      canvas.getContext('2d'),
+      plan.doc,
+      plan.startFrame / plan.fps,
+      host.env,
+      info,
+      plan.doc.background !== null &&
+        plan.doc.background !== '' &&
+        plan.doc.background !== 'transparent',
+    );
     return { canvas, frame, time: plan.startFrame / plan.fps };
   } finally {
     footage.close();

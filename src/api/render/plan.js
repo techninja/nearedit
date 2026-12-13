@@ -9,6 +9,7 @@
 import { buildAudioGraph } from './audioGraph.js';
 import { createContext, GLOBAL_ARGS, PROGRESS_ARGS } from './context.js';
 import { audioArgs, CONTAINER_ARGS, SEGMENT_ARGS, videoArgs } from './presets.js';
+import { alphaVideoArgs, alphaContainerArgs } from './alphaPresets.js';
 import { buildVideoGraph } from './videoGraph.js';
 
 export { checkRenderable, renderableClips, renderSources } from './scope.js';
@@ -62,15 +63,27 @@ export function buildRenderPlan(edl, options = {}) {
   const chains = buildVideoGraph(ctx.tracks, ctx).chains;
   if (sound) chains.push(...buildAudioGraph(ctx.tracks, ctx).chains);
   const filterComplex = chains.join(';\n');
+  const alphaFormat = preset.alphaFormat || null;
+  const vVideo = alphaFormat ? alphaVideoArgs(alphaFormat, timing) : videoArgs(preset, timing);
+  const vContainer = alphaFormat
+    ? alphaContainerArgs(alphaFormat, options.outputPath || 'output.webm').slice(0, -1)
+    : sound
+      ? CONTAINER_ARGS
+      : SEGMENT_ARGS;
+  const outPath =
+    options.outputPath ||
+    (alphaFormat
+      ? `output${alphaFormat === 'webm' ? '.webm' : alphaFormat === 'prores' ? '.mov' : '.mkv'}`
+      : 'output.mp4');
   const args = [
     ...GLOBAL_ARGS,
     ...PROGRESS_ARGS,
     ...ctx.inputs.flatMap((input) => input.args),
     ...ctx.graphArgs(filterComplex),
-    ...['-map', '[vout]', ...videoArgs(preset, timing)],
+    ...['-map', '[vout]', ...vVideo],
     ...(sound ? ['-map', '[aout]', ...audioArgs(preset)] : ['-an']),
-    ...(sound ? CONTAINER_ARGS : SEGMENT_ARGS),
-    options.outputPath || 'output.mp4',
+    ...vContainer,
+    outPath,
   ];
   return describePlan(ctx, args, filterComplex);
 }

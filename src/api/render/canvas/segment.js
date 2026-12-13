@@ -41,7 +41,16 @@ async function drawSegment(plan, host, { footage, encoder }, { signal, onFrame }
     if (signal?.aborted) throw aborted();
     const at = plan.startFrame + i;
     await footage.advance(at);
-    drawFrame(ctx, plan.doc, at / plan.fps, host.env, frame);
+    drawFrame(
+      ctx,
+      plan.doc,
+      at / plan.fps,
+      host.env,
+      frame,
+      plan.doc.background !== null &&
+        plan.doc.background !== '' &&
+        plan.doc.background !== 'transparent',
+    );
     await encoder.write(canvas.data());
     onFrame?.(i + 1, plan.frames);
   }

@@ -59,7 +59,6 @@ export function buildVideoGraph(tracks, ctx) {
   ];
   const chains = [`${base.join(',')}[v0]`];
   let layers = 0;
-  // First video track is the front-most layer, so composite from the last one.
   for (const track of activeTracks(tracks, 'video').reverse()) {
     for (const clip of track.clips) {
       if (!clipWindow(clip, timing)) continue;
@@ -74,6 +73,7 @@ export function buildVideoGraph(tracks, ctx) {
       layers++;
     }
   }
-  chains.push(`[v${layers}]format=yuv420p[vout]`);
+  const outFmt = preset.alphaFormat ? 'yuva420p' : 'yuv420p';
+  chains.push(`[v${layers}]format=${outFmt}[vout]`);
   return { chains, layers };
 }

@@ -30,7 +30,7 @@ export const REASONS = {
   'track-opacity': 'track opacity below 1',
   'track-effect': 'an effect on a track',
   'track-blend': 'a blend mode on a track',
-  background: 'a background colour',
+  transparent: 'a transparent background',
   captions: 'captions',
   cutout: 'a person cutout',
   composition: 'a composition clip',
@@ -94,7 +94,10 @@ export function trackNeeds(track) {
  * @returns {string[]}
  */
 export function documentNeeds(edl, choice = 'auto') {
-  const [r, g, b] = parseColor(edl.background);
+  const bg = edl.background;
+  if (bg === null || bg === '' || bg === 'transparent')
+    return [...(choice === 'canvas' ? ['forced'] : []), 'transparent'];
+  const [r, g, b] = parseColor(bg);
   return [...(choice === 'canvas' ? ['forced'] : []), ...(r || g || b ? ['background'] : [])];
 }
 

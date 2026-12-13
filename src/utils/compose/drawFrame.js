@@ -106,8 +106,12 @@ export function drawFrame(
   ctx.globalCompositeOperation = 'source-over';
   ctx.filter = 'none';
   if (opaque) {
-    ctx.fillStyle = cssColor(edl.background, '#000000');
-    ctx.fillRect(0, 0, frame.width, frame.height);
+    const bg = edl.background;
+    const transparent = bg === null || bg === '' || bg === 'transparent';
+    if (!transparent) {
+      ctx.fillStyle = cssColor(bg, '#000000');
+      ctx.fillRect(0, 0, frame.width, frame.height);
+    }
   }
   const run = { edl, time, frame, compose };
   for (const track of tracksBackToFront(edl)) drawTrack(ctx, track, run);

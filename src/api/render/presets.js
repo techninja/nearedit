@@ -1,8 +1,11 @@
 /**
- * Render presets — every preset produces H.264 (yuv420p) + AAC in MP4 with
- * the moov atom up front; they differ in size, speed and quality only.
+ * Render presets — opaque presets produce H.264 (yuv420p) + AAC in MP4;
+ * alpha presets are in alphaPresets.js. Presets differ in size, speed and
+ * quality only.
  * @module api/render/presets
  */
+
+import { listAlphaPresets } from './alphaPresets.js';
 
 /**
  * @typedef {Object} RenderPreset
@@ -15,6 +18,7 @@
  * @property {string} x264Preset
  * @property {number} crf
  * @property {string} audioBitrate
+ * @property {import('./alphaPresets.js').AlphaFormat|null} [alphaFormat] - null = opaque H.264
  */
 
 /** @type {RenderPreset[]} */
@@ -61,12 +65,16 @@ export const DEFAULT_PRESET = 'standard';
  * @returns {RenderPreset|null} null when the id is unknown
  */
 export function getPreset(id) {
-  return PRESETS.find((p) => p.id === (id || DEFAULT_PRESET)) || null;
+  return [...PRESETS, ...listAlphaPresets()].find((p) => p.id === (id || DEFAULT_PRESET)) || null;
 }
 
 /** @returns {{ id: string, label: string, description: string }[]} */
 export function listPresets() {
-  return PRESETS.map(({ id, label, description }) => ({ id, label, description }));
+  return [...PRESETS, ...listAlphaPresets()].map(({ id, label, description }) => ({
+    id,
+    label,
+    description,
+  }));
 }
 
 /**
