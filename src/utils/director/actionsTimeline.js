@@ -111,8 +111,7 @@ export { ADD_CAPTIONS } from './actionsCaptions.js';
 export const BEAT_SWITCHER = {
   id: 'beat_switcher',
   title: 'Beat switcher',
-  description:
-    'Create a beat-swap composition: pool clips cut to the beat of a music track.',
+  description: 'Create a beat-swap composition: pool clips cut to the beat of a music track.',
   llm: 'no',
   jobType: 'director',
   modes: ['insert'],

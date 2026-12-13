@@ -51,6 +51,8 @@ import { drawMarkerLines, drawRuler } from './ruler.js';
  * @property {import('#utils/timeline/edgeTrim.js').EdgeTrim|null} [edgeTrim] - Edge chosen
  *   in edge-trim mode
  * @property {{ from: number, by: number }[]|null} [rippleSteps] - What F would ripple
+ * @property {{ filling: boolean, fill: number, startIdx: number, fps: number, bufferFrames: number }} [bufferFill] - Preview buffer state; drives the buffering pie
+ * @property {{ filled: number, totalFrames: number, ranges: [number, number][] }} [cacheState] - Background cache fill progress
  * @property {import('#utils/timeline/ticks.js').Tick[]} [ticks] - Filled in by `drawScene`
  */
 

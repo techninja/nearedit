@@ -8,9 +8,6 @@
  * @module utils/brandUi/kitFiles
  */
 
-import { dropStill } from '#utils/playback/imageCache.js';
-import { pictureUrl } from '#utils/playback/mediaUrl.js';
-
 /**
  * The picture files a kit shows: its logos, as media paths.
  * @param {{ tokens?: any }|null|undefined} effective - A kit as the server
@@ -38,6 +35,6 @@ export function refreshPictures(effective, names) {
   const paths = pictureFiles(effective).filter(
     (path) => !changed || changed.has(path.split(/[\\/]/).pop() || ''),
   );
-  for (const path of paths) dropStill(pictureUrl(path));
+  // Server re-reads files on every frame; no client cache to invalidate.
   return paths;
 }

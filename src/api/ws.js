@@ -10,6 +10,7 @@
 import { WebSocketServer } from 'ws';
 import { isAuthorized } from './lib/auth.js';
 import { subscribe } from './lib/jobs.js';
+import { handlePreviewMessage, closePreviewSession } from './preview-stream.js';
 
 const HEARTBEAT_MS = 30_000;
 /** Nothing a client sends is acted on, so there is no reason to accept much. */
@@ -62,12 +63,27 @@ export function attachWebSocket(server, opts = {}) {
     alive.add(ws);
     ws.on('pong', () => alive.add(ws));
 
+    ws.on('message', (data) => {
+      let message;
+      try {
+        message = JSON.parse(data);
+      } catch {
+        return;
+      }
+      if (typeof message?.type === 'string' && message.type.startsWith('preview_')) {
+        handlePreviewMessage(ws, message);
+      }
+    });
+
     const unsubscribe = subscribe((message) => {
       if (ws.readyState !== ws.OPEN) return;
       if (ws.bufferedAmount > MAX_BUFFERED_BYTES) return ws.terminate();
       ws.send(message);
     });
-    ws.on('close', unsubscribe);
+    ws.on('close', () => {
+      unsubscribe();
+      closePreviewSession(ws);
+    });
     // An 'error' is always followed by 'close'; it only needs to be visible.
     ws.on('error', (err) => console.warn(`[ws] client error: ${err.message}`));
 

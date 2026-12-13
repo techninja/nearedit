@@ -14,15 +14,38 @@
 
 import { store } from 'hybrids';
 import ViewState from '#store/ViewState.js';
-import { snapToFrame, timelineDuration } from '#utils/edl/query.js';
+import { timelineDuration } from '#utils/edl/query.js';
 import { getDoc } from '#utils/editor/session.js';
 import { loopRange, playStart } from '#utils/playback/looping.js';
 import { frameAt } from '#utils/playback/timecode.js';
 import * as engine from '#utils/playback/transportEngine.js';
 import { commit, viewNow } from '#utils/playback/transportView.js';
+import {
+  seek as _seek,
+  stepFrames as _stepFrames,
+  jog as _jog,
+  goToStart as _goToStart,
+  goToEnd as _goToEnd,
+} from '#utils/playback/transportSeek.js';
 
 export { onFrame } from '#utils/playback/transportEngine.js';
+export { waitForAudio } from '#utils/playback/transportEngine.js';
 export { setLoop, setLoopRange } from '#utils/playback/transportLoop.js';
+
+/** @type {((from: number, fps: number) => Promise<void>) | null} */
+let playGate = null;
+/** True from the moment play() is called until the engine starts or play is cancelled. */
+let playIntent = false;
+
+/**
+ * Register a function called before the engine starts on Play.
+ * It receives the start time and fps; resolves when ready to roll.
+ * Only one gate at a time; call with null to clear.
+ * @param {((from: number, fps: number) => Promise<void>) | null} fn
+ */
+export function registerPlayGate(fn) {
+  playGate = fn;
+}
 
 /** @returns {number} Frame rate of the document */
 const fps = () => getDoc().fps || 30;
@@ -31,7 +54,7 @@ const fps = () => getDoc().fps || 30;
 export const getDuration = () => timelineDuration(getDoc().tracks);
 
 /** @returns {boolean} */
-export const isPlaying = () => engine.isRunning();
+export const isPlaying = () => playIntent || engine.isRunning();
 
 /** @returns {number} Current playhead position, seconds */
 export function getPosition() {
@@ -44,15 +67,28 @@ export function getPosition() {
  * Call from a user gesture, so the browser lets audio start.
  * @returns {boolean} False when there is nothing to play
  */
-export function play() {
-  if (engine.isRunning()) return true;
+export async function play() {
+  if (playIntent || engine.isRunning()) return true;
   const duration = getDuration();
   const loop = loopRange(store.get(ViewState), duration);
   if (duration <= 0 && !loop) return false;
   const { playheadPosition, cursorPosition } = viewNow();
   const from = playStart(playheadPosition, duration, loop, cursorPosition);
+  playIntent = true;
   commit({ playing: true, playheadPosition: from, cursorPosition: from });
+  if (playGate) {
+    console.log(`[transport] play gate start from=${from.toFixed(3)}`);
+    await playGate(from, fps());
+    console.log('[transport] play gate done');
+  }
+  // Check before clearing intent — stop()/pause() may have fired during the gate
+  if (!store.get(ViewState).playing) {
+    playIntent = false;
+    console.log('[transport] play cancelled during gate (stop was called)');
+    return true;
+  }
   engine.run(from);
+  playIntent = false;
   return true;
 }
 
@@ -61,7 +97,8 @@ export function play() {
  * The playhead lands on the frame that was showing.
  */
 export function pause() {
-  if (!engine.isRunning()) return;
+  if (!playIntent && !engine.isRunning()) return;
+  playIntent = false;
   engine.halt();
   const at = frameAt(engine.playPosition(), fps()) / fps();
   commit({ playing: false, playheadPosition: at, cursorPosition: at });
@@ -70,65 +107,35 @@ export function pause() {
 
 /** Stop and return the playhead to the edit cursor (Space, K, Stop button). */
 export function stop() {
+  playIntent = false;
   if (engine.isRunning()) engine.halt();
   const at = viewNow().cursorPosition;
   commit({ playing: false, playheadPosition: at });
   engine.parkAudio(at);
 }
 
-/**
- * Play/stop toggle.
- * @param {{ returnToCursor?: boolean }} [options] - On stop: true (Space)
- *   returns the playhead to the edit cursor, false (Enter) leaves it where
- *   it stopped and moves the cursor there
- * @returns {boolean} True when now playing
- */
+/** Play/stop toggle. returnToCursor=true (Space) returns to cursor; false (Enter) leaves playhead and moves cursor there. */
 export function toggle({ returnToCursor = true } = {}) {
-  if (!engine.isRunning()) return play();
+  if (!isPlaying()) return play();
   if (returnToCursor) stop();
   else pause();
   return false;
 }
 
-/**
- * Move the playhead to a time, snapped to a frame. While stopped this is a
- * scrub (the preview shows the frame; rapid calls are fine, the latest
- * wins). While playing, playback carries on from the new position.
- * @param {number} time - Timeline seconds
- * @param {{ moveCursor?: boolean }} [options] - false keeps the edit cursor in place
- */
-export function seek(time, { moveCursor = true } = {}) {
-  const at = Math.max(0, snapToFrame(Number(time) || 0, fps()));
-  if (engine.isRunning()) engine.jump(at);
-  else engine.parkAudio(at);
-  commit(moveCursor ? { playheadPosition: at, cursorPosition: at } : { playheadPosition: at });
+export function seek(time, options) {
+  return _seek(time, fps(), options);
 }
-
-/**
- * Step by whole frames (negative = back). Stepping pauses playback.
- * @param {number} frames
- */
 export function stepFrames(frames) {
-  pause();
-  seek((Math.round(getPosition() * fps()) + frames) / fps());
+  return _stepFrames(frames, fps(), getPosition(), pause);
 }
-
-/**
- * Jump by a number of seconds (negative = back); works during playback.
- * @param {number} seconds
- */
 export function jog(seconds) {
-  seek(getPosition() + seconds);
+  return _jog(seconds, fps(), getPosition());
 }
-
-/** Move to the start of the timeline. */
 export function goToStart() {
-  seek(0);
+  return _goToStart(fps());
 }
-
-/** Move to the end of the last clip. */
 export function goToEnd() {
-  seek(getDuration());
+  return _goToEnd(fps(), getDuration());
 }
 
 /** Stop playback and release every audio element and node (leaving the editor). */

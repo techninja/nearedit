@@ -63,7 +63,11 @@ function handleParamChange(host, event) {
   api(`/projects/${projectId}/compositions/${subject.compositionId}`, {
     method: 'PUT',
     body: { params: updated },
-  }).catch((err) => console.error('[composition-inspector] param save:', err));
+  })
+    .then(() => {
+      window.dispatchEvent(new CustomEvent('composition-params-changed'));
+    })
+    .catch((err) => console.error('[composition-inspector] param save:', err));
   // Optimistically update ProjectState so the form reflects the change immediately
   store
     .set(ProjectState, {

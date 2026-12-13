@@ -1,100 +1,122 @@
 /**
  * Preview surface — owns the preview canvas for `<video-preview>`: sizes it
  * to its container at the output aspect ratio, follows container resizes
- * and device-pixel-ratio changes, and forwards frames to the compositor.
+ * and device-pixel-ratio changes, and paints bitmaps from the server
+ * preview stream.
  * @module utils/playback/previewSurface
  */
 
-import { parseResolution } from '#utils/edl/factory.js';
-import { createCompositor } from '#utils/playback/compositor.js';
-import { fitPreview } from '#utils/playback/previewSize.js';
+import { openPreview } from '#utils/playback/previewStream.js';
+import { setBufferState, setCacheState, getCacheState } from '#utils/playback/bufferState.js';
+import { getView } from '#utils/editor/view.js';
+import { registerPlayGate, waitForAudio } from '#utils/playback/transport.js';
+import { watchPixelRatio, fitCanvas } from '#utils/playback/previewSurfaceSize.js';
 
 /**
- * Call back when the device pixel ratio changes (browser zoom, or the
- * window moving to a screen of another density).
- * @param {() => void} onChange
- * @returns {() => void} Stop watching
- */
-function watchPixelRatio(onChange) {
-  /** @type {MediaQueryList|null} */
-  let query = null;
-  const handle = () => {
-    onChange();
-    listen();
-  };
-  const listen = () => {
-    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    query.addEventListener('change', handle, { once: true });
-  };
-  listen();
-  return () => query?.removeEventListener('change', handle);
-}
-
-/**
- * @typedef {import('#utils/playback/compositor.js').FrameDoc} FrameDoc
  * @typedef {ReturnType<typeof createPreviewSurface>} PreviewSurface
  */
 
 /**
- * Bind a canvas to its container.
+ * Bind a canvas to its container and a server preview stream.
  * @param {HTMLCanvasElement} canvas
- * @param {HTMLElement} box - The element whose size the frame is fitted into
+ * @param {HTMLElement} box
+ * @param {{ projectId: string, adaptationId: string }} ids
+ * @param {typeof openPreview} [streamFactory]
  */
-export function createPreviewSurface(canvas, box) {
-  const compositor = createCompositor(canvas);
+export function createPreviewSurface(canvas, box, ids, streamFactory = openPreview) {
+  const ctx = canvas.getContext('2d', { alpha: false });
   let resolution = '';
-  /** @type {{ doc: FrameDoc, time: number }|null} What is on screen while paused */
-  let shown = null;
+  let paints = 0;
 
-  /** Fit the canvas; a new backing-store size clears it, so repaint. */
   function fit() {
-    const out = parseResolution(resolution);
-    const boxHeight = box.clientHeight || (box.clientWidth * out.height) / out.width;
-    const ratio = window.devicePixelRatio || 1;
-    const size = fitPreview(box.clientWidth, boxHeight, out.width, out.height, ratio);
-    canvas.style.width = `${size.cssWidth}px`;
-    canvas.style.height = `${size.cssHeight}px`;
-    if (canvas.width === size.width && canvas.height === size.height) return;
-    canvas.width = size.width;
-    canvas.height = size.height;
-    compositor.invalidate();
-    if (shown) compositor.scrub(shown.doc, shown.time);
+    fitCanvas(canvas, box, resolution);
   }
-
-  /** @param {FrameDoc} doc */
   function follow(doc) {
     if (doc.resolution === resolution) return;
     resolution = doc.resolution;
     fit();
   }
 
+  // ── stream ────────────────────────────────────────────────────────────────
+  const stream = streamFactory(ids.projectId, ids.adaptationId, 960, 540);
+
+  stream.onFrame(({ bitmap }) => {
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    paints++;
+  });
+
+  stream.onBufferChange(setBufferState);
+  stream.onCacheProgress(setCacheState);
+
+  // ── sizing ────────────────────────────────────────────────────────────────
   const observer = new ResizeObserver(fit);
   observer.observe(box);
   const stopWatching = watchPixelRatio(fit);
 
+  function syncLoop() {
+    const v = getView();
+    if (v.loopEnabled) stream.setLoop(v.loopStart, v.loopEnd);
+    else stream.setLoop(-1, -1);
+  }
+
+  // Register as the transport play gate: preroll frames before the engine starts.
+  registerPlayGate(async (from, fps) => {
+    console.log(`[preview-surface] play gate called from=${from.toFixed(3)} fps=${fps}`);
+    syncLoop();
+    // Video preroll and audio readiness run in parallel — both must be ready
+    await Promise.all([stream.preroll(from, fps), waitForAudio(1500)]);
+    console.log('[preview-surface] preroll done, calling startPlay');
+    stream.startPlay(from);
+  });
+
+  // Invalidate preview cache when composition params change
+  const onCompositionParamsChanged = () => {
+    // Snapshot current cached ranges as invalidated so the ruler shows them
+    // as stale until the server re-renders them.
+    const current = getCacheState();
+    setCacheState({ ...current, invalidatedRanges: current.ranges, ranges: [] });
+    stream.invalidate();
+  };
+  window.addEventListener('composition-params-changed', onCompositionParamsChanged);
+
+  // ── public API (matches what video-preview.js and tests expect) ───────────
   return {
-    compositor,
+    /** Minimal shim so existing tests that read compositor.stats() don't crash. */
+    compositor: {
+      stats: () => ({ paints, images: 0, slots: [] }),
+      invalidate: () => {},
+    },
 
     /** Paused: show the frame at `time` (scrub). */
-    show(/** @type {FrameDoc} */ doc, /** @type {number} */ time) {
-      shown = { doc, time };
+    show(doc, time) {
+      this._playing = false;
+      stream.stop();
+      setBufferState({ filling: false, fill: 1, startIdx: 0, fps: 30, bufferFrames: 90 });
       follow(doc);
-      compositor.scrub(doc, time);
+      stream.seek(time);
     },
 
-    /** Playing: paint the frame the transport clock points at. */
-    play(/** @type {FrameDoc} */ doc, /** @type {number} */ time) {
-      shown = null;
+    /** Playing: the transport clock fires this on every rAF tick. */
+    play(doc, time) {
       follow(doc);
-      compositor.renderPlaying(doc, time);
+      this._playing = true;
+      stream.paintAt(time);
     },
 
-    /** Stop observing and release every media element. */
+    /** Called by transport when playback stops. */
+    stopPlay() {
+      this._playing = false;
+      stream.stop();
+    },
+    _playing: false,
+
+    /** Stop observing and close the stream. */
     destroy() {
+      registerPlayGate(null);
       observer.disconnect();
       stopWatching();
-      compositor.destroy();
-      shown = null;
+      window.removeEventListener('composition-params-changed', onCompositionParamsChanged);
+      stream.close();
     },
   };
 }

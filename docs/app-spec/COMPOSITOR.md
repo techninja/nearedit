@@ -377,6 +377,23 @@ and the canvas pixels are piped into an FFmpeg encoder with the settings the
 filter-graph path uses, so segments from either path join without
 re-encoding.
 
+The **preview stream** (`src/api/preview-stream.js`) uses the same
+`renderFrame` path for interactive preview. `collectFootage` mirrors what
+the compositor will call before drawing a frame:
+
+- For each `composition` layer, calls `env.compositionEdl` to get the
+  current slot EDL and decodes its footage into `host.frames`.
+- Also calls `env.compositionDissolve` and decodes the incoming slot's
+  footage — required for dissolve transitions where two slots are
+  composited together.
+- Flash/dip overlays (`env.compositionOverlayEdl`) are pure generator
+  clips (solid colour) and need no footage decoding.
+
+Beat analysis functions (`beatsInRange`, `localBeatTimes`) must **not**
+filter by `track.muted` — mute controls audio playback, not beat
+detection. All three beat-swap transition modes (slot selection, flash/dip
+alpha, dissolve boundary) depend on beat data from potentially-muted tracks.
+
 - **Routing.** A segment takes the canvas path when anything in it needs the
   compositor — a generator, a title, an enabled effect, a blend mode,
   keyframes on a visual property, a curved fade, track opacity below 1, a

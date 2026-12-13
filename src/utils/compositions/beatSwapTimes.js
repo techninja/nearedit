@@ -18,7 +18,7 @@ export function localBeatTimes(clip, doc, beatsOf) {
   const sourceIn = Math.max(0, clip.sourceIn ?? 0);
   const times = [];
   for (const track of doc.tracks || []) {
-    if (track.type !== 'audio' || track.muted) continue;
+    if (track.type !== 'audio') continue;
     for (const c of track.clips || []) {
       if (!c.sourceFile) continue;
       if (c.timelineEnd <= start || c.timelineStart >= end) continue;

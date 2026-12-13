@@ -5,8 +5,9 @@
  * @module utils/timeline/draw/overlays
  */
 
-import { LOOP_BAND_H, RULER_H, laneY } from '#utils/timeline/layout.js';
+import { LOOP_BAND_H, RULER_H } from '#utils/timeline/layout.js';
 import { timeToX } from '#utils/timeline/viewport.js';
+import { drawDropTarget } from './overlaysDrop.js';
 
 /** @typedef {import('./scene.js').Scene} Scene */
 
@@ -58,14 +59,22 @@ function timeLine(scene, time, color, head) {
 
 /**
  * The edit cursor (where Stop returns to) and, over it, the playhead.
+ * During preroll buffering the playhead flashes yellow→white.
  * @param {Scene} scene
  */
 export function drawTimeLines(scene) {
-  const { view, palette, playhead } = scene;
+  const { view, palette, playhead, bufferFill } = scene;
   if (Math.abs(view.cursorPosition - playhead) > 1e-6) {
     timeLine(scene, view.cursorPosition, palette.cursor, 0);
   }
-  timeLine(scene, playhead, palette.playhead, 5);
+  let playheadColor = palette.playhead;
+  if (bufferFill?.filling) {
+    const phase = (performance.now() % 400) / 400;
+    const t = Math.sin(phase * Math.PI * 2) * 0.5 + 0.5;
+    const lightness = Math.round(55 + t * 45);
+    playheadColor = `hsl(50 100% ${lightness}%)`;
+  }
+  timeLine(scene, playhead, playheadColor, 5);
 }
 
 /**
@@ -101,48 +110,4 @@ export function drawMarquee(scene) {
   ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, width - 1), Math.max(0, height - 1));
 }
 
-/**
- * The clip an effect dragged from the Create tab would land on: outlined
- * and washed with the accent colour.
- * @param {Scene} scene
- * @param {string} clipId
- */
-function drawDropClip(scene, clipId) {
-  const { ctx, vp, lanes, doc, palette } = scene;
-  for (const lane of lanes) {
-    const clip = doc.tracks[lane.index].clips.find((candidate) => candidate.clipId === clipId);
-    if (!clip) continue;
-    const x = timeToX(vp, clip.timelineStart);
-    const width = timeToX(vp, clip.timelineEnd) - x;
-    const y = laneY(lane, vp.scrollY) + 2;
-    ctx.fillStyle = palette.primary;
-    ctx.globalAlpha = 0.3;
-    ctx.fillRect(x, y, width, lane.height - 4);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = palette.primary;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 1, y + 1, Math.max(0, width - 2), lane.height - 6);
-  }
-}
-
-/**
- * Where a media item dragged from the bin would land: its lane lights up
- * and a bar marks the insert time.
- * @param {Scene} scene
- */
-export function drawDropTarget(scene) {
-  const { ctx, vp, lanes, overlay, palette } = scene;
-  if (overlay.dropClipId) drawDropClip(scene, overlay.dropClipId);
-  if (!overlay.drop) return;
-  const x = Math.round(timeToX(vp, overlay.drop.time));
-  const lane = lanes.find((candidate) => candidate.trackId === overlay.drop.trackId);
-  const y = lane ? laneY(lane, vp.scrollY) : RULER_H;
-  const height = lane ? lane.height : vp.height - RULER_H;
-  ctx.fillStyle = palette.primary;
-  ctx.globalAlpha = 0.16;
-  ctx.fillRect(0, y, vp.width, height);
-  ctx.globalAlpha = 0.35;
-  ctx.fillRect(x, y + 2, 96, height - 4);
-  ctx.globalAlpha = 1;
-  ctx.fillRect(x - 1, y, 3, height);
-}
+export { drawDropTarget };

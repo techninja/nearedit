@@ -9,6 +9,7 @@ import { LOOP_BAND_H, RULER_H } from '#utils/timeline/layout.js';
 import { timeToX } from '#utils/timeline/viewport.js';
 import { labelInk } from './clipFace.js';
 import { drawRegionTags } from './regions.js';
+import { drawCacheStatusBand, drawBufferingPie } from './rulerCache.js';
 
 /** @typedef {import('./scene.js').Scene} Scene */
 
@@ -88,8 +89,10 @@ export function drawRuler(scene) {
     if (tick.major) ctx.fillText(tick.label, x + 4, RULER_H - 4);
   }
   drawLoopBand(scene);
+  drawCacheStatusBand(scene);
   drawRegionTags(scene);
   drawMarkerFlags(scene);
+  drawBufferingPie(scene);
 }
 
 /**

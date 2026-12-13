@@ -9,7 +9,7 @@
 import { findClip, timelineDuration } from '#utils/edl/index.js';
 import { getDoc } from '#utils/editor/session.js';
 import { getSelection, getView } from '#utils/editor/view.js';
-import { getPosition, pause, seek, setLoopRange } from '#utils/playback/transport.js';
+import { getPosition, pause, seek, setLoop, setLoopRange } from '#utils/playback/transport.js';
 import { editTime, pixelSeconds } from './context.js';
 import { editPoints, markerTimes, neighbourPoint } from './editPoints.js';
 import { extendSpan, hasLength, recalled, remembered, spanAround } from './timeSpans.js';
@@ -39,7 +39,10 @@ export const hasTimeSelection = () => getTimeSelection() !== null;
  */
 export function setTimeSelection(start, end, opts = {}) {
   if (opts.remember !== false) history = remembered(history, getTimeSelection());
+  const hasRegion = end > start;
   setLoopRange(start, end);
+  // Setting a region implicitly enables looping (Vegas behaviour); clearing it disables.
+  setLoop(hasRegion);
 }
 
 /** Clear the time selection (it can be recalled). */
@@ -99,6 +102,7 @@ export function recallSelection() {
   if (!back.span) return false;
   history = back.history;
   setLoopRange(back.span.start, back.span.end);
+  setLoop(back.span.end > back.span.start);
   return true;
 }
 

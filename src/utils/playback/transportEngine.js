@@ -19,6 +19,7 @@ import { createMixer } from '#utils/playback/audioMixer.js';
 import { createClock } from '#utils/playback/clock.js';
 import { advance, loopRange } from '#utils/playback/looping.js';
 import { commit } from '#utils/playback/transportView.js';
+import { waitForAudio as _waitForAudio } from '#utils/playback/transportAudio.js';
 
 /** A background tab gets no animation frames; keep audio moving anyway. */
 const WATCHDOG_MS = 250;
@@ -135,3 +136,6 @@ export function releaseAudio() {
   mixer.release();
   suspendAudio();
 }
+
+/** @param {number} [maxMs] @returns {Promise<void>} */
+export const waitForAudio = (maxMs) => _waitForAudio(mixer, maxMs);

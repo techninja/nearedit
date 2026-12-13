@@ -80,8 +80,8 @@ export function createEnv({ images, frameOf, words } = {}) {
           const slot = beatSwapSlotAt(clip, compEntry, doc, time, beatsOf);
           if (!slot) return null;
           const edl = readCompositionEdl(project, slot.compositionId);
-          if (edl) edl._localTime = slot.localTime;
-          return edl;
+          if (edl) return { ...edl, _localTime: slot.localTime };
+          return null;
         }
         return readCompositionEdl(project, compositionId);
       } catch {

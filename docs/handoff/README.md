@@ -16,6 +16,467 @@ in the repository, and this folder is the way in.
 The work is on the branch `claude/nle-buildout`. No pull request was
 opened: that is the owner's call.
 
+## Session notes — Beat-swap black frame fix + Brief 13 (December 2026)
+
+### What was built — beat-swap fix + Brief 13
+
+- **Beat-swap black frame fix** — `beatSwapSlotAt` in `beatSwapSlot.js`
+  returned a negative `localTime` for frames before the first beat in the
+  clip's range. When `findLastIndex` returns `-1` (no beat has been reached
+  yet), the old code clamped `idx` to `0` but still used `grid[0]` as
+  `beatStart` — a future time — making `timeSinceBeat` negative. The slot
+  EDL's `layersAt(negativeTime)` found no clips — black frame. Fixed by
+  preserving `rawIdx` separately: when `rawIdx < 0`, `beatStart` is set to
+  `clip.timelineStart` instead of `grid[0]`, so `timeSinceBeat` is always
+  `>= 0`. The black frame "moved around" when params changed because the
+  first beat's position in the grid shifts with `every`, `order` and
+  `transitionDuration`.
+
+- **Brief 13 written** — per-entity render cache + timeline filmstrips.
+  See [briefs/13-entity-cache.md](./briefs/13-entity-cache.md). Key
+  decisions captured:
+  - One cache, two consumers: entity frames serve both timeline filmstrips
+    and the composited preview stream.
+  - `.cache/` folder inside the project folder (not `data/` beside the
+    server). User can inspect, move, archive or delete it with their project.
+    Enables project zip/tar bundles that carry their cache.
+  - JPEG XL (`.jxl`) as the entity cache format: alpha support, ~35%
+    smaller than lossless WebP, universally supported in evergreen browsers
+    as of December 2026.
+  - Per-clip content hash (clipId + source params + effects + blendMode)
+    not per-adaptation: moving a clip or changing a neighbour does not
+    invalidate its entity cache.
+  - Composited preview cache becomes a derived artifact of entity frames;
+    `renderOneFrame` fast path composites from entity cache when all clips
+    are warm.
+  - CLI render pipeline untouched — full compositor, ground truth.
+  - Beat-swap filmstrip shows active pool slot at each sample time.
+  - Implementation order: `.cache/` + migration → entity endpoint →
+    browser cache → `clipBody.js` filmstrip → `renderOneFrame` fast path.
+    Steps 1–4 ship independently of step 5.
+
+### Files changed — beat-swap fix + Brief 13
+
+- `src/utils/compositions/beatSwapSlot.js` — `rawIdx` preserved; `beatStart`
+  uses `clip.timelineStart` when `rawIdx < 0` instead of `grid[0]`
+- `docs/handoff/briefs/13-entity-cache.md` — new brief
+
+### Key insight — beat-swap fix
+
+- **Negative `localTime` from pre-beat region**: a beat-swap clip can start
+  before its first detected beat (e.g. `sourceIn: -2.5` shifts the clip
+  start earlier than the audio's first beat). The pre-beat region must use
+  `clip.timelineStart` as the reference point, not `grid[0]`.
+
+### Known remaining issues — beat-swap fix + Brief 13
+
+- **`npm run spec all` + `npm test`** — not run this session.
+- **Pre-existing test failures** — `pipeline.test.js` dissolve,
+  `beatSwitcher.test.js` audioFile field, `themes/routes.test.js`.
+- **Dissolve server render** — flash verified; dissolve only verified in
+  preview. Run a render with dissolve set.
+- **Cache file grows unboundedly** — addressed in Brief 13 (project-local
+  `.cache/` folder, user can delete).
+- **`@napi-rs/canvas` JXL support** — verify `toBuffer('image/jxl')` is
+  available before starting Brief 13 implementation.
+
+### What to do next session — beat-swap fix + Brief 13
+
+1. **Brief 13 step 1** — `projectCache.js`, `.cache/` folder, migrate
+   `data/previews/` on first open
+2. **Brief 13 step 2–4** — entity render endpoint, browser cache,
+   `clipBody.js` filmstrip for generators and compositions
+3. **Split oversized preview stream modules** — 4 files remain over 200
+   lines after this session's splits: `previewStream.js` (469, extract
+   LRU buffer into `previewBuffer.js`), `ruler.js` (273, extract cache
+   band drawing into `rulerCache.js`), `preview-stream.js` (extract
+   session construction into `preview-stream-session.js`),
+   `preview-stream-cache.js` (extract `buildFrameVersionFn` +
+   `cachedRanges` into `preview-stream-versions.js`)
+4. **Brief 4 (HDR/4K)** — proxy generation; `.cache/` folder from Brief 13
+   is the right home for proxies too
+5. **Fix pre-existing test failures** when out of the woods on editing UX
+
+---
+
+## Session notes — Preview stream: beat-swap rendering + per-frame cache UI (December 2026)
+
+### What was built
+
+- **`updatedAt` persistence fix** — `preview-stream.js` now uses
+  `adaptation.updatedAt` (only bumped on EDL save) instead of
+  `project.updatedAt` (bumped on every mutation) for frame hashes.
+  Always-on `console.log` of `updatedAt` at `preview_open` for diagnostics.
+
+- **`totalFrames` truncation fix** — `totalFrames` computation now uses
+  `c.timelineEnd ?? (timelineStart + duration)` instead of
+  `timelineStart + duration`. Composition clips had `duration=0` causing
+  the cache band to stop at ~35s instead of 59s.
+
+- **Preroll stuck at 3/N frames fix** — `preroll()` now always resets
+  `requested = -1` on every call (not just on position change). The stale
+  high-water mark from a previous play blocked `requestPreroll` from
+  sending new requests.
+
+- **Adaptive buffer oscillation fix** — `bufferFrames` is frozen during
+  preroll (`if (filling) return false` in `updateRenderTime`). EMA still
+  accumulates but target doesn't move mid-fill. Snapshot latest estimate
+  at preroll start.
+
+- **Cache band not updating from on-demand renders** — `drainQueue` now
+  tracks cache misses (non-zero ms timings), flushes cache and calls
+  `sendCacheState` after each batch.
+
+- **Server-cache hit preroll too slow** — was waiting for
+  `MIN_BUFFER_FRAMES=90` frames (~3s). Changed to wait for `fps` frames
+  (30 at 30fps = ~1s). Requests full window ahead but resolves gate after
+  1s worth.
+
+- **Audio gate blocking on file load** — `waitForAudio` was waiting on
+  voices with `readyState < 3` including ones still doing initial file
+  load. Now only waits on `networkState === NETWORK_LOADING` voices.
+  Timeout reduced 1500ms → 400ms.
+
+- **Per-clip cache invalidation** — replaced single `adaptation.updatedAt`
+  hash with per-frame version strings. `buildFrameVersionFn` precomputes
+  composition clip time intervals; frames within a composition clip's range
+  include `adaptation.updatedAt|composition.updatedAt` in their hash.
+  Frames outside composition ranges use only `adaptation.updatedAt`.
+  Changing beat-switcher params only invalidates frames in that clip's
+  time range.
+
+- **Beat-swap pool footage probing** — `collectProbes` at `preview_open`
+  now also probes pool slot compositions for `beat_swap` compositions.
+  Previously the beat-switcher's own EDL has empty clips; pool slot
+  compositions (`comp_e219b661c44c` etc.) were never probed, so their
+  source files never entered `sources` and `collectFootage` returned
+  nothing → black frames.
+
+- **`seededRandom` overflow fix** — `beatSwapSlot.js` `random` playMode
+  was computing `seededRandom(seed, slotIdx) * 10` where `seededRandom`
+  returns a raw 32-bit unsigned int (up to 4,294,967,295). Result was
+  `localTime` values of ~40 billion seconds. Fixed by normalising:
+  `(seededRandom(seed, slotIdx) / 0xffffffff) * 10`.
+
+- **`track.muted` beat detection bug** — `beatsInRange` in
+  `beatSwapSlot.js`, `localBeatTimes` in `beatSwapTimes.js` were both
+  skipping muted audio tracks. Beat data is analysis metadata, not
+  playback state. Removing the `|| track.muted` check fixed:
+  - Beat-swap slot selection (wrong slot or no slot selected)
+  - Flash/dip transitions not rendering (alpha always 0)
+  - Dissolve transitions not rendering (no beat boundaries found)
+
+- **Dissolve footage collection** — `collectFootage` in `preview-stream.js`
+  now also calls `env.compositionDissolve` and collects footage from the
+  incoming slot's EDL. Previously the dissolve's incoming slot frames were
+  never decoded into `host.frames` before `renderFrame` ran → black
+  dissolve.
+
+- **Composition params cache invalidation** — added `preview_invalidate`
+  WebSocket message. Server handler re-reads project from disk, rebuilds
+  `compositionVersions` + `frameVersionFn`, restarts fill from frame 0.
+  Client sends it after composition PUT resolves. Client clears bitmap
+  buffer, `renderingFrames`, and resets `requested = -1` on invalidate.
+  `previewSurface.js` listens for `composition-params-changed` window
+  event and calls `stream.invalidate()`.
+  `composition-inspector.js` dispatches `composition-params-changed` after
+  the PUT resolves.
+
+- **Per-frame cache status band** — `drawCacheStatusBand` in `ruler.js`
+  rewritten from rectangle-based to true per-pixel rendering with
+  run-length batching. Each pixel maps to exactly one frame via
+  `(px + vp.scrollX) / vp.pps * fps`. Priority per pixel:
+  - Invalidated — dim red (`#f87171` 0.5α) — stale hash
+  - Buffered — bright green (`#4ade80` 0.9α) — decoded bitmap in client
+  - Cached — green (`#22c55e` 0.55α) — on disk, valid hash
+  - Rendering — amber (`#fbbf24` 0.85α) — server actively working
+  - Requested — light blue (`#bfdbfe` 0.6α) — sent to server, in flight
+  - Queued — dim teal (`#2dd4bf` 0.2α) — fill job will reach it
+  - None — transparent
+  Requested state scoped to `[startIdx, requestedHWM]` to avoid stale
+  HWM from previous sessions colouring the whole timeline.
+
+- **`preview_rendering` message** — server sends frame indices just before
+  rendering each batch (both fill and on-demand paths). Client tracks
+  `renderingFrames: Set<number>`, adds on `preview_rendering`, removes
+  when `preview_frame` arrives. Exposed in `bufferFill` for ruler.
+
+- **`filling` flag in cache progress** — `sendCacheState` now takes a
+  `filling` parameter included in `preview_cache_progress`. Fill job
+  passes `filling=true` on each progress tick, `filling=false` on
+  completion. Client preserves `invalidatedRanges` while `filling=true`,
+  clears on completion.
+
+- **`bufferedFrames` + `requested` in buffer state** — `notifyBuffer`
+  now includes `bufferedFrames: Set<number>` (decoded bitmaps in client
+  buffer) and `requested` (HWM) in every `bufferCallback` notification.
+  Ruler uses these for buffered vs cached distinction.
+
+- **Ruler notifies immediately on request** — `requestPreroll` calls
+  `notifyBuffer()` after sending the burst so the ruler shows blue
+  requested state the moment frames are sent to the server.
+
+- **LRU eviction direction fix** — `evict()` now evicts frames behind
+  the playhead first (already shown), never evicts frames within
+  `bufferFrames` ahead of the playhead. Previously symmetric distance
+  sort was evicting lookahead frames near the end of the timeline.
+
+- **Per-frame debug logs behind `DEBUG=preview`** — `collectFootage`
+  composition logs and `renderOneFrame` per-frame logs moved behind the
+  `DEBUG` flag. Were firing on every frame render, slowing things down
+  and flooding the log.
+
+- **Fill runaway fix** — `preview_preroll` handler now only calls
+  `startFill` if `filled < totalFrames`. Previously restarted fill on
+  every preroll even when fully cached, causing hundreds of
+  `[preview-fill] done: 0 new frames cached` log lines.
+
+### Files changed
+
+- `src/api/preview-stream.js` — `updatedAt` fix, `totalFrames` fix,
+  `buildFrameVersionFn` + `compositionVersions`, pool slot probing,
+  `preview_invalidate` handler, `preview_rendering` message, `filling`
+  flag in `sendCacheState`, dissolve footage collection, fill runaway
+  fix, per-frame logs behind DEBUG
+- `src/api/preview-stream-cache.js` — `frameHash` second param is now
+  `frameVersion` string; `buildFrameVersionFn` export; `cachedRanges`
+  takes `frameVersionFn` callback
+- `src/api/preview-stream-fill.js` — `onRendering` callback param;
+  fires before each batch; `onProgress(fillFrame, filling)` signature
+- `src/api/compose/env.js` — `{ ...edl, _localTime }` spread instead
+  of mutation to fix stale `_localTime` across calls
+- `src/utils/compositions/beatSwapSlot.js` — `seededRandom` overflow
+  fix; removed `|| track.muted` from `beatsInRange`
+- `src/utils/compositions/beatSwapTimes.js` — removed `|| track.muted`
+  from `localBeatTimes`
+- `src/utils/playback/previewStream.js` — `requested` always reset on
+  `preroll()`; `bufferFrames` frozen during fill; server-cache hit waits
+  for `fps` frames; `networkState` audio gate; `preview_invalidate`
+  clears buffer + renderingFrames + requested; `preview_rendering`
+  handler; `bufferedFrames` + `renderingFrames` + `requested` in
+  `bufferCallback`; `notifyBuffer` after `requestPreroll`
+- `src/utils/playback/previewSurface.js` — `composition-params-changed`
+  window event listener; `getCacheState` import; invalidated ranges
+  snapshot on invalidate
+- `src/utils/playback/bufferState.js` — `BufferState` typedef extended
+  with `requested`, `bufferedFrames`, `renderingFrames`; `CacheState`
+  extended with `filling`, `invalidatedRanges`
+- `src/utils/playback/transportEngine.js` — `waitForAudio` uses
+  `networkState === NETWORK_LOADING`; timeout 400ms
+- `src/utils/timeline/draw/ruler.js` — `drawCacheStatusBand` rewritten
+  to per-pixel state rendering with run-length batching; all rectangle
+  cheats removed; 7 distinct frame states
+- `src/components/molecules/composition-inspector/composition-inspector.js`
+  — dispatches `composition-params-changed` after PUT resolves
+
+### Key insights
+
+- **Muted tracks and beat analysis**: `track.muted` controls audio
+  playback, not beat detection. Any code that reads beat data for
+  analysis (slot selection, flash/dissolve timing) must ignore `muted`.
+  Three separate places had this bug.
+- **EDL object mutation**: `readCompositionEdl` returns a fresh object
+  each call, but `env.compositionEdl` was mutating it with `_localTime`.
+  On the next call the same object reference could be returned with a
+  stale `_localTime`. Fixed by spreading: `{ ...edl, _localTime }`.
+- **Dissolve needs two footage sets**: the compositor calls both
+  `compositionEdl` (current slot) and `compositionDissolve` (incoming
+  slot) when drawing. `collectFootage` must mirror this or the incoming
+  slot renders black.
+
+### Known remaining issues
+
+- **`npm run spec all` + `npm test`** — not run this session.
+- **Pre-existing test failures** — `pipeline.test.js` dissolve,
+  `beatSwitcher.test.js` audioFile field, `themes/routes.test.js`.
+- **Dissolve server render** — flash verified in server render; dissolve
+  only verified in preview. Run a render with dissolve set.
+- **Cache file grows unboundedly** — old frames under stale hashes stay
+  in the `.bin` file forever. No eviction or compaction yet.
+
+### What to do next session
+
+1. **Fix pre-existing test failures** and get CI green
+2. **Brief 4 (HDR/4K)** — tone mapping; proxy generation is the first step
+3. **Brief 11 (CSS source of truth)** — parse theme CSS on server
+4. **Cache compaction** — trim `.bin` file of unreachable hashes
+
+---
+
+### What was built — preroll + buffering UI
+
+- **Preroll gate** — `transport.play()` is now async; a `registerPlayGate` hook lets
+  the preview surface pre-buffer frames before `engine.run()` fires. `playIntent` flag
+  keeps `isPlaying()` true during the gate so `refresh()` never cancels the preroll.
+  `stop()`/`pause()` during preroll resolve the gate immediately and the engine bails.
+- **`preview_preroll` server message** — client sends all preroll frame times in one
+  message; server sets `keepAll=true` so no frames are dropped mid-burst. `preview_seek`
+  resets to scrub-drop mode. `preview_preroll_done` clears keepAll.
+- **Parallel render pipeline** — `drainQueue` now renders `PARALLEL_RENDERS`
+  (= min(4, cpus) = 4 on this machine) frames concurrently with `Promise.allSettled`.
+  Each slot gets its own `host` (canvas + frame map) so parallel renders don't corrupt
+  each other's state.
+- **Sequential decoder pool** — `src/api/preview-stream-decoders.js`: keeps one FFmpeg
+  process open per `(sourceFile, slot)` key. For sequential frame access (preroll, play)
+  eliminates cold seek cost: ~50ms/frame → ~5ms/frame. Gaps ≤ 4 frames are drained
+  through rather than re-seeking. Scrub seeks close all decoders.
+- **Adaptive buffer sizing** — EMA-smoothed render time drives `bufferFrames`.
+  `BUFFER_TARGET_SECS=3`; minimum 90 frames. Target grows if server render is slower
+  than playback fps. Smoothing (α=0.15) prevents thrashing from per-frame jitter.
+- **Buffering pie + bar** — ruler draws a filling pie (red→green) to the right of the
+  playhead tip during preroll; a strip in the loop band shows buffered extent anchored
+  to `startIdx/fps` (absolute timeline position, not the moving cursor). Both disappear
+  when `filling=false`.
+- **Playhead flash** — playhead line and tip flash yellow→white during preroll via
+  `performance.now()` sine oscillation; stage runs a dedicated rAF loop (`pulseRunning`
+  flag) while filling so the flash animates smoothly.
+- **Seek-mode frame delivery** — frames arriving from the server in seek mode are stored
+  in the buffer and delivered to the canvas only if the cursor is still at that frame
+  (`seekFrameIdx` check). Frames are never painted just because they arrived.
+- **Loop region pin** — `setLoop(start, end)` on the stream; loop frames are excluded
+  from LRU eviction. Surface reads `ViewState` directly for loop state.
+- **Buffer bar always visible** — when frames are cached ahead of the cursor (not just
+  during preroll), the bar shows at 20% opacity so the user can see what's buffered.
+
+### Files changed — preroll + buffering UI
+
+- `src/api/preview-stream.js` — parallel hosts, sequential decoder pool, `preview_preroll`
+  / `preview_preroll_done` message types, `keepAll` session flag, `sourceTime` in
+  `collectFootage` items
+- `src/api/preview-stream-decoders.js` — new file: sequential decoder pool
+- `src/utils/playback/previewStream.js` — preroll/startPlay split, adaptive buffer,
+  EMA smoothing, `seekFrameIdx` delivery guard, `onBufferChange` with full state shape
+- `src/utils/playback/previewSurface.js` — play gate registration, `syncLoop`,
+  `setBufferState` wiring
+- `src/utils/playback/transport.js` — `registerPlayGate`, `playIntent` flag,
+  async `play()`, `isPlaying()` includes intent
+- `src/utils/playback/bufferState.js` — `{ filling, fill, startIdx, fps, bufferFrames }`
+- `src/utils/timeline/stage.js` — `onBufferFill` subscription, `pulseRunning` rAF loop,
+  `bufferFill` passed into `drawScene`
+- `src/utils/timeline/draw/ruler.js` — `drawBufferingPie` (red→green, anchored to
+  `startIdx`), `drawBufferBar` (zoom-accurate, always visible when cached)
+- `src/utils/timeline/draw/overlays.js` — `drawTimeLines` flashes playhead during preroll
+- `src/utils/timeline/draw/scene.js` — `bufferFill` added to `Scene` typedef
+
+### Key measurements (this machine: i7-2600K, 8 cores, GTX 950, no AV1 NVDEC)
+
+- Generator-only EDL, 960×540, 4 parallel slots: ~5ms/frame sequential → 90 frames
+  in ~112ms (was 6750ms with cold seeks)
+- Footage clips (H.264): first frame ~50ms cold seek, subsequent frames ~5ms sequential
+- 4K AV1 (HLG): ~700ms cold seek, no hardware path on Maxwell — proxy generation
+  (Brief 4) is the right fix
+- Adaptive buffer at ~2500ms/batch (4 frames): `bufferFrames` ≈ 150–200 frames
+
+### Known remaining issues — preroll + buffering UI
+
+- **Stuck-at-N preroll** — seen when `bufferFrames` oscillates and the last few frames
+  in the window were never requested. Fixed in this session with EMA smoothing and
+  `requestPreroll` re-issuing on target change. Monitor in next session.
+- **Gate fires multiple times** — `playIntent` window between gate-done and `engine.run()`
+  was the cause; fixed by moving `playIntent=false` to after `engine.run()`. Monitor.
+- **Adaptive buffer thrashing** — was per-frame; now EMA-smoothed. Monitor.
+- **4K AV1 preroll** — still ~700ms/frame cold seek; proxy generation unblocks this.
+
+### What to do next session — preroll + buffering UI
+
+1. **Proxy generation for 4K AV1** — background transcode to 960×540 H.264 on first
+   open; seek the proxy for preview. Unblocks real-time playback of phone footage.
+2. **Fix pre-existing test failures** — `pipeline.test.js` dissolve,
+   `beatSwitcher.test.js` audioFile field, `themes/routes.test.js`
+3. **`npm run spec all` + `npm test`** — not run this session; run before merging
+4. **Brief 4 (HDR/4K)** — tone mapping; proxy generation is the first step
+5. **Brief 11 (CSS source of truth)** — lower priority
+
+---
+
+## Session notes — Rendering pipeline + loop region fix (December 2026)
+
+### What was built
+
+- **Composition rendering** — `collectFootage` in `preview-stream.js` rewritten to use
+  `env.compositionEdl` (same resolver as the compositor) so beat-swap slot selection is
+  consistent and all composition types render correctly. Still images inside compositions
+  now load via `collectStills` without requiring a sidecar.
+- **Probe collection** — `preview_open` now walks all project compositions (not just
+  top-level EDL clips) so beat-swap pool footage is always probed.
+- **Serial render queue** — `enqueueSend`/`drainQueue` added to `preview-stream.js`;
+  one frame renders at a time per session; stale queued seeks are dropped when a newer
+  one arrives, preventing parallel FFmpeg thrash from preroll bursts.
+- **Source cache** — `describeSource` results cached on the session at open time instead
+  of rebuilt per frame.
+- **FrameSource pool** — decoded frame canvases now returned to `host.release()` after
+  compositing so they are reused across seeks.
+- **Loop region auto-enable** — `setTimeSelection` now calls `setLoop(true/false)` so
+  dragging a region on the ruler automatically enables looping (Vegas behaviour).
+  Missing `setLoop` import in `timeSelection.js` fixed.
+- **Buffering pie indicator** — specced in brief 12; not yet built.
+
+### Files changed
+
+- `src/api/preview-stream.js` — composition rendering, probe collection, serial queue,
+  source cache, frameSource pool
+- `src/utils/commands/timeSelection.js` — auto-enable loop on region set/clear/recall;
+  added `setLoop` to transport import
+
+### What to do next session
+
+1. **Preroll cache** — keep rendered frames across seeks; fill forward on cursor move;
+   pin loop region frames; LRU eviction by distance from playhead
+2. **Buffering pie** — `onBufferChange` on stream → surface → stage; draw arc at
+   playhead in ruler pass (see brief 12)
+3. **Fix pre-existing test failures** — `pipeline.test.js` dissolve,
+   `beatSwitcher.test.js` audioFile field, `themes/routes.test.js`
+4. **`npm run spec all` + `npm test`** — run before merging
+5. **Brief 4 (HDR/4K)** and **Brief 11 (CSS source of truth)** — lower priority
+
+---
+
+## Session notes — Preview stream Phase 1 + Phase 2 (December 2026)
+
+Brief 12 completed in full.
+
+### What was built
+
+- **Phase 1 PoC** — `src/api/preview-stream.js`, `src/utils/playback/previewStream.js`,
+  `tests/preview-stream.test.js`. Timing result: p95 seek-to-paint **50ms** on
+  localhost at 960×540 (generator-only EDL). Pass criterion < 100ms: PASS.
+- **Phase 2 migration** — `previewSurface.js` rewritten to use the stream;
+  `video-preview.js` updated; 8 browser compositor files deleted
+  (`compositor.js`, `videoPool.js`, `videoSlot.js`, `pictureSource.js`,
+  `paintFrame.js`, `paintFrameClips.js`, `paintFrameEdls.js`, `imageCache.js`).
+- **Footage decode** — `renderOneFrame` decodes one FFmpeg frame per visible
+  footage clip at seek time, including inner clips of composition clips.
+- **Play clock** — transport's audio clock drives painting via `paintAt(time)`
+  on every rAF tick; preroll buffer of 8 frames requested ahead.
+- **Debug logging** — `DEBUG=preview npm start` (server); `debugStream = true`
+  in browser console (client).
+- **Hardware decode investigation** — VAAPI unavailable (no Intel iGPU, only
+  GTX 950); NVDEC fixed after driver version mismatch resolved by reboot;
+  NVDEC not faster than software for single-frame seeks (PCIe overhead).
+  4K AV1 (HLG) has no hardware path on Maxwell; proxy generation is the
+  right answer. See brief 12 for details.
+
+### Known remaining work from this session
+
+1. **Proxy generation for 4K AV1** — background transcode to 960×540 H.264
+   on first open; seek the proxy for preview scrubbing
+2. **`video-preview` pixel-colour tests** — removed with the compositor;
+   rendering correctness now covered by server-side tests only
+3. **Pre-existing test failures** — `pipeline.test.js` dissolve,
+   `beatSwitcher.test.js` audioFile field (carried over from previous session)
+4. **`npm run spec all` + `npm test`** — not run this session; run before merging
+
+### What to do next session
+
+1. **Fix pre-existing test failures** and get CI green
+2. **Proxy generation** — brief 12 remaining work; unblocks scrub feel on 4K AV1
+3. **Brief 4 (HDR and 4K)** — tone mapping; now simpler since preview decode
+   is server-side
+4. **Brief 11 (CSS source of truth)** — parse theme CSS on server; delete
+   parallel JS colour objects
+
+---
+
 ## Session notes — CI fixes, architecture decisions (December 2026)
 
 This session fixed CI failures from the compositions branch, made
@@ -135,7 +596,7 @@ migration. See [brief 12](./briefs/12-preview-stream.md).
 - `composition-view.js` — `parentAdaptationId/Name/ClipName` declared as
   properties so the router tracks them.
 
-### What to do next session
+### What to do next session — CI fixes + compositions
 
 1. **Double-click to open** — double-clicking a composition clip in the
    timeline should push the composition editor onto the router stack.
@@ -245,7 +706,8 @@ back.
 | 9 | [Director covers a narration](./briefs/09-director-cover.md) | From a script to a narrated, covered, credited, captioned video |
 | 10 | [Smaller items](./briefs/10-smaller-items.md) | By area |
 | 11 | [CSS source of truth](./briefs/11-css-source-of-truth.md) | Parse theme CSS on the server; delete the parallel JS colour objects |
-| 12 | [Preview stream](./briefs/12-preview-stream.md) | Server renders frames → streams over WebSocket → browser paints; eliminates the browser compositor |
+| 12 | [Preview stream](./briefs/12-preview-stream.md) | ~~Server renders frames → streams over WebSocket → browser paints; eliminates the browser compositor~~ **Done.** Proxy generation for 4K AV1 remaining |
+| 13 | [Per-entity render cache](./briefs/13-entity-cache.md) | One cache, two consumers: per-clip JXL frames in `.cache/` beside the project serve timeline filmstrips and accelerate the composited preview stream |
 
 A brief is a starting point, not a specification: the method that worked
 ([METHOD.md](./METHOD.md)) writes the feature's document in

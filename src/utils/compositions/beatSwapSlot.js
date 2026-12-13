@@ -34,7 +34,7 @@ function seededRandom(seed, idx) {
 function beatsInRange(doc, start, end, beatsOf) {
   const times = [];
   for (const track of doc.tracks) {
-    if (track.type !== 'audio' || track.muted) continue;
+    if (track.type !== 'audio') continue;
     for (const clip of track.clips) {
       if (!clip.sourceFile) continue;
       if (clip.timelineEnd <= start || clip.timelineStart >= end) continue;
@@ -81,8 +81,9 @@ export function beatSwapSlotAt(clip, compEntry, doc, time, beatsOf) {
   const grid = beats.length ? beats.filter((_, i) => i % every === 0) : [];
 
   // Which grid beat are we on or past?
-  let idx = grid.length ? grid.findLastIndex((t) => t <= time) : -1;
-  if (idx < 0) idx = 0;
+  // -1 means we are before the first beat (pre-roll region at the clip start).
+  const rawIdx = grid.length ? grid.findLastIndex((t) => t <= time) : -1;
+  const idx = rawIdx < 0 ? 0 : rawIdx;
 
   const slotIdx =
     params.order === 'ping-pong'
@@ -94,7 +95,8 @@ export function beatSwapSlotAt(clip, compEntry, doc, time, beatsOf) {
   const compositionId = pool[slotIdx].compositionId;
 
   // Local time within the slot's composition.
-  const beatStart = grid[idx] ?? start; // timeline time this slot started
+  // Before the first beat, use the clip's own start so timeSinceBeat is never negative.
+  const beatStart = rawIdx < 0 ? start : (grid[idx] ?? start);
   const timeSinceBeat = time - beatStart; // seconds into this slot
   let localTime;
   if (params.playMode === 'restart') {
@@ -102,7 +104,7 @@ export function beatSwapSlotAt(clip, compEntry, doc, time, beatsOf) {
   } else if (params.playMode === 'random') {
     // Seed by slot index so it's deterministic but different each visit.
     const seed = Number(params.seed || 0) * 1000 + idx;
-    localTime = seededRandom(seed, slotIdx) * 10 + timeSinceBeat; // random offset 0..10s
+    localTime = (seededRandom(seed, slotIdx) / 0xffffffff) * 10 + timeSinceBeat; // random offset 0..10s
   } else {
     // 'continue': accumulate the actual duration of each previous visit to this slot.
     let accumulated = 0;
