@@ -104,7 +104,9 @@ export function videoFadeOutWindow(track, clip) {
  * @returns {number} 0..1
  */
 export function videoOpacity(track, clip, time) {
-  return clamp01(Math.min(risen(clip, time), fallen(clip, time)));
+  const partner = dissolvePartner(track, clip);
+  const fadeOutLevel = partner ? 1 : fallen(clip, time);
+  return clamp01(Math.min(risen(clip, time), fadeOutLevel));
 }
 
 /**

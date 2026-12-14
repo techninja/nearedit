@@ -156,7 +156,11 @@ describe('PUT /themes/:id', () => {
     });
     assert.equal(body.name, 'Hand');
     assert.deepEqual(stored('hand'), tokens);
-    assert.equal(body.problems.length, 1, 'only the note about the token that is not a role');
+    assert.equal(
+      body.problems.length,
+      2,
+      'the token that is not a role, and a contrast note on clipComposition',
+    );
     assert.match(body.problems[0].message, /palette\.ink: not a role of a theme/);
   });
 

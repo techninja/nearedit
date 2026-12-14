@@ -71,7 +71,7 @@ describe('colour arithmetic', () => {
 
 describe('roles', () => {
   it('are about 35, each with a place in a file and a custom property of its own', () => {
-    assert.equal(ROLES.length, 35);
+    assert.equal(ROLES.length, 36);
     for (const key of ['id', 'path', 'token']) {
       assert.equal(new Set(ROLES.map((role) => role[key])).size, ROLES.length, key);
     }
@@ -87,7 +87,7 @@ describe('roles', () => {
       assert.ok(role.required || role.rule, `${role.id} is required or has a rule`);
     }
     assert.deepEqual(REQUIRED_ROLES, ['bg', 'surface', 'text', 'accent']);
-    assert.equal(CLIP_ROLE_IDS.length, 9);
+    assert.equal(CLIP_ROLE_IDS.length, 10);
   });
 
   it('keep every property name the stylesheets already use', () => {

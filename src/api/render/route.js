@@ -11,6 +11,7 @@ import { isBlended } from '#utils/compose/blend.js';
 import { enabledEffects, layerKind, trackOpacity } from '#utils/compose/layers.js';
 import { parseColor } from '#utils/compose/color.js';
 import { cutoutOf } from '#utils/cutout/made.js';
+import { dissolvePartner } from '#utils/edl/levels.js';
 import { RenderError } from './errors.js';
 
 /** @typedef {'auto'|'canvas'|'ffmpeg'} EngineChoice */
@@ -31,6 +32,7 @@ export const REASONS = {
   'track-effect': 'an effect on a track',
   'track-blend': 'a blend mode on a track',
   transparent: 'a transparent background',
+  background: 'a background colour',
   captions: 'captions',
   cutout: 'a person cutout',
   composition: 'a composition clip',
@@ -69,7 +71,7 @@ export function clipNeeds(clip, track) {
   if (isBlended(clip.blendMode)) needs.push('blend');
   // A keyframed volume shapes sound only; every other path changes the picture.
   if (Object.keys(clip.keyframes || {}).some((path) => path !== 'volume')) needs.push('keyframes');
-  const fadesOut = curved(clip.fadeOut, clip.fadeOutCurve);
+  const fadesOut = curved(clip.fadeOut, clip.fadeOutCurve) && !dissolvePartner(track, clip);
   if (curved(clip.fadeIn, clip.fadeInCurve) || fadesOut) needs.push('fade-curve');
   return needs;
 }

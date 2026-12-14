@@ -67,7 +67,7 @@ describe('render: presets, names and progress', () => {
   it('describes the presets', () => {
     assert.deepEqual(
       listPresets().map((p) => p.id),
-      ['draft', 'standard', 'high'],
+      ['draft', 'standard', 'high', 'alpha-webm', 'alpha-prores', 'alpha-ffv1'],
     );
     assert.equal(getPreset().id, 'standard');
     assert.equal(getPreset('nope'), null);

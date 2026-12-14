@@ -19,6 +19,7 @@ test('the action list matches the API.md table', () => {
     score: 'optional',
     remove_silence: 'no',
     beat_sync: 'no',
+    beat_switcher: 'no',
     add_captions: 'optional',
     brand: 'optional',
   });
