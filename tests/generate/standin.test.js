@@ -126,9 +126,11 @@ describe('the preset store', () => {
   after(() => box.cleanup());
 
   it('lists what ships with NearEdit, each preset with its revision', () => {
-    assert.deepEqual(readdirSync(SHIPPED_DIR), ['still']);
-    const [still] = listPresets();
+    assert.deepEqual(readdirSync(SHIPPED_DIR), ['ltxv-i2v', 'ltxv-t2v', 'still']);
+    const [ltxvI2v, ltxvT2v, still] = listPresets();
     assert.deepEqual([still.preset.id, still.origin, still.problems], ['still', 'shipped', []]);
+    assert.deepEqual([ltxvI2v.preset.id, ltxvI2v.origin], ['ltxv-i2v', 'shipped']);
+    assert.deepEqual([ltxvT2v.preset.id, ltxvT2v.origin], ['ltxv-t2v', 'shipped']);
     assert.match(still.revision, /^[0-9a-f]{20}$/);
     assert.equal(loadPreset('still').revision, still.revision);
     assert.equal(loadPreset('nope'), null);
@@ -154,7 +156,7 @@ describe('the preset store', () => {
     assert.notEqual(loadPreset('still').revision, renamed.revision);
     assert.deepEqual(
       listPresets().map((one) => [one.preset.id, one.origin]),
-      [['still', 'data']],
+      [['still', 'data'], ['ltxv-i2v', 'shipped'], ['ltxv-t2v', 'shipped']],
     );
   });
 
@@ -202,10 +204,10 @@ describe('the preset store', () => {
       assert.match(err.message, /^Nothing is connected that can make a picture\. Set COMFYUI_URL/);
       return true;
     });
-    await assert.rejects(kit.plan(box, { kind: 'video', prompt: 'x' }), {
-      status: 503,
-      message:
-        'Nothing is connected that can make a video. No preset makes a video — see GENERATE-SETUP.md',
+    await assert.rejects(kit.plan(box, { kind: 'video', prompt: 'x' }), (err) => {
+      assert.equal(err.status, 503);
+      assert.match(err.message, /^Nothing is connected that can make a video\. Set COMFYUI_URL/);
+      return true;
     });
   });
 });

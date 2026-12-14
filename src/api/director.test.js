@@ -78,6 +78,7 @@ test('GET /director/actions serves the schemas that drive the form', async () =>
       'score',
       'remove_silence',
       'beat_sync',
+      'beat_switcher',
       'add_captions',
       'brand',
     ],

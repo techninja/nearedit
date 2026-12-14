@@ -6,7 +6,15 @@
  * @module utils/director/actionsTimeline
  */
 
-import { NATURAL_SOUND, PADDING, SILENCE_THRESHOLD, range, select, toggle } from './fields.js';
+import {
+  NATURAL_SOUND,
+  PADDING,
+  SILENCE_THRESHOLD,
+  range,
+  select,
+  text,
+  toggle,
+} from './fields.js';
 import { BEAT_SWAP_FIELDS } from '#utils/compositions/beatSwapFields.js';
 
 /**
@@ -118,6 +126,15 @@ export const BEAT_SWITCHER = {
   defaultMode: 'insert',
   inPlace: false,
   prompt: null,
-  fields: BEAT_SWAP_FIELDS,
+  fields: [
+    text(
+      'audioFile',
+      'Audio file',
+      '',
+      'Path to the music or audio file whose beats drive the cuts.',
+    ),
+    text('clips', 'Clips (JSON array)', '[]', 'JSON array of source file paths to cycle through.'),
+    ...BEAT_SWAP_FIELDS,
+  ],
   media: false,
 };
