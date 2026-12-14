@@ -28,7 +28,7 @@ describe('looking at a file', () => {
     const { step, answer, name, busy } = themeImport.get();
     assert.deepEqual([step, name, busy], ['try', 'Solarized Light', '']);
     assert.equal(answer.format, 'base16');
-    assert.equal(answer.notes.length, 11);
+    assert.equal(answer.notes.length, 12);
     assert.equal(page.root.attrs['data-scheme'], 'light');
     assert.equal(page.root.props.get('--color-bg'), '#fdf6e3');
     assert.deepEqual(page.server.library, {}, 'nothing is stored');

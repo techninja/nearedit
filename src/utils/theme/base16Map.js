@@ -22,7 +22,7 @@ export const BASE16_ROLES = Object.freeze({
   ...{ danger: 0x8, warning: 0xa, success: 0xb, info: 0xc },
   ...{ playhead: 0x8, selection: 0xa, snap: 0xc, marker: 0x9 },
   ...{ clipVideo: 0xd, clipAudio: 0xb, clipImage: 0x9, clipTitle: 0xe },
-  ...{ clipGenerator: 0xf, clipWeb: 0xc, clipPlaceholder: 0x3 },
+  ...{ clipGenerator: 0xf, clipWeb: 0xc, clipPlaceholder: 0x3, clipComposition: 0xe },
 });
 
 /** The roles that carry text or a line: each must read on its grounds. */

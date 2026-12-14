@@ -38,12 +38,12 @@ describe('readNotes', () => {
   it('reads which colours a Base16 import moved, from what to what', async () => {
     const { body } = await imported(SOLARIZED_LIGHT);
     const { moved, other } = readNotes(body.notes);
-    assert.equal(moved.length, 11);
+    assert.equal(moved.length, 12);
     assert.deepEqual(other, []);
     assert.deepEqual(moved[0], { what: 'Text', from: '#586e75', to: '#4d6167', least: '4.5' });
     assert.equal(moved.at(-1).what, 'Selection');
     assert.equal(moved.at(-1).least, '3');
-    assert.equal(movedSummary(moved), '11 colours were moved to stay readable');
+    assert.equal(movedSummary(moved), '12 colours were moved to stay readable');
   });
 
   it('counts one colour as one, and none as nothing to say', async () => {

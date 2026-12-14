@@ -14,6 +14,9 @@
   "output": "9",
   "limits": {
     "sizes": [
+      [1344, 768],
+      [768, 1344],
+      [1024, 1024],
       [768, 512],
       [512, 768],
       [512, 512],
@@ -27,7 +30,7 @@
     "checkpoint": {
       "input": ["4", "ckpt_name"],
       "type": "text",
-      "default": "DreamShaper_8_pruned.safetensors",
+      "default": "sd_xl_base_1.0.safetensors",
       "label": "Checkpoint"
     },
     "steps": {
@@ -36,7 +39,7 @@
       "min": 1,
       "max": 60,
       "step": 1,
-      "default": 25,
+      "default": 30,
       "label": "Steps"
     },
     "cfg": {
@@ -71,9 +74,10 @@
       "label": "Scheduler"
     }
   },
-  "model": "DreamShaper 8",
-  "license": "CreativeML Open RAIL-M",
+  "model": "Stable Diffusion XL Base 1.0",
+  "note": "Not yet run on a real ComfyUI — built to the published interface and proved against a stand-in.",
+  "license": "CreativeML Open RAIL++-M",
   "requires": [
-    "A checkpoint in ComfyUI's models/checkpoints — DreamShaper_8_pruned.safetensors by default; name another with the Checkpoint setting"
+    "A checkpoint in ComfyUI's models/checkpoints — sd_xl_base_1.0.safetensors by default; name another with the Checkpoint setting"
   ]
 }
