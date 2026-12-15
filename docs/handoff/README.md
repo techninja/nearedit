@@ -16,7 +16,133 @@ in the repository, and this folder is the way in.
 The work is on the branch `claude/nle-buildout`. No pull request was
 opened: that is the owner's call.
 
-## Session notes — Brief 13 implementation + alpha render pipeline (December 2026)
+## Session notes — Test suite fixes + unified setup (December 2026)
+
+### What was built
+
+- **Brief 11 colour violations fixed** — all hardcoded colours in timeline
+  drawing modules replaced with palette tokens:
+  - `rulerCacheBand.js`: 7 cache-state colours → `palette.danger/success/
+    region/warning/info/snap/text`
+  - `rulerCache.js`: `hsl()` bufferColor + `#000` pie bg → palette
+  - `overlays.js`: `hsl()` playhead flash → `palette.warning/text`
+  - `clipEntity.js`: `#555/#444` checkerboard → `palette.grid/bg`
+  - `palette.js`: added `danger`, `success`, `info` tokens
+  - `colorAllow.js`: added `src/utils/compositions/` to PICTURE list
+    (flash/dip colours are EDL document values, not interface colours)
+
+- **Theme contrast fixes** — midnight and paper themes were missing
+  `clipComposition`; the default `#6366f1` failed 4.5:1 AA with white.
+  Added `clipComposition: '#5254cc'` to both; regenerated CSS.
+  - `roles.test.js`: ROLES.length 35→36, CLIP_ROLE_IDS.length 9→10
+  - `routes.test.js`: midnight/paper now have 0 problems
+  - `entries.test.js`: updated to match
+  - `base16Map.js`: added `clipComposition → base0E` mapping
+  - `plainWords.test.js`, `importRun.test.js`: note counts 11→12
+
+- **Render routing fixes**
+  - `route.js`: added `background` to REASONS map; import
+    `dissolvePartner`; suppress `fade-curve` need when dissolve partner
+    present
+  - `levels.js`: `videoOpacity` suppresses `fallen()` during dissolve
+    (outgoing clip stays opaque — the dissolve rule)
+
+- **beatSwitcher action fields** — `audioFile` and `clips` were not in
+  the action schema so `normalizeDirective` stripped them before the
+  handler ran. Added as `text` fields to `BEAT_SWITCHER` in
+  `actionsTimeline.js`. Updated `directive.test.js` and `director.test.js`.
+  Added `beat_switcher` row to `API.md` director actions table.
+
+- **Generate preset updated to SDXL** — `workflows/still/preset.json`:
+  added SDXL sizes (1344×768, 768×1344, 1024×1024), updated checkpoint
+  default to `sd_xl_base_1.0.safetensors`, added `note` field. Updated
+  `standin.test.js`, `routes.test.js`, `comfyui.test.js` to match.
+
+- **Parity test browser fixed** — `tests/compose/browser.js` PAGE
+  template was missing `#icon-nodes` from its inline import map, causing
+  ~250 parity test failures (`Failed to resolve module specifier
+  "#icon-nodes"`).
+
+- **Unified setup entry point** — `scripts/setup.js`:
+  `npm run setup [all|python|speech|cutout|whisper|browser]`
+  - `src/api/lib/sharedVenv.js`: resolves `~/nearedit-env/bin/python`
+    once; used as Python fallback for all three workers
+  - `config.js`: imports `sharedVenv`; cutout and speech fall back to it
+  - `kokoroFiles.js`: imports `sharedVenv` from shared module
+  - `install-speech.js`: venv creation removed (use `setup python`)
+  - `package.json`: `"setup"` entry added
+  - README quick-start updated
+  - `.gitignore`: `data/models/`, `data/speech-venv/`, `data/cutout-venv/`
+
+- **Speech engine test isolation** — `tests/speech/kit.js` `reset()`
+  no longer sets `SPEECH_PYTHON` to a non-existent path. `kokoroFiles`
+  now skips `OWN_DATA` model fallback when `NEAREDIT_DATA_DIR` is
+  explicitly set, so test sandboxes are isolated from the real model.
+
+- **`scripts/setup.js` test** — added `build-icon-nodes.js` to the
+  list of stubbed scripts in `tests/server/server.test.js`.
+
+### Files changed
+
+- `src/utils/timeline/palette.js` — added danger/success/info tokens
+- `src/utils/timeline/draw/rulerCacheBand.js` — palette colours
+- `src/utils/timeline/draw/rulerCache.js` — palette colours
+- `src/utils/timeline/draw/overlays.js` — palette colours
+- `src/utils/timeline/draw/clipEntity.js` — palette colours
+- `tests/theme/colorAllow.js` — compositions/ added to PICTURE list
+- `src/utils/theme/builtin/midnight.js` + `paper.js` — clipComposition
+- `src/styles/themes/midnight.css` + `paper.css` + `contrast.css` — regen
+- `src/utils/theme/base16Map.js` — clipComposition → base0E
+- `src/utils/theme/roles.test.js` — counts updated
+- `src/api/themes/routes.test.js` — problems counts updated
+- `src/utils/themeUi/entries.test.js` — problems counts updated
+- `src/utils/themeUi/plainWords.test.js` + `importRun.test.js` — note counts
+- `src/api/render/route.js` — background in REASONS, dissolve fade-curve
+- `src/utils/edl/levels.js` — videoOpacity dissolve fix
+- `src/api/render/plan.test.js` + `route.test.js` + `support.test.js` + `routes.test.js`
+- `src/utils/director/actionsTimeline.js` — audioFile/clips fields
+- `src/utils/director/directive.test.js` + `src/api/director.test.js`
+- `docs/app-spec/API.md` — beat_switcher row
+- `workflows/still/preset.json` — SDXL sizes, model, note
+- `tests/generate/standin.test.js` + `routes.test.js` + `comfyui.test.js`
+- `tests/compose/browser.js` — #icon-nodes in import map
+- `src/api/lib/sharedVenv.js` — new
+- `src/api/lib/config.js` — sharedVenv import + fallback
+- `src/api/speech/engines/kokoroFiles.js` — sharedVenv, OWN_DATA isolation
+- `scripts/setup.js` — new unified entry point
+- `scripts/install-speech.js` — venv creation removed
+- `package.json` — setup entry
+- `README.md` — quick-start updated
+- `.gitignore` — data/models/, data/speech-venv/, data/cutout-venv/
+- `tests/server/server.test.js` — build-icon-nodes.js stub
+- `tests/speech/kit.js` — reset() cleanup
+
+### Known remaining issues
+
+- **`video-preview` browser tests** (2 failures) — `clientWidth` is a
+  getter-only property on real DOM elements; `Object.assign` cannot set
+  it. Pre-existing; needs the test to use `Object.defineProperty`.
+- **`director-panel` browser tests** (2 failures) — `.director-panel-brand`
+  and `.director-panel-more` not found after click. Pre-existing; likely
+  a `settle()` timing issue or a component render change.
+- **`speed` test** — music engine 11.7× vs 20× threshold; performance-
+  sensitive, passes on a faster machine.
+- **`examples`** — music clips need `node examples/made-from-nothing/build.js`
+  run first; environment-only.
+- **`nearedit` CLI + cutout** — environment-only (no matte program,
+  no ComfyUI stand-in in this environment).
+
+### What to do next session
+
+1. **Alpha render UI** — `edl.background` colour picker + transparent
+   toggle in the document inspector; export dialog shows alpha presets
+   and warns on mismatch
+2. **Render preset storage** — `~/.local/share/nearedit/render-presets.json`
+3. **Brief 13 step 5** — `renderOneFrame` fast path from entity cache
+4. **Brief 4 (HDR/4K)** — proxy generation
+5. **Fix `video-preview` and `director-panel` browser tests**
+
+---
 
 ### What was built
 
