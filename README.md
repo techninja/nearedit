@@ -203,28 +203,19 @@ footage, press **Analyse project**, then open the editor and run **Base
 edit** in the Director tab. Tweak, then **Export**. Press `?` in the editor
 for the shortcuts.
 
-To record web pages (web clips) NearEdit needs one extra browser build,
-which it never downloads by itself:
+The optional extras — a shared Python venv, the speech and cutout models,
+and the browser for web-clip recording — are installed in one step:
 
 ```bash
-npm run install-browser
+npm run setup          # everything
+npm run setup -- python   # shared venv only (onnxruntime, kokoro-onnx, faster-whisper)
+npm run setup -- speech   # Kokoro voice model (~350 MB)
+npm run setup -- cutout   # MODNet matting model (~26 MB)
+npm run setup -- browser  # Chromium for web-clip recording
 ```
 
-To cut people out of their background NearEdit needs a small matting model
-(26 MB) and a Python with `onnxruntime` and `numpy`; again, nothing is
-downloaded until you ask:
-
-```bash
-npm run install-cutout
-```
-
-To narrate from text with the built-in voice NearEdit needs a speech model
-and its voices (about 350 MB) and a Python with `kokoro-onnx`; the same
-rule — nothing until you ask:
-
-```bash
-npm run install-speech
-```
+The individual scripts still work (`npm run install-speech` etc.) if you
+prefer to install pieces separately.
 
 By default the folder browser can see your home directory. To use footage
 elsewhere, set `BROWSE_ROOTS` in `.env.local`:

@@ -9,6 +9,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getSpeechSettings } from '../settings.js';
+import { sharedVenv } from '../../lib/sharedVenv.js';
 
 export const WORKER_SCRIPT = fileURLToPath(
   new URL('../../../../workers/speech.py', import.meta.url),
@@ -17,10 +18,6 @@ export const WORKER_SCRIPT = fileURLToPath(
 export const MODELS_FOLDER = 'models';
 export const MODEL_FILE = 'kokoro-v1.0.onnx';
 export const VOICES_FILE = 'voices-v1.0.bin';
-/** Venv `npm run install-speech` creates beside the models. */
-export const VENV_FOLDER = 'speech-venv';
-/** The interpreter inside the venv, relative to its root. */
-export const VENV_PYTHON = process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python';
 /**
  * Version of the worker's own part in the sound: how a text is cut into
  * passages, the pause between them. Raise it when the same text, voice and
@@ -60,10 +57,8 @@ export function kokoroFiles(settings = getSpeechSettings()) {
   const voices = settings.voices.trim()
     ? resolve(settings.voices.trim())
     : join(dirname(model), VOICES_FILE);
-  // Default to the venv install-speech creates in the data folder.
-  const venv = join(settings.dataDir, VENV_FOLDER, VENV_PYTHON);
-  const python =
-    settings.python !== 'python3' ? settings.python : existsSync(venv) ? venv : settings.python;
+  // Default to the shared venv install-python creates; fall back to configured python.
+  const python = settings.python !== 'python3' ? settings.python : (sharedVenv ?? settings.python);
   return { python, model, voices, chosen, threads: settings.threads };
 }
 

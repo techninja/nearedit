@@ -8,6 +8,7 @@
 import { resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { transcriptionConfig } from './configTranscription.js';
+import { sharedVenv } from './sharedVenv.js';
 
 /**
  * Split a newline/comma/colon-free list of absolute paths.
@@ -110,7 +111,7 @@ export function getConfig() {
     // Person cutout: the matte worker's Python and model, or a program of one's own
     // (CUTOUT.md § The matte model). `model` is '' when unset: provider.js looks for it.
     cutout: {
-      python: env.CUTOUT_PYTHON || env.FASTER_WHISPER_PYTHON || 'python3',
+      python: env.CUTOUT_PYTHON || env.FASTER_WHISPER_PYTHON || sharedVenv || 'python3',
       model: env.CUTOUT_MODEL || '',
       command: env.CUTOUT_COMMAND || '',
     },
@@ -134,7 +135,12 @@ export function getConfig() {
     // Narration from text: the engine, and what each one needs (SPEECH.md § Engines)
     speech: {
       provider: env.SPEECH_PROVIDER || 'auto', // auto | kokoro | openai | system | command | none
-      python: env.SPEECH_PYTHON || env.CUTOUT_PYTHON || env.FASTER_WHISPER_PYTHON || 'python3',
+      python:
+        env.SPEECH_PYTHON ||
+        env.CUTOUT_PYTHON ||
+        env.FASTER_WHISPER_PYTHON ||
+        sharedVenv ||
+        'python3',
       model: env.SPEECH_MODEL || '', // kokoro: the .onnx file; openai: the model's name
       url: env.SPEECH_URL || '',
       apiKey: env.SPEECH_API_KEY || '',

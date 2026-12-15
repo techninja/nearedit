@@ -8,6 +8,7 @@
   "scripts": {
     "test": "node scripts/test.js",
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local src/server.js",
+    "setup": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/setup.js",
     "install-browser": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/install-browser.js",
     "install-cutout": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/install-cutout.js",
     "install-python": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/install-python.js",
