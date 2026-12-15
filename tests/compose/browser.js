@@ -23,7 +23,7 @@ const TYPES = {
 };
 const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/vendor/fonts/fonts.css">
-<script type="importmap">{ "imports": { "#utils/": "/utils/" } }</script>
+<script type="importmap">{ "imports": { "#utils/": "/utils/", "#icon-nodes": "/icon-nodes.json" } }</script>
 </head><body></body></html>`;
 
 /**
