@@ -108,7 +108,7 @@ describe('the ComfyUI generator, against the stand-in', () => {
       ...{ kind: 'image', width: 1344, height: 768, duration: 0, seed: 7, backend: 'comfyui' },
       ...{ preset: 'still', cached: false, standIn: false },
       ...{
-        model: 'Stable Diffusion XL 1.0',
+        model: 'Stable Diffusion XL Base 1.0',
         license: 'CreativeML Open RAIL++-M',
         note: '',
         clipId: 'c1',
@@ -134,7 +134,7 @@ describe('the ComfyUI generator, against the stand-in', () => {
     assert.deepEqual([meta.request.width, meta.request.knobs.steps], [1344, 6]);
     const sidecar = JSON.parse(readFileSync(`${made.file}.nearedit.json`, 'utf8'));
     assert.deepEqual(sidecar.source, {
-      ...{ title: 'AI-generated picture', creator: 'Stable Diffusion XL 1.0' },
+      ...{ title: 'AI-generated picture', creator: 'Stable Diffusion XL Base 1.0' },
       ...{ provider: 'generated', license: 'CreativeML Open RAIL++-M' },
     });
   });
@@ -208,7 +208,7 @@ describe('the ComfyUI generator, against the stand-in', () => {
     writeFileSync(join(box.project, 'notes.txt'), 'x');
     await assert.rejects(make({ ...turn, start: 'notes.txt' }), { status: 422 });
     const ignored = await make({ ...FOREST, seed: 99, settings: { steps: 1 }, start: still.file });
-    assert.equal(ignored.note, '“Still picture” takes no start picture: it was left out');
+    assert.equal(ignored.note, '"Still picture" takes no start picture: it was left out');
   });
 
   it('gives a clip that names no preset one that begins as it does', async () => {

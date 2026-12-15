@@ -41,7 +41,6 @@ export function speechSandbox(name) {
     for (const setting of SETTINGS) delete process.env[setting];
     // No voice of the machine's own, and no transcriber, unless a test says so.
     Object.assign(process.env, { SPEECH_PROVIDER: 'kokoro', TRANSCRIBE_PROVIDER: 'none' });
-    process.env.SPEECH_PYTHON = join(box.root, 'no-python');
   };
   reset();
   return { ...box, made: generateDir(box.project), reset };

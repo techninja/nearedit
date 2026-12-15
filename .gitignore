@@ -9,6 +9,9 @@ data/renders/
 data/previews/
 data/transcode/
 data/tmp/
+data/models/
+data/speech-venv/
+data/cutout-venv/
 data/browsers/
 data/models/
 data/kits/

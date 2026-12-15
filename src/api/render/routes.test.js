@@ -85,7 +85,7 @@ describe('render: routes and job', () => {
     const { data } = await (await fetch(`${base}/render/presets`)).json();
     assert.deepEqual(
       data.map((p) => p.id),
-      ['draft', 'standard', 'high'],
+      ['draft', 'standard', 'high', 'alpha-webm', 'alpha-prores', 'alpha-ffv1'],
     );
     assert.ok(data.every((p) => p.label && p.description));
   });

@@ -17,6 +17,10 @@ export const WORKER_SCRIPT = fileURLToPath(
 export const MODELS_FOLDER = 'models';
 export const MODEL_FILE = 'kokoro-v1.0.onnx';
 export const VOICES_FILE = 'voices-v1.0.bin';
+/** Venv `npm run install-speech` creates beside the models. */
+export const VENV_FOLDER = 'speech-venv';
+/** The interpreter inside the venv, relative to its root. */
+export const VENV_PYTHON = process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python';
 /**
  * Version of the worker's own part in the sound: how a text is cut into
  * passages, the pause between them. Raise it when the same text, voice and
@@ -46,12 +50,21 @@ const OWN_DATA = fileURLToPath(new URL('../../../../data', import.meta.url));
 export function kokoroFiles(settings = getSpeechSettings()) {
   const named = settings.model.trim();
   const chosen = /\.onnx$/i.test(named);
-  const places = [settings.dataDir, OWN_DATA].map((dir) => join(dir, MODELS_FOLDER, MODEL_FILE));
+  // When NEAREDIT_DATA_DIR is set explicitly, trust it; otherwise also check OWN_DATA
+  // so the CLI works from any directory.
+  const searchDirs = process.env.NEAREDIT_DATA_DIR
+    ? [settings.dataDir]
+    : [settings.dataDir, OWN_DATA];
+  const places = searchDirs.map((dir) => join(dir, MODELS_FOLDER, MODEL_FILE));
   const model = chosen ? resolve(named) : places.find((file) => existsSync(file)) || places[0];
   const voices = settings.voices.trim()
     ? resolve(settings.voices.trim())
     : join(dirname(model), VOICES_FILE);
-  return { python: settings.python, model, voices, chosen, threads: settings.threads };
+  // Default to the venv install-speech creates in the data folder.
+  const venv = join(settings.dataDir, VENV_FOLDER, VENV_PYTHON);
+  const python =
+    settings.python !== 'python3' ? settings.python : existsSync(venv) ? venv : settings.python;
+  return { python, model, voices, chosen, threads: settings.threads };
 }
 
 /**

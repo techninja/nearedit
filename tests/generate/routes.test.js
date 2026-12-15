@@ -67,9 +67,9 @@ describe('generate routes', () => {
     );
     assert.deepEqual(
       body.presets.map((one) => [one.id, one.kind, one.backend, one.available]),
-      [['still', 'image', 'comfyui', true]],
+      [['ltxv-i2v', 'video', 'comfyui', true], ['ltxv-t2v', 'video', 'comfyui', true], ['still', 'image', 'comfyui', true]],
     );
-    assert.deepEqual(body.defaults, { image: 'still', video: '' });
+    assert.deepEqual(body.defaults, { image: 'still', video: 'ltxv-t2v' });
     assert.equal(body.presets[0].knobs.steps.type, 'number');
   });
 
@@ -101,7 +101,7 @@ describe('generate routes', () => {
         seed: generate.seed,
       },
       ...{ backend: 'comfyui', preset: 'still', cached: false, standIn: false },
-      ...{ model: 'Stable Diffusion XL 1.0', license: 'CreativeML Open RAIL++-M', note: '' },
+      ...{ model: 'Stable Diffusion XL Base 1.0', license: 'CreativeML Open RAIL++-M', note: '' },
       clipId: 'clip_1',
     });
     assert.ok(existsSync(file) && basis.startsWith('comfyui|'));
