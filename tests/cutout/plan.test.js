@@ -11,6 +11,7 @@ import { join, resolve } from 'node:path';
 import * as cutout from '../../src/api/cutout/index.js';
 import { conformFilters, holdFilters, openInput } from '../../src/api/render/conform.js';
 import { getConfig } from '../../src/api/lib/config.js';
+import { sharedVenv } from '../../src/api/lib/sharedVenv.js';
 
 const { matteSmoothing, pictureSize, planCutout, splitCommand } = cutout;
 const HD = { hasVideo: true, width: 1920, height: 1080, pixFmt: 'yuv420p' };
@@ -99,7 +100,7 @@ describe('the matte program', () => {
 
   it("is the built-in worker with CUTOUT_PYTHON, else the transcriber's Python, else python3", () => {
     for (const name of env) delete process.env[name];
-    assert.equal(cutout.findProvider().python, 'python3');
+    assert.equal(cutout.findProvider().python, sharedVenv ?? 'python3');
     process.env.FASTER_WHISPER_PYTHON = '/env/bin/python';
     assert.equal(cutout.findProvider().python, '/env/bin/python');
     process.env.CUTOUT_PYTHON = '/cut/bin/python';

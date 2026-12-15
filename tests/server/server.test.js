@@ -226,33 +226,30 @@ describe('node src/server.js', () => {
 });
 
 describe('scripts/setup.js', () => {
-  it('creates .env.local on a fresh clone and never overwrites an existing one', async () => {
+  it('runs each requested install step and exits 0 when all succeed', async () => {
     const clone = join(box.root, 'clone');
     mkdirSync(join(clone, 'scripts'), { recursive: true });
     copyFileSync(join(ROOT, 'scripts', 'setup.js'), join(clone, 'scripts', 'setup.js'));
-    for (const step of ['vendor-deps.js', 'vendor-fonts.js', 'build-icons.js', 'build-icon-nodes.js']) {
+    // Stub each install script so it exits 0 and leaves a marker file
+    for (const step of ['install-python.js', 'install-speech.js', 'install-cutout.js', 'install-browser.js']) {
       const marker = JSON.stringify(join(clone, `${step}.ran`));
       const body = `import { writeFileSync } from 'node:fs';\nwriteFileSync(${marker}, '');\n`;
       writeFileSync(join(clone, 'scripts', step), body);
     }
-    const run = () =>
+    const run = (arg) =>
       new Promise((done) => {
-        const child = spawn(process.execPath, [join(clone, 'scripts', 'setup.js')]);
+        const args = [join(clone, 'scripts', 'setup.js'), ...(arg ? [arg] : [])];
+        const child = spawn(process.execPath, args);
         child.on('exit', done);
       });
-    assert.equal(await run(), 0);
-    const envLocal = join(clone, '.env.local');
-    assert.ok(existsSync(envLocal));
-    assert.ok(existsSync(join(clone, 'vendor-deps.js.ran')), 'vendor step still runs');
-    assert.ok(existsSync(join(clone, 'build-icons.js.ran')), 'icon step still runs');
-    const lines = readFileSync(envLocal, 'utf-8').split('\n').filter(Boolean);
-    assert.ok(
-      lines.every((line) => line.startsWith('#')),
-      'it sets no variables',
-    );
-
-    writeFileSync(envLocal, 'PORT=7000\n');
-    assert.equal(await run(), 0);
-    assert.equal(readFileSync(envLocal, 'utf-8'), 'PORT=7000\n');
+    // 'all' runs every step
+    assert.equal(await run('all'), 0);
+    for (const step of ['install-python.js', 'install-speech.js', 'install-cutout.js', 'install-browser.js']) {
+      assert.ok(existsSync(join(clone, `${step}.ran`)), `${step} ran`);
+    }
+    // a single step
+    assert.equal(await run('python'), 0);
+    // unknown step exits 1
+    assert.equal(await run('nope'), 1);
   });
 });

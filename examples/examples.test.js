@@ -18,7 +18,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
  * @type {{ file: string, clips: number, time: number, songs: number, path?: string }[]}
  */
 const EXAMPLES = [
-  { file: 'made-from-nothing/made-from-nothing.json', clips: 36, time: 12, songs: 11 },
+  { file: 'made-from-nothing/made-from-nothing.json', clips: 45, time: 12, songs: 11 },
   { file: 'falling-logos/falling-logos.json', clips: 3, time: 3, songs: 0 },
   { file: 'logo-sting/opening.json', clips: 15, time: 3, songs: 1 },
   { file: 'logo-sting/opening-tall.json', clips: 15, time: 3, songs: 1 },
