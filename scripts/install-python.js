@@ -84,22 +84,26 @@ process.env.FASTER_WHISPER_PYTHON = python;
 const { dataDir } = getConfig();
 let allReady = true;
 
+// Cutout and speech probes may report missing models — that is expected when
+// install-cutout / install-speech have not run yet. Only fail on package errors.
 process.stdout.write('\nProbing cutout (person_matte.py) … ');
 const cutout = await probeBuiltin({ ...builtinProvider(), python });
-if (cutout.reason) {
+const cutoutMissingModel = cutout.reason?.includes('No model');
+if (cutout.reason && !cutoutMissingModel) {
   console.log(`not ready\n  ${cutout.reason}`);
   allReady = false;
-} else console.log(`ready\n  ${cutout.detail}`);
+} else console.log(cutoutMissingModel ? `model not yet installed` : `ready\n  ${cutout.detail}`);
 
 process.stdout.write('\nProbing speech (speech.py / Kokoro) … ');
 const speech = await probeKokoro({
   ...kokoroFiles({ dataDir, python, model: '', voices: '', chosen: false, threads: 0 }),
   python,
 });
-if (!speech.available) {
+const speechMissingModel = !speech.available && speech.reason?.includes('No model');
+if (!speech.available && !speechMissingModel) {
   console.log(`not ready\n  ${speech.reason}`);
   allReady = false;
-} else console.log(`ready\n  ${speech.detail}`);
+} else console.log(speechMissingModel ? `model not yet installed` : `ready\n  ${speech.detail}`);
 
 process.stdout.write('\nProbing transcription (faster_whisper_transcribe.py) … ');
 const fwCheck = spawnSync(python, ['-c', 'import faster_whisper'], { encoding: 'utf8' });
