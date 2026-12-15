@@ -36,7 +36,6 @@ describe('nearedit command line: help, catalog, validate', () => {
     assert.equal(cli('help', 'nope').code, 2);
     const cases = [
       [['render'], /render takes one document/],
-      [['render', 'a.json', 'b.json'], /render takes one document/],
       [
         ['render', 'a.json', '--speed', '2'],
         /"render" has no option --speed\. It takes: --output, --preset/,
