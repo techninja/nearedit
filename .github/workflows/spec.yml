@@ -35,6 +35,13 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
 
+      - name: Build generated assets
+        run: |
+          node scripts/vendor-deps.js
+          node scripts/vendor-fonts.js
+          node scripts/build-icon-nodes.js
+          node scripts/build-icons.js
+
       - name: Spec compliance
         run: node scripts/spec.js all
 
