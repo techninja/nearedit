@@ -16,7 +16,6 @@
     "test-project": "node scripts/make-test-project.js",
     "dev": "node --watch --env-file-if-exists=.env --env-file-if-exists=.env.local src/server.js",
     "watch": "clearstack check watch",
-    "postinstall": "node scripts/setup.js",
     "spec": "node scripts/spec.js",
     "release": "node scripts/release.js",
     "render": "node --env-file-if-exists=.env --env-file-if-exists=.env.local bin/nearedit.js render",

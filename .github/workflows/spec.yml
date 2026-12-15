@@ -27,8 +27,10 @@ jobs:
 
       - run: npm ci
 
-      - name: Install Python venv (onnxruntime, faster-whisper, kokoro-onnx)
-        run: node scripts/setup.js python
+      - name: Install optional extras (Python venv, models, browser)
+        run: npm run setup -- all
+        env:
+          WEB_CAPTURE_NO_SANDBOX: 1
 
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps

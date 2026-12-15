@@ -21,7 +21,12 @@ import { dirname, join } from 'node:path';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const node = process.execPath;
-const env = { ...process.env, NODE_USE_ENV_PROXY: process.env.HTTPS_PROXY ? '1' : undefined };
+const env = {
+  ...process.env,
+  NODE_USE_ENV_PROXY: process.env.HTTPS_PROXY ? '1' : undefined,
+  // Containers (CI, Docker) need no-sandbox for the browser probe
+  WEB_CAPTURE_NO_SANDBOX: process.env.WEB_CAPTURE_NO_SANDBOX || '1',
+};
 
 const STEPS = {
   python: 'install-python.js',
