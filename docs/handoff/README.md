@@ -18,7 +18,7 @@ opened: that is the owner's call.
 
 ## Session notes — Test suite fixes + unified setup (December 2026)
 
-### What was built
+### What was built — test suite fixes + unified setup
 
 - **Brief 11 colour violations fixed** — all hardcoded colours in timeline
   drawing modules replaced with palette tokens:
@@ -82,7 +82,7 @@ opened: that is the owner's call.
 - **`scripts/setup.js` test** — added `build-icon-nodes.js` to the
   list of stubbed scripts in `tests/server/server.test.js`.
 
-### Files changed
+### Files changed — test suite fixes + unified setup
 
 - `src/utils/timeline/palette.js` — added danger/success/info tokens
 - `src/utils/timeline/draw/rulerCacheBand.js` — palette colours
@@ -117,7 +117,7 @@ opened: that is the owner's call.
 - `tests/server/server.test.js` — build-icon-nodes.js stub
 - `tests/speech/kit.js` — reset() cleanup
 
-### Known remaining issues
+### Known remaining issues — test suite fixes + unified setup
 
 - **`video-preview` browser tests** (2 failures) — `clientWidth` is a
   getter-only property on real DOM elements; `Object.assign` cannot set
@@ -132,7 +132,7 @@ opened: that is the owner's call.
 - **`nearedit` CLI + cutout** — environment-only (no matte program,
   no ComfyUI stand-in in this environment).
 
-### What to do next session
+### What to do next session — test suite fixes + unified setup
 
 1. **Alpha render UI** — `edl.background` colour picker + transparent
    toggle in the document inspector; export dialog shows alpha presets
@@ -144,7 +144,7 @@ opened: that is the owner's call.
 
 ---
 
-### What was built
+### What was built — Brief 13 + alpha render pipeline
 
 - **Brief 13 steps 1–4 complete** — per-entity render cache fully wired:
   - Step 1: `src/api/lib/projectCache.js` — `.cache/previews/` and
@@ -205,7 +205,7 @@ opened: that is the owner's call.
   - `segment.js` + `still.js`: pass `opaque=false` to `drawFrame` when
     background is transparent
 
-### Files changed
+### Files changed — Brief 13 + alpha render pipeline
 
 - `src/api/lib/projectCache.js` — new: `openPreviewCache`, `openEntityCache`
 - `src/api/preview-stream-cache.js` — `openCache` takes `projectFolder`
@@ -231,7 +231,7 @@ opened: that is the owner's call.
 - `src/utils/timeline/stageLoop.js` — `onEntityFrameLoaded` subscription
 - `src/utils/playback/previewSurface.js` — `onDocChange` invalidation + re-seek
 
-### Known remaining issues
+### Known remaining issues — Brief 13 + alpha render pipeline
 
 - **Brief 13 step 5 not done** — `renderOneFrame` fast path (composite
   from entity cache when all clips warm, skip FFmpeg). The invalidation
@@ -253,7 +253,7 @@ opened: that is the owner's call.
   `beatSwitcher.test.js` audioFile field, `themes/routes.test.js`.
 - **`npm test`** — not run this session; spec checks 11/11 throughout.
 
-### What to do next session
+### What to do next session — Brief 13 + alpha render pipeline
 
 1. **Alpha render UI** — `edl.background` colour picker + transparent
    toggle in the document inspector; export dialog shows alpha presets
