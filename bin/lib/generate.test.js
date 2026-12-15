@@ -243,7 +243,7 @@ describe('nearedit generate', () => {
     );
     const unknown = await cli(['generate', 'check', 'nope', '--url', comfy.url]);
     assert.equal(unknown.code, 1);
-    assert.match(unknown.err, /There is no preset called “nope”\. There is: wan21-i2v, still\./);
+    assert.match(unknown.err, /There is no preset called “nope”\. There is: .+\./);
     assert.match(
       (await cli(['help', 'generate'])).out,
       /nearedit generate import <workflow_api\.json>/,

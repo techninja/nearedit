@@ -21,6 +21,18 @@ const { start, stop } = await import('../src/server.js');
 
 // ── known test project (registered in data/registry.json) ───────────────────
 const PROJECT_ID    = '6cf366c0-a3f1-4281-aa9b-789c7c2f93a6';
+
+// Skip when the project is not registered (CI, fresh clone)
+{
+  const { existsSync, readFileSync } = await import('node:fs');
+  const reg = join(ROOT, 'data', 'registry.json');
+  const registered = existsSync(reg) &&
+    JSON.parse(readFileSync(reg, 'utf8')).some?.((p) => p.id === PROJECT_ID);
+  if (!registered) {
+    console.log('preview-stream: project not registered, skipping.');
+    process.exit(0);
+  }
+}
 const ADAPTATION_ID = 'c4544cda-2920-4907-a5f1-7540d2034ea9';
 const TIMELINE_DURATION = 59.17;
 const WIDTH = 960;
