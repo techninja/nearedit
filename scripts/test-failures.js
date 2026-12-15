@@ -5,18 +5,22 @@
  * @module scripts/test-failures
  */
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, readFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const LOG = '/tmp/nearedit-test.log';
 
-const result = spawnSync(process.execPath, [join(ROOT, 'scripts', 'test.js'), ...process.argv.slice(2)], {
-  cwd: ROOT,
-  stdio: ['ignore', 'pipe', 'pipe'],
-  encoding: 'utf-8',
-});
+const result = spawnSync(
+  process.execPath,
+  [join(ROOT, 'scripts', 'test.js'), ...process.argv.slice(2)],
+  {
+    cwd: ROOT,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    encoding: 'utf-8',
+  },
+);
 
 const out = (result.stdout || '') + (result.stderr || '');
 writeFileSync(LOG, out);

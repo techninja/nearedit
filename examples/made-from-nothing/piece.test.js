@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clipKind, isMusicClip, validateEdl } from '#utils/edl/index.js';
+import { clipKind, validateEdl } from '#utils/edl/index.js';
 import { requirements } from '#utils/compose/index.js';
 import { barTimes, musicSeconds, validateSong } from '#utils/music/index.js';
 import { renderFrame } from '../../src/api/compose/index.js';
