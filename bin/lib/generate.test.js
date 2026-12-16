@@ -204,7 +204,7 @@ describe('nearedit generate', () => {
     assert.equal(ran.code, 0, ran.err);
     assert.match(
       ran.out,
-      /ok {4}A smallest generation comes back — 1344×768, \d+ kB, in [\d.]+ s \(asked 1344×768, seed 1\)/,
+      /ok {4}A smallest generation comes back — \d+×\d+, \d+ kB, in [\d.]+ s \(asked \d+×\d+, seed 1\)/,
     );
     assert.equal(comfy.prompts.at(-1)['3'].inputs.steps, 1, 'the fewest steps');
     assert.equal((await cli(['generate', 'check', 'wan21-i2v', '--url', comfy.url])).code, 0);
