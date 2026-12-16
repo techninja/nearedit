@@ -37,17 +37,17 @@ function fakeStream(color = '#00ff00') {
         frameCallback({ time, bitmap, ms: { decode: 0, compose: 0, encode: 0 } });
       });
     },
-    play(time) {
-      this.seek(time);
-    },
+    paintAt(time) { this.seek(time); },
+    play(time) { this.seek(time); },
     stop() {},
-    onFrame(cb) {
-      frameCallback = cb;
-    },
-    onReady(cb) {
-      readyCallback = cb;
-      void readyCallback?.();
-    },
+    preroll() { return Promise.resolve(); },
+    startPlay() {},
+    invalidate() {},
+    setLoop() {},
+    onFrame(cb) { frameCallback = cb; },
+    onReady(cb) { readyCallback = cb; void readyCallback?.(); },
+    onBufferChange() {},
+    onCacheProgress() {},
     close() {},
   });
 
