@@ -1,0 +1,18 @@
+stock-credits-option {
+  display: block;
+
+  /* What the licences ask for, said where the export is decided. */
+  & .stock-credits-statement {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: var(--space-xs) 0 0;
+    padding: var(--space-xs) var(--space-sm);
+    border-left: 2px solid var(--color-info);
+    background: color-mix(in srgb, var(--color-info) 8%, transparent);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+}

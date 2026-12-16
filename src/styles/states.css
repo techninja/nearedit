@@ -1,0 +1,17 @@
+/* How strongly something is drawn that cannot be used, or is not there yet.
+
+   A dimmed control still has to be read — one wants to know what it is
+   that cannot be done. So its strength is one measure for the whole
+   interface, by scheme: with it the quiet text colour stands at about 3:1
+   on the ground, a surface and the quiet fill of every built-in theme,
+   plainly fainter than a control at rest (5:1 and more). Components dim
+   with `opacity: var(--opacity-dim)`; none picks a strength of its own. */
+
+:root {
+  --opacity-dim: 0.72;
+}
+
+/* On a dark ground the same step shows with less. */
+[data-scheme='dark'] {
+  --opacity-dim: 0.6;
+}

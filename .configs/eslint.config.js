@@ -1,13 +1,12 @@
 import prettier from 'eslint-config-prettier';
-import jsdoc from 'eslint-plugin-jsdoc';
 import unusedImports from 'eslint-plugin-unused-imports';
 
 export default [
   {
     files: ['**/*.js'],
-    plugins: { jsdoc, 'unused-imports': unusedImports },
+    plugins: { 'unused-imports': unusedImports },
     languageOptions: {
-      ecmaVersion: 2024,
+      ecmaVersion: 2025,
       sourceType: 'module',
       globals: {
         console: 'readonly',
@@ -37,21 +36,9 @@ export default [
       eqeqeq: ['error', 'always'],
       'no-unused-vars': 'off',
       'unused-imports/no-unused-imports': 'error',
-      'unused-imports/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      'unused-imports/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       'no-console': 'off',
       'no-empty': ['error', { allowEmptyCatch: false }],
-
-      // JSDoc enforcement
-      'jsdoc/require-jsdoc': [
-        'warn',
-        {
-          require: { FunctionDeclaration: true },
-          checkConstructors: false,
-        },
-      ],
-      'jsdoc/require-param-type': 'warn',
-      'jsdoc/require-returns-type': 'warn',
-      'jsdoc/valid-types': 'warn',
     },
   },
   {

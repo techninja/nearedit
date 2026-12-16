@@ -1,0 +1,97 @@
+generate-create {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 0 var(--space-sm) var(--space-sm);
+
+  & .generate-create-about,
+  & .generate-create-note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  /* Three equal choices across the panel. */
+  & .generate-create-kinds {
+    display: flex;
+  }
+
+  & .generate-create-kinds > button {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-width: 0;
+    height: var(--control-h);
+    cursor: pointer;
+  }
+
+  & .generate-create-words {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  & .generate-create-words textarea[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+
+  & .generate-create-choices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  /* Rows of the choices line up with the box above them. */
+  & .generate-create-choices .field-row,
+  & .generate-create-choices field-number {
+    padding-inline: 0;
+  }
+
+  & .generate-create-voice {
+    align-items: start;
+  }
+
+  & .generate-create-voice .field-label {
+    line-height: var(--control-h);
+  }
+
+  /* Nothing can make it: a note, not an error — the stand-in is added all the same. */
+  & .generate-create-cannot {
+    background: color-mix(in srgb, var(--color-warning) 14%, transparent);
+    font-size: var(--text-xs);
+
+    /* The icon carries the amber; the words stay text. */
+    & > app-icon {
+      color: var(--color-warning);
+    }
+  }
+
+  & .generate-create-reason {
+    overflow-wrap: anywhere;
+  }
+
+  & code {
+    padding: 0 0.25em;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-3);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  & .generate-create-problem {
+    margin: 0;
+  }
+
+  & .generate-create-add {
+    justify-content: center;
+  }
+
+  & generate-connected {
+    margin-top: var(--space-xs);
+    padding-top: var(--space-xs);
+    border-top: 1px solid var(--color-border);
+  }
+}

@@ -1,0 +1,266 @@
+diff -ruN -x node_modules snapshot/src/api/lib/ffmpeg.js spike/src/api/lib/ffmpeg.js
+--- snapshot/src/api/lib/ffmpeg.js	2026-11-27 04:32:15.000000000 +0000
++++ spike/src/api/lib/ffmpeg.js	2026-11-28 21:48:04.145996425 +0000
+@@ -129,6 +129,8 @@
+       fps: parseFraction(video.avg_frame_rate) || parseFraction(video.r_frame_rate),
+       codec: video.codec_name,
+       pixFmt: video.pix_fmt,
++      colorTransfer: video.color_transfer || '',
++      colorPrimaries: video.color_primaries || '',
+       rotation: Number(rotate ?? video.tags?.rotate ?? 0) || 0,
+     }),
+     ...(audio && {
+diff -ruN -x node_modules snapshot/src/api/previews/frame.js spike/src/api/previews/frame.js
+--- snapshot/src/api/previews/frame.js	2026-11-27 04:45:59.000000000 +0000
++++ spike/src/api/previews/frame.js	2026-11-28 21:48:04.147807012 +0000
+@@ -72,7 +72,7 @@
+   return pictureLimit(async () => {
+     const picture = await describePicture(sourcePath, sourceStat);
+     const time = Math.min(opts.time, picture.duration);
+-    const scale = scaleFilter(`min(${opts.height - (opts.height % 2)}\\,ih)`);
++    const scale = scaleFilter(`min(${opts.height - (opts.height % 2)}\\,ih)`, picture.hdr);
+     /**
+      * @param {string[]} seek - Input options placed before the source
+      * @param {string} filter
+diff -ruN -x node_modules snapshot/src/api/previews/pictures.js spike/src/api/previews/pictures.js
+--- snapshot/src/api/previews/pictures.js	2026-11-27 04:46:34.000000000 +0000
++++ spike/src/api/previews/pictures.js	2026-11-28 21:48:04.147692593 +0000
+@@ -11,6 +11,7 @@
+ import { HttpError } from '../lib/httpErrors.js';
+ import { mediaType } from '../lib/mediaScan.js';
+ import { cachedProbe } from '../lib/probeCache.js';
++import { hdrKind, hdrToRgb } from '#utils/color/hdrToSdr.js';
+ 
+ /** Quiet, and never waiting on stdin. */
+ export const FFMPEG_BASE = ['-v', 'error', '-nostdin'];
+@@ -24,8 +25,9 @@
+  * @param {number|string} height - Pixels, or an ffmpeg expression
+  * @returns {string}
+  */
+-export function scaleFilter(height) {
+-  return `scale=w=trunc(oh*dar/2)*2:h=${height},setsar=1`;
++export function scaleFilter(height, hdr = '') {
++  const size = `scale=w=trunc(oh*dar/2)*2:h=${height},setsar=1`;
++  return hdr ? [size, ...hdrToRgb()].join(',') : size;
+ }
+ 
+ /**
+@@ -45,7 +47,7 @@
+   if (!info) throw new HttpError(422, 'This file cannot be read as media');
+   if (!info.hasVideo) throw new HttpError(422, 'This file has no picture to preview');
+   const duration = type === 'video' && info.duration > 0 ? info.duration : 0;
+-  return { still: duration === 0, duration };
++  return { still: duration === 0, duration, hdr: hdrKind(info) };
+ }
+ 
+ /**
+diff -ruN -x node_modules snapshot/src/api/previews/thumbnail.js spike/src/api/previews/thumbnail.js
+--- snapshot/src/api/previews/thumbnail.js	2026-11-27 04:41:06.000000000 +0000
++++ spike/src/api/previews/thumbnail.js	2026-11-28 21:48:04.147759662 +0000
+@@ -45,15 +45,15 @@
+  * @param {number} height
+  * @returns {string[]} ffmpeg arguments up to (not including) the output path
+  */
+-function seekArgs(source, duration, cols, height) {
++function seekArgs(source, duration, cols, height, hdr) {
+   const inputs = [];
+   const chains = [];
+   for (let i = 0; i < cols; i++) {
+     inputs.push('-ss', (((i + 0.5) / cols) * duration).toFixed(3), '-i', source);
+-    chains.push(`[${i}:v:0]${scaleFilter(height)}[c${i}]`);
++    chains.push(`[${i}:v:0]${scaleFilter(height, hdr)}[c${i}]`);
+   }
+   const graph = `${chains.join(';')};${cellLabels(cols)}hstack=inputs=${cols}[out]`;
+-  const single = `[0:v:0]${scaleFilter(height)}[out]`;
++  const single = `[0:v:0]${scaleFilter(height, hdr)}[out]`;
+   return [...FFMPEG_BASE, ...inputs, '-filter_complex', cols === 1 ? single : graph, ...JPEG_OUT];
+ }
+ 
+@@ -66,8 +66,8 @@
+  * @param {number} height
+  * @returns {string[]}
+  */
+-function decodeArgs(source, duration, cols, height) {
+-  const graph = `[0:v:0]fps=${cols}/${duration.toFixed(3)},${scaleFilter(height)},tile=${cols}x1[out]`;
++function decodeArgs(source, duration, cols, height, hdr) {
++  const graph = `[0:v:0]fps=${cols}/${duration.toFixed(3)},${scaleFilter(height, hdr)},tile=${cols}x1[out]`;
+   return [...FFMPEG_BASE, '-i', source, '-filter_complex', graph, ...JPEG_OUT];
+ }
+ 
+@@ -116,11 +116,11 @@
+         ? [{ args: stillArgs(sourcePath, cols, height), timeout: SEEK_TIMEOUT_MS }]
+         : [
+             {
+-              args: seekArgs(sourcePath, picture.duration, cols, height),
++              args: seekArgs(sourcePath, picture.duration, cols, height, picture.hdr),
+               timeout: SEEK_TIMEOUT_MS,
+             },
+             {
+-              args: decodeArgs(sourcePath, picture.duration, cols, height),
++              args: decodeArgs(sourcePath, picture.duration, cols, height, picture.hdr),
+               timeout: DECODE_TIMEOUT_MS,
+             },
+           ];
+diff -ruN -x node_modules snapshot/src/api/render/canvas/decodeArgs.js spike/src/api/render/canvas/decodeArgs.js
+--- snapshot/src/api/render/canvas/decodeArgs.js	2026-11-28 10:37:32.000000000 +0000
++++ spike/src/api/render/canvas/decodeArgs.js	2026-11-28 21:48:04.147346590 +0000
+@@ -8,6 +8,7 @@
+  */
+ 
+ import { conformFilters, holdFilters, openInput } from '../conform.js';
++import { hdrToRgb } from '#utils/color/hdrToSdr.js';
+ import { filter } from '../expr.js';
+ 
+ const QUIET = ['-hide_banner', '-nostdin', '-loglevel', 'error', '-nostats'];
+@@ -21,6 +22,10 @@
+  * @returns {string[]}
+  */
+ function toRgba(size, source, preset) {
++  if (source.hdr) {
++    const resize = filter('scale', { w: size.width, h: size.height, flags: preset.scaleFlags });
++    return [[resize, ...hdrToRgb()].join(','), 'setsar=1', 'format=rgba'];
++  }
+   const scale = filter('scale', {
+     ...{ w: size.width, h: size.height, in_color_matrix: source.matrix || undefined },
+     flags: `${preset.scaleFlags}+full_chroma_int`,
+diff -ruN -x node_modules snapshot/src/api/render/layerParts.js spike/src/api/render/layerParts.js
+--- snapshot/src/api/render/layerParts.js	2026-11-27 04:49:48.000000000 +0000
++++ spike/src/api/render/layerParts.js	2026-11-28 21:48:04.147136360 +0000
+@@ -4,6 +4,7 @@
+  * @module api/render/layerParts
+  */
+ 
++import { hdrToYuv } from '#utils/color/hdrToSdr.js';
+ import { filter, num } from './expr.js';
+ import { rotatedBox } from './placement.js';
+ 
+@@ -48,6 +49,13 @@
+  */
+ export function scaler(source, preset) {
+   const colour = { out_color_matrix: 'bt709', out_range: 'tv', flags: preset.scaleFlags };
++  // An HDR source is reduced first (its tags untouched), then tone-mapped to BT.709.
++  if (source.hdr)
++    return (w, h) => [
++      filter('scale', { w, h, flags: preset.scaleFlags }),
++      ...hdrToYuv(),
++      `format=yuva${preset.chroma}p`,
++    ];
+   return (w, h) => [
+     filter('scale', { w, h, in_color_matrix: source.matrix || undefined, ...colour }),
+     `format=yuva${preset.chroma}p`,
+diff -ruN -x node_modules snapshot/src/api/render/mediaLayer.js spike/src/api/render/mediaLayer.js
+--- snapshot/src/api/render/mediaLayer.js	2026-11-27 20:09:28.000000000 +0000
++++ spike/src/api/render/mediaLayer.js	2026-11-28 21:48:04.146880017 +0000
+@@ -42,13 +42,13 @@
+   const window = clipWindow(clip, ctx.timing);
+   if (!window || !source.hasVideo) return null;
+   const still = clipKind(clip, track) === 'image';
+-  const { width, height, anamorphic, matrix } = source;
++  const { width, height, anamorphic, matrix, hdr } = source;
+   const { args, lead } = openInput(clip.sourceFile, still, window, ctx.timing.fps);
+   const spec = {
+     id: `c${index}`,
+     pad: `[${index}:v:0]`,
+     ...{ still, lead, window },
+-    source: { width, height, anamorphic, matrix },
++    source: { width, height, anamorphic, matrix, hdr },
+     geometry: clipGeometry(clip, source, ctx.frame, ctx.out),
+     ...layerFades(track, clip),
+   };
+diff -ruN -x node_modules snapshot/src/api/render/sources.js spike/src/api/render/sources.js
+--- snapshot/src/api/render/sources.js	2026-11-27 04:38:52.000000000 +0000
++++ spike/src/api/render/sources.js	2026-11-28 21:48:04.146621029 +0000
+@@ -16,6 +16,8 @@
+  * @property {number} channels - Audio channel count (0 when there is no audio)
+  */
+ 
++import { hdrKind } from '#utils/color/hdrToSdr.js';
++
+ const RGB_FORMATS = /^(rgb|bgr|gbr|argb|abgr|rgba|bgra|pal|gray|ya|mono|x2|0rgb|0bgr)/;
+ const TAGGED = {
+   bt709: 'bt709',
+@@ -64,6 +66,7 @@
+     height: 0,
+     anamorphic: false,
+     matrix: '',
++    hdr: '',
+     channels: probe?.hasAudio ? probe.channels || 2 : 0,
+   };
+   if (!info.hasVideo) return info;
+@@ -76,5 +79,6 @@
+     height: sideways ? squareWidth : probe.height,
+     anamorphic: Math.abs(sar - 1) > 0.001,
+     matrix: sourceMatrix(probe),
++    hdr: hdrKind(probe),
+   };
+ }
+diff -ruN -x node_modules snapshot/src/utils/color/hdrToSdr.js spike/src/utils/color/hdrToSdr.js
+--- snapshot/src/utils/color/hdrToSdr.js	1970-01-01 00:00:00.000000000 +0000
++++ spike/src/utils/color/hdrToSdr.js	2026-11-28 21:51:25.244641427 +0000
+@@ -0,0 +1,66 @@
++/**
++ * SPIKE (break-4k-hdr): the one definition of how an HDR source becomes the
++ * SDR picture NearEdit works in. Every place that decodes footage with
++ * FFmpeg — thumbnails, single frames, the filter-graph renderer, the canvas
++ * renderer's decoders — puts these filters after its own resize.
++ *
++ * In display light: HDR reference white (203 nits, BT.2408) becomes SDR
++ * white; everything up to half of it is left exactly as an SDR camera
++ * would have recorded it; from there to the source's peak a Möbius shoulder
++ * rolls the highlights off; BT.2020 becomes BT.709; gamma 2.4.
++ * Pure and isomorphic.
++ * @module utils/color/hdrToSdr
++ */
++
++export const SDR_WHITE_NITS = 203;
++const DEFAULT_PEAK_NITS = 1000;
++
++/**
++ * @param {{ colorTransfer?: string }|null|undefined} probe
++ * @returns {''|'pq'|'hlg'} '' for an SDR (or untagged) source
++ */
++export function hdrKind(probe) {
++  const transfer = probe?.colorTransfer;
++  if (transfer === 'smpte2084') return 'pq';
++  if (transfer === 'arib-std-b67') return 'hlg';
++  return '';
++}
++
++/**
++ * Filters that take a PQ or HLG frame (any size, its own tags intact) to
++ * linear-light BT.709 RGB in 32-bit float, tone-mapped. Follow with one of
++ * the endings below.
++ * @param {{ peak?: number, knee?: number }} [how]
++ * @returns {string[]}
++ */
++function toneMap({ peak = DEFAULT_PEAK_NITS, knee = 0.5 } = {}) {
++  const top = Math.max(1, peak / SDR_WHITE_NITS).toFixed(3);
++  return [
++    // zimg refuses a 4:2:0 picture with an odd side (a clip reduced to 607 x 1081): go to 4:4:4 first
++    'format=yuv444p10le',
++    `zscale=t=linear:npl=${SDR_WHITE_NITS}`,
++    'format=gbrpf32le',
++    'zscale=p=bt709',
++    `tonemap=tonemap=mobius:param=${knee}:peak=${top}:desat=0`,
++  ];
++}
++
++/**
++ * HDR → 8-bit RGB (gamma 2.4, BT.709 primaries). This is the definition's
++ * output: what BT.709 cannot hold is cut here, once, in RGB.
++ * @param {{ peak?: number, knee?: number }} [how]
++ * @returns {string[]}
++ */
++export const hdrToRgb = (how) => [...toneMap(how), 'zscale=t=bt709', 'format=gbrp'];
++
++/**
++ * HDR → 8-bit BT.709 limited-range YUV 4:4:4, through the same RGB picture
++ * (so the filter graph and the canvas path cut out-of-gamut colours alike).
++ * @param {{ peak?: number, knee?: number }} [how]
++ * @returns {string[]}
++ */
++export const hdrToYuv = (how) => [
++  ...hdrToRgb(how),
++  'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int',
++  'format=yuv444p',
++];

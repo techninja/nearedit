@@ -1,0 +1,61 @@
+{
+  "id": "ltxv-i2v",
+  "name": "LTX-Video image to video",
+  "kind": "video",
+  "backend": "comfyui",
+  "workflow": "workflow.json",
+  "inputs": {
+    "prompt": ["4", "text"],
+    "negative": ["5", "text"],
+    "seed": ["12", "noise_seed"],
+    "width": ["8", "width"],
+    "height": ["8", "height"],
+    "frames": ["8", "length"],
+    "fps": ["14", "fps"],
+    "start": ["6", "image"]
+  },
+  "output": "15",
+  "limits": {
+    "sizes": [[768, 512], [512, 768], [512, 512]],
+    "multiple": 32,
+    "fps": 24,
+    "maxSeconds": 4,
+    "frames": { "step": 8, "offset": 1, "max": 97 }
+  },
+  "knobs": {
+    "steps": {
+      "input": ["10", "steps"],
+      "type": "number",
+      "default": 30,
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "label": "Steps"
+    },
+    "cfg": {
+      "input": ["12", "cfg"],
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "step": 0.5,
+      "label": "Guidance"
+    },
+    "strength": {
+      "input": ["8", "strength"],
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "label": "Image strength"
+    }
+  },
+  "model": "LTX-Video 2B v0.9.5",
+  "license": "LTX-Video License",
+  "requires": [
+    "unet/ltx-video-2b-v0.9.5.safetensors",
+    "vae/ltxv-2b-0.9.5-vae-bf16.safetensors",
+    "clip/t5xxl_fp8_e4m3fn.safetensors"
+  ]
+}

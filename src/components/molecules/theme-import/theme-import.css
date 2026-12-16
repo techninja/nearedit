@@ -1,0 +1,110 @@
+/* Bringing a theme in from a file: the first step, and the frame — title
+   bar, body, foot — it shares with the second, `<theme-trial>`. The bars
+   are the app's dialog bars (overlays.css), a little tighter. */
+theme-import,
+theme-trial {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  & .dialog-header {
+    gap: var(--space-xs);
+    padding: 0 var(--space-sm) var(--space-xs);
+  }
+
+  & .theme-import-title {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  & .theme-import-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  & .theme-import-body p {
+    margin: 0;
+  }
+
+  & .theme-import-hint {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  & .theme-import-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  /* What a refusal lists. */
+  & .theme-import-lines {
+    margin: var(--space-xs) 0 0;
+    padding-left: var(--space-md);
+    font-size: var(--text-xs);
+  }
+
+  & .dialog-footer {
+    flex-wrap: wrap;
+    padding: var(--space-sm) var(--space-md) var(--space-xs);
+  }
+
+  & .dialog-footer .btn {
+    padding: var(--space-xs) var(--space-md);
+  }
+
+  & .theme-import-busy {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+}
+
+theme-import {
+  & .theme-import-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  & .theme-import-drop small {
+    display: block;
+    font-size: var(--text-xs);
+  }
+
+  /* A file is over the page: this is where it lands. */
+  & .theme-import-drop-over {
+    border-color: var(--color-focus);
+    border-style: solid;
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+
+  & .theme-import-text {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+}
+
+/* Nothing is dragged on a touch screen: only the button to pick a file. */
+@media (hover: none) {
+  theme-import .theme-import-drop p,
+  theme-import .theme-import-drop app-icon {
+    display: none;
+  }
+}

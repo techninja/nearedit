@@ -1,0 +1,150 @@
+music-drum-grid {
+  --cell: 1.5rem;
+  --name: clamp(4.5rem, 16vw, 6.25rem);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: 0;
+
+  & .music-drum-grid-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+
+    & select {
+      width: auto;
+    }
+
+    & .btn {
+      height: var(--control-h);
+      padding: 0 var(--space-sm);
+      font-size: var(--text-xs);
+    }
+  }
+
+  & .music-drum-grid-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  & .music-drum-grid-lane {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  & .music-drum-grid-scroll {
+    min-height: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    overflow: auto;
+  }
+
+  & .music-drum-grid-rows {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: max-content;
+    min-width: 100%;
+    padding: var(--space-xs);
+  }
+
+  & .music-drum-grid-row {
+    display: flex;
+    gap: var(--space-xs);
+  }
+
+  /* The names stay put while a long pattern scrolls under them. */
+  & .music-drum-grid-name {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    flex: none;
+    width: var(--name);
+    padding: 0 var(--space-xs);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  & .music-drum-grid-row[data-current='true'] .music-drum-grid-name {
+    box-shadow: inset 3px 0 0 var(--color-clip-music);
+    font-weight: 600;
+  }
+
+  & .music-drum-grid-steps {
+    display: grid;
+    grid-template-columns: repeat(var(--steps), var(--cell));
+    gap: 2px;
+    touch-action: pan-x pan-y;
+  }
+
+  & .music-drum-grid-step {
+    height: var(--cell);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+
+  /* The first step of a beat is shaded, the first of a bar has an edge. */
+  & .music-drum-grid-step:is([data-place='beat'], [data-place='bar']) {
+    background: var(--color-surface-3);
+  }
+
+  & .music-drum-grid-step[data-place='bar'] {
+    border-left: 3px solid var(--color-text-muted);
+  }
+
+  /* Soft, hit, accent: paler, full, full with a light core. */
+  & .music-drum-grid-step[data-char='o'] {
+    background: color-mix(in srgb, var(--color-clip-music) 38%, var(--color-surface));
+  }
+
+  & .music-drum-grid-step:is([data-char='x'], [data-char='X']) {
+    border-color: var(--color-clip-music);
+    background: var(--color-clip-music);
+  }
+
+  & .music-drum-grid-step[data-char='X'] {
+    box-shadow:
+      inset 0 0 0 3px var(--color-clip-music),
+      inset 0 0 0 6px var(--color-clip-text);
+  }
+
+  & .music-drum-grid-step:focus-visible {
+    outline: 2px solid var(--color-focus);
+  }
+
+  /* As wide as the steps, over them: the playhead runs along it. */
+  & .music-drum-grid-head {
+    position: absolute;
+    inset: 0 var(--space-xs) 0 calc(var(--space-xs) * 2 + var(--name));
+    pointer-events: none;
+  }
+
+  & .music-drum-grid-more {
+    align-self: flex-start;
+    padding: 0 var(--space-xs);
+    font-size: var(--text-xs);
+  }
+}
+
+@media (pointer: coarse) {
+  music-drum-grid {
+    --cell: 2rem;
+  }
+}

@@ -1,0 +1,129 @@
+export-dialog {
+  & .dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  & .export-dialog-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    font-size: var(--text-sm);
+  }
+
+  /* Red letters on a red tint do not read in every theme: an edge says it. */
+  & .export-dialog-blocked {
+    background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+    box-shadow: inset 3px 0 0 var(--color-danger);
+    overflow-wrap: anywhere;
+  }
+
+  & .export-dialog-facts {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* On the quiet fill the amber is for the bullets; the words are text. */
+  & .export-dialog-warnings {
+    margin: var(--space-xs) 0 0;
+    padding-left: var(--space-md);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+  }
+
+  & .export-dialog-warnings li::marker {
+    color: var(--color-warning);
+  }
+
+  & .export-dialog-warning {
+    color: var(--color-warning);
+    font-size: var(--text-sm);
+  }
+
+  & .export-dialog-running {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md) 0;
+  }
+
+  & .export-dialog-running strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .export-dialog-running .progress {
+    height: 8px;
+    border-radius: 4px;
+  }
+
+  & .export-dialog-log {
+    min-height: 1.2em;
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & .export-dialog-done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) 0;
+    text-align: center;
+  }
+
+  & .export-dialog-done > app-icon {
+    color: var(--color-success);
+  }
+
+  & .export-dialog-file {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  & .export-dialog-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin: var(--space-sm) 0;
+  }
+
+  & .export-dialog-links a:hover {
+    text-decoration: none;
+  }
+
+  /* Under a finished render: the subtitle file saved beside it. */
+  & .export-dialog-subtitles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    font-size: var(--text-sm);
+  }
+
+  & .export-dialog-subtitle-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+    margin: 0;
+  }
+
+  & .export-dialog-subtitle-file .btn {
+    margin-left: auto;
+  }
+
+  & .export-dialog-subtitle-file a:hover {
+    text-decoration: none;
+  }
+}

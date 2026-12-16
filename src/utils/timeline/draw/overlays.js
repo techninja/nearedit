@@ -1,0 +1,113 @@
+/**
+ * Overlay layer: the time selection's shade, the edit cursor and playhead,
+ * the snap guide, the marquee box and the drop target for media dragged in
+ * from the bin.
+ * @module utils/timeline/draw/overlays
+ */
+
+import { LOOP_BAND_H, RULER_H } from '#utils/timeline/layout.js';
+import { timeToX } from '#utils/timeline/viewport.js';
+import { drawDropTarget } from './overlaysDrop.js';
+
+/** @typedef {import('./scene.js').Scene} Scene */
+
+/**
+ * The time selection (which is the loop region) across the lanes: a shade
+ * between two edge lines, stronger while looping is on.
+ * @param {Scene} scene
+ */
+export function drawLoopShade(scene) {
+  const { ctx, vp, view, palette } = scene;
+  if (!(view.loopEnd > view.loopStart)) return;
+  const x0 = Math.round(timeToX(vp, view.loopStart));
+  const x1 = Math.round(timeToX(vp, view.loopEnd));
+  if (x1 <= 0 || x0 >= vp.width) return;
+  const height = vp.height - RULER_H;
+  ctx.globalAlpha = view.loopEnabled ? 1 : 0.6;
+  ctx.fillStyle = palette.loop;
+  ctx.fillRect(Math.max(0, x0), RULER_H, Math.min(vp.width, x1) - Math.max(0, x0), height);
+  ctx.globalAlpha = view.loopEnabled ? 0.9 : 0.55;
+  ctx.fillStyle = palette.primary;
+  ctx.fillRect(x0, RULER_H, 1, height);
+  ctx.fillRect(x1 - 1, RULER_H, 1, height);
+  ctx.globalAlpha = 1;
+}
+
+/**
+ * A full-height line at a time, with a pointed head in the ruler.
+ * @param {Scene} scene
+ * @param {number} time
+ * @param {string} color
+ * @param {number} head - Half-width of the head; 0 for none
+ */
+function timeLine(scene, time, color, head) {
+  const { ctx, vp } = scene;
+  const x = Math.round(timeToX(vp, time));
+  if (x < -head || x > vp.width + head) return;
+  ctx.fillStyle = color;
+  ctx.fillRect(x, LOOP_BAND_H, 1, vp.height - LOOP_BAND_H);
+  if (!head) return;
+  ctx.beginPath();
+  ctx.moveTo(x - head, LOOP_BAND_H);
+  ctx.lineTo(x + head + 1, LOOP_BAND_H);
+  ctx.lineTo(x + head + 1, LOOP_BAND_H + 6);
+  ctx.lineTo(x + 0.5, LOOP_BAND_H + 6 + head);
+  ctx.lineTo(x - head, LOOP_BAND_H + 6);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/**
+ * The edit cursor (where Stop returns to) and, over it, the playhead.
+ * During preroll buffering the playhead flashes yellow→white.
+ * @param {Scene} scene
+ */
+export function drawTimeLines(scene) {
+  const { view, palette, playhead, bufferFill } = scene;
+  if (Math.abs(view.cursorPosition - playhead) > 1e-6) {
+    timeLine(scene, view.cursorPosition, palette.cursor, 0);
+  }
+  let playheadColor = palette.playhead;
+  if (bufferFill?.filling) {
+    const phase = (performance.now() % 400) / 400;
+    const t = Math.sin(phase * Math.PI * 2) * 0.5 + 0.5;
+    // Blend warning (amber) → text (near-white) as t goes 0→1
+    playheadColor = t > 0.5 ? palette.text : palette.warning;
+  }
+  timeLine(scene, playhead, playheadColor, 5);
+}
+
+/**
+ * The snap guide: where a dragged edge has locked on.
+ * @param {Scene} scene
+ */
+export function drawGuide(scene) {
+  const { ctx, vp, overlay, palette } = scene;
+  if (overlay.guide === null) return;
+  const x = Math.round(timeToX(vp, overlay.guide));
+  ctx.fillStyle = palette.snap;
+  ctx.fillRect(x - 1, 0, 2, vp.height);
+}
+
+/**
+ * The marquee selection box.
+ * @param {Scene} scene
+ */
+export function drawMarquee(scene) {
+  const { ctx, overlay, palette } = scene;
+  const box = overlay.marquee;
+  if (!box) return;
+  const x = Math.min(box.x0, box.x1);
+  const y = Math.max(RULER_H, Math.min(box.y0, box.y1));
+  const width = Math.abs(box.x1 - box.x0);
+  const height = Math.max(box.y0, box.y1) - y;
+  ctx.fillStyle = palette.selection;
+  ctx.globalAlpha = 0.14;
+  ctx.fillRect(x, y, width, height);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = palette.selection;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, width - 1), Math.max(0, height - 1));
+}
+
+export { drawDropTarget };

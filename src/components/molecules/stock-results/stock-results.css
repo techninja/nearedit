@@ -1,0 +1,11 @@
+stock-results {
+  display: block;
+
+  /* Two tiles across in the narrowest panel (280 px), more as it widens. */
+  & .stock-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: 2px;
+    padding: var(--space-xs);
+  }
+}

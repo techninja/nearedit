@@ -15,6 +15,21 @@ textarea {
   &:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    box-shadow: 0 0 0 2px var(--color-focus-halo);
   }
+
+  /* The quiet text colour reads on every ground a field has; the browser's
+     own grey for a placeholder does not. */
+  &::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+}
+
+/* A checkbox, a radio button, a slider, a colour well: no border to colour
+   and a halo too faint to find — the keyboard's focus is the ring itself. */
+input:is([type='checkbox'], [type='radio'], [type='range'], [type='color']):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }

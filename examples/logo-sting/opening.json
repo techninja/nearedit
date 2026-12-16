@@ -1,0 +1,681 @@
+{
+  "version": 3,
+  "fps": 30,
+  "resolution": "1920x1080",
+  "background": "#0f172a",
+  "tracks": [
+    {
+      "type": "video",
+      "name": "Playhead corners",
+      "clips": [
+        {
+          "label": "Playhead corners",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "generator": {
+            "type": "shape",
+            "params": {
+              "shape": "rectangle",
+              "sizing": "pixels",
+              "widthPx": 60,
+              "heightPx": 6,
+              "offsetX": 88,
+              "offsetY": -127,
+              "fill": "#ef4444"
+            }
+          },
+          "keyframes": {
+            "generator.params.offsetX": [
+              { "t": 0.2, "v": -1026, "ease": "ease-out" },
+              { "t": 0.9, "v": 88 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Playhead top",
+      "clips": [
+        {
+          "label": "Playhead top",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "generator": {
+            "type": "shape",
+            "params": {
+              "shape": "rectangle",
+              "sizing": "pixels",
+              "widthPx": 60,
+              "heightPx": 14,
+              "radius": 4,
+              "offsetX": 88,
+              "offsetY": -131,
+              "fill": "#ef4444"
+            }
+          },
+          "keyframes": {
+            "generator.params.offsetX": [
+              { "t": 0.2, "v": -1026, "ease": "ease-out" },
+              { "t": 0.9, "v": 88 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Playhead shoulders",
+      "clips": [
+        {
+          "label": "Playhead shoulders",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "generator": {
+            "type": "shape",
+            "params": {
+              "shape": "polygon",
+              "sides": 3,
+              "rotation": 180,
+              "sizing": "pixels",
+              "widthPx": 69.28,
+              "heightPx": 40,
+              "offsetX": 88,
+              "offsetY": -114,
+              "fill": "#ef4444"
+            }
+          },
+          "keyframes": {
+            "generator.params.offsetX": [
+              { "t": 0.2, "v": -1026, "ease": "ease-out" },
+              { "t": 0.9, "v": 88 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Playhead stem",
+      "clips": [
+        {
+          "label": "Playhead stem",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "generator": {
+            "type": "shape",
+            "params": {
+              "shape": "rectangle",
+              "sizing": "pixels",
+              "widthPx": 28,
+              "heightPx": 242,
+              "radius": 14,
+              "offsetX": 88,
+              "offsetY": -3,
+              "fill": "#ef4444"
+            }
+          },
+          "keyframes": {
+            "generator.params.offsetX": [
+              { "t": 0.2, "v": -1026, "ease": "ease-out" },
+              { "t": 0.9, "v": 88 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Clip blue",
+      "clips": [
+        {
+          "label": "Clip blue",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "generator": {
+            "type": "shape",
+            "params": {
+              "shape": "rectangle",
+              "sizing": "pixels",
+              "widthPx": 114,
+              "heightPx": 44,
+              "radius": 12,
+              "offsetX": 145,
+              "offsetY": -78,
+              "fill": "#3b82f6"
+            }
+          },
+          "effects": [
+            {
+              "effectId": "reveal",
+              "type": "mask",
+              "params": {
+                "shape": "rectangle",
+                "center": { "x": 0.5927083333333334, "y": 0.5 },
+                "width": 0.09375,
+                "height": 0.2037037037037037
+              }
+            }
+          ],
+          "keyframes": {
+            "generator.params.offsetX": [
+              { "t": 0.8, "v": 27, "ease": "back-out" },
+              { "t": 1.3, "v": 145 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Clip amber",
+      "clips": [
+        {
+          "label": "Clip amber",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "generator": {
+            "type": "shape",
+            "params": {
+              "shape": "rectangle",
+              "sizing": "pixels",
+              "widthPx": 82,
+              "heightPx": 44,
+              "radius": 12,
+              "offsetX": 129,
+              "offsetY": 0,
+              "fill": "#f59e0b"
+            }
+          },
+          "effects": [
+            {
+              "effectId": "reveal",
+              "type": "mask",
+              "params": {
+                "shape": "rectangle",
+                "center": { "x": 0.5927083333333334, "y": 0.5 },
+                "width": 0.09375,
+                "height": 0.2037037037037037
+              }
+            }
+          ],
+          "keyframes": {
+            "generator.params.offsetX": [
+              { "t": 0.933, "v": 43, "ease": "back-out" },
+              { "t": 1.433, "v": 129 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Clip green",
+      "clips": [
+        {
+          "label": "Clip green",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "generator": {
+            "type": "shape",
+            "params": {
+              "shape": "rectangle",
+              "sizing": "pixels",
+              "widthPx": 126,
+              "heightPx": 44,
+              "radius": 12,
+              "offsetX": 151,
+              "offsetY": 78,
+              "fill": "#10b981"
+            }
+          },
+          "effects": [
+            {
+              "effectId": "reveal",
+              "type": "mask",
+              "params": {
+                "shape": "rectangle",
+                "center": { "x": 0.5927083333333334, "y": 0.5 },
+                "width": 0.09375,
+                "height": 0.2037037037037037
+              }
+            }
+          ],
+          "keyframes": {
+            "generator.params.offsetX": [
+              { "t": 1.067, "v": 21, "ease": "back-out" },
+              { "t": 1.567, "v": 151 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Letter N",
+      "clips": [
+        {
+          "label": "Letter N",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "text": {
+            "content": "N",
+            "fontFamily": "Inter",
+            "weight": 700,
+            "fontSize": 274.9,
+            "color": "#ffffff"
+          },
+          "transform": { "x": -463.36, "y": 17.349999999999994 },
+          "keyframes": {
+            "transform.y": [
+              { "t": 1.333, "v": 45.35, "ease": "ease-out" },
+              { "t": 1.867, "v": 17.35 }
+            ],
+            "transform.opacity": [
+              { "t": 1.333, "v": 0, "ease": "ease-out" },
+              { "t": 1.733, "v": 1 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Letter e",
+      "clips": [
+        {
+          "label": "Letter e",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "text": {
+            "content": "e",
+            "fontFamily": "Inter",
+            "weight": 700,
+            "fontSize": 274.9,
+            "color": "#ffffff"
+          },
+          "transform": { "x": -286.34, "y": 17.349999999999994 },
+          "keyframes": {
+            "transform.y": [
+              { "t": 1.267, "v": 45.35, "ease": "ease-out" },
+              { "t": 1.8, "v": 17.35 }
+            ],
+            "transform.opacity": [
+              { "t": 1.267, "v": 0, "ease": "ease-out" },
+              { "t": 1.667, "v": 1 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Letter a",
+      "clips": [
+        {
+          "label": "Letter a",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "text": {
+            "content": "a",
+            "fontFamily": "Inter",
+            "weight": 700,
+            "fontSize": 274.9,
+            "color": "#ffffff"
+          },
+          "transform": { "x": -131.6, "y": 17.349999999999994 },
+          "keyframes": {
+            "transform.y": [
+              { "t": 1.2, "v": 45.35, "ease": "ease-out" },
+              { "t": 1.733, "v": 17.35 }
+            ],
+            "transform.opacity": [
+              { "t": 1.2, "v": 0, "ease": "ease-out" },
+              { "t": 1.6, "v": 1 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Letter r",
+      "clips": [
+        {
+          "label": "Letter r",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "text": {
+            "content": "r",
+            "fontFamily": "Inter",
+            "weight": 700,
+            "fontSize": 274.9,
+            "color": "#ffffff"
+          },
+          "transform": { "x": -5.44, "y": 17.349999999999994 },
+          "keyframes": {
+            "transform.y": [
+              { "t": 1.133, "v": 45.35, "ease": "ease-out" },
+              { "t": 1.667, "v": 17.35 }
+            ],
+            "transform.opacity": [
+              { "t": 1.133, "v": 0, "ease": "ease-out" },
+              { "t": 1.533, "v": 1 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Letter d",
+      "clips": [
+        {
+          "label": "Letter d",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "text": {
+            "content": "d",
+            "fontFamily": "Inter",
+            "weight": 700,
+            "fontSize": 274.9,
+            "color": "#ffffff"
+          },
+          "transform": { "x": 311.78, "y": 17.349999999999994 },
+          "keyframes": {
+            "transform.y": [
+              { "t": 1.133, "v": 45.35, "ease": "ease-out" },
+              { "t": 1.667, "v": 17.35 }
+            ],
+            "transform.opacity": [
+              { "t": 1.133, "v": 0, "ease": "ease-out" },
+              { "t": 1.533, "v": 1 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Letter i",
+      "clips": [
+        {
+          "label": "Letter i",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "text": {
+            "content": "i",
+            "fontFamily": "Inter",
+            "weight": 700,
+            "fontSize": 274.9,
+            "color": "#ffffff"
+          },
+          "transform": { "x": 426.04, "y": 17.349999999999994 },
+          "keyframes": {
+            "transform.y": [
+              { "t": 1.2, "v": 45.35, "ease": "ease-out" },
+              { "t": 1.733, "v": 17.35 }
+            ],
+            "transform.opacity": [
+              { "t": 1.2, "v": 0, "ease": "ease-out" },
+              { "t": 1.6, "v": 1 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Letter t",
+      "clips": [
+        {
+          "label": "Letter t",
+          "timelineStart": 0,
+          "timelineEnd": 3.6,
+          "text": {
+            "content": "t",
+            "fontFamily": "Inter",
+            "weight": 700,
+            "fontSize": 274.9,
+            "color": "#ffffff"
+          },
+          "transform": { "x": 504, "y": 17.349999999999994 },
+          "keyframes": {
+            "transform.y": [
+              { "t": 1.267, "v": 45.35, "ease": "ease-out" },
+              { "t": 1.8, "v": 17.35 }
+            ],
+            "transform.opacity": [
+              { "t": 1.267, "v": 0, "ease": "ease-out" },
+              { "t": 1.667, "v": 1 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "audio",
+      "name": "Audio logo",
+      "clips": [
+        {
+          "label": "Audio logo",
+          "timelineStart": 0.2,
+          "timelineEnd": 3.6,
+          "intent": "sfx",
+          "music": {
+            "song": {
+              "bpm": 112.5,
+              "beatsPerBar": 4,
+              "bars": 1,
+              "key": "C",
+              "scale": "major",
+              "tail": 1.2667,
+              "master": { "volume": 1, "reverb": { "size": 0.6, "decay": 0.5 } },
+              "parts": [
+                {
+                  "kind": "synth",
+                  "name": "Air left",
+                  "preset": "keys",
+                  "params": {
+                    "osc1Wave": "noise",
+                    "osc1Level": 1,
+                    "osc2Wave": "saw",
+                    "osc2Pitch": 0,
+                    "fm": 0,
+                    "unison": 1,
+                    "detune": 12,
+                    "spread": 0.5,
+                    "filterType": "bandpass",
+                    "cutoff": 209,
+                    "resonance": 0.32,
+                    "keyTrack": 0,
+                    "filterEnv": 4.4,
+                    "filterAttack": 0.21,
+                    "filterDecay": 0.575,
+                    "filterSustain": 0,
+                    "filterRelease": 0.15,
+                    "attack": 0.21,
+                    "decay": 0.425,
+                    "sustain": 0,
+                    "release": 0.125,
+                    "velocity": 0,
+                    "level": 0,
+                    "lfoRate": 5,
+                    "lfoAmp": 0,
+                    "voices": 1
+                  },
+                  "volume": 0.73,
+                  "pan": -0.7,
+                  "reverb": 0.22,
+                  "bars": 1,
+                  "notes": [[0, 0.9375, 60, 1]]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Air right",
+                  "preset": "keys",
+                  "params": {
+                    "osc1Wave": "noise",
+                    "osc1Level": 1,
+                    "osc2Wave": "saw",
+                    "osc2Pitch": 0,
+                    "fm": 0,
+                    "unison": 1,
+                    "detune": 12,
+                    "spread": 0.5,
+                    "filterType": "bandpass",
+                    "cutoff": 209,
+                    "resonance": 0.32,
+                    "keyTrack": 0,
+                    "filterEnv": 4.4,
+                    "filterAttack": 0.29,
+                    "filterDecay": 0.575,
+                    "filterSustain": 0,
+                    "filterRelease": 0.15,
+                    "attack": 0.29,
+                    "decay": 0.425,
+                    "sustain": 0,
+                    "release": 0.125,
+                    "velocity": 0,
+                    "level": 0,
+                    "lfoRate": 5,
+                    "lfoAmp": 0,
+                    "voices": 1
+                  },
+                  "volume": 0.73,
+                  "pan": 0.7,
+                  "reverb": 0.22,
+                  "bars": 1,
+                  "notes": [[0, 0.9375, 60, 1]]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Knock",
+                  "preset": "keys",
+                  "params": {
+                    "osc1Level": 1,
+                    "osc2Wave": "saw",
+                    "osc2Pitch": 0,
+                    "fm": 0,
+                    "unison": 1,
+                    "detune": 12,
+                    "spread": 0.5,
+                    "cutoff": 600,
+                    "keyTrack": 0,
+                    "filterAttack": 0.005,
+                    "filterDecay": 0.3,
+                    "filterSustain": 0.3,
+                    "attack": 0.001,
+                    "decay": 0.16,
+                    "sustain": 0,
+                    "release": 0.16,
+                    "velocity": 0,
+                    "drive": 0.3,
+                    "level": 0,
+                    "lfoRate": 5,
+                    "lfoAmp": 0,
+                    "pitchEnv": 12,
+                    "pitchTime": 0.03,
+                    "voices": 1
+                  },
+                  "volume": 1.35,
+                  "pan": 0,
+                  "reverb": 0,
+                  "bars": 1,
+                  "notes": [[0.9375, 0.375, 43, 1]]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Tap",
+                  "preset": "keys",
+                  "params": {
+                    "osc1Wave": "noise",
+                    "osc1Level": 1,
+                    "osc2Wave": "saw",
+                    "osc2Pitch": 0,
+                    "fm": 0,
+                    "unison": 1,
+                    "detune": 12,
+                    "spread": 0.5,
+                    "filterType": "lowpass24",
+                    "cutoff": 650,
+                    "keyTrack": 0,
+                    "filterAttack": 0.005,
+                    "filterDecay": 0.3,
+                    "filterSustain": 0.3,
+                    "attack": 0.001,
+                    "decay": 0.035,
+                    "sustain": 0,
+                    "release": 0.035,
+                    "velocity": 0,
+                    "level": 0,
+                    "lfoRate": 5,
+                    "lfoAmp": 0,
+                    "voices": 1
+                  },
+                  "volume": 0.68,
+                  "pan": 0,
+                  "reverb": 0,
+                  "bars": 1,
+                  "notes": [[0.9375, 0.375, 60, 1]]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Clips",
+                  "preset": "keys",
+                  "bars": 1,
+                  "volume": 0.9,
+                  "reverb": 0.3,
+                  "params": { "pitchEnv": -3, "pitchTime": 0.14, "release": 0.7 },
+                  "notes": [
+                    [1.125, 1.4, 67, 0.78],
+                    [1.375, 1.4, 72, 0.86],
+                    [1.625, 1.4, 76, 0.9400000000000001]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Glint",
+                  "preset": "bell",
+                  "bars": 1,
+                  "volume": 0.28,
+                  "reverb": 0.4,
+                  "params": { "pitchEnv": -3, "pitchTime": 0.14, "decay": 1.2 },
+                  "notes": [
+                    [1.125, 1, 79, 0.6],
+                    [1.375, 1, 84, 0.7],
+                    [1.625, 1, 88, 0.8]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Word",
+                  "preset": "pad",
+                  "bars": 1,
+                  "volume": 0.42,
+                  "reverb": 0.4,
+                  "params": { "attack": 0.45, "release": 1.3 },
+                  "notes": [
+                    [1.75, 2.25, 48, 0.7],
+                    [1.75, 2.25, 60, 0.7],
+                    [1.75, 2.25, 64, 0.7],
+                    [1.75, 2.25, 67, 0.7]
+                  ]
+                },
+                {
+                  "kind": "synth",
+                  "name": "Bell",
+                  "preset": "bell",
+                  "bars": 1,
+                  "volume": 0.5,
+                  "reverb": 0.5,
+                  "notes": [[2.625, 1, 84, 0.6]]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

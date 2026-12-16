@@ -1,89 +1,51 @@
 /**
- * Timeline EDL state — the central JSON AST for the video editor.
+ * Timeline change signal — tells components that the open document changed.
+ *
+ * The document itself (tracks, clips, markers and whatever they carry:
+ * effect stacks, generator parameters, keyframe maps) is held by the edit
+ * session and read with `getDoc()` from `#utils/editor/session.js`. It is
+ * deliberately not stored here: a hybrids model silently drops every
+ * property it does not declare, and rebuilding a model of every clip on
+ * every edit costs milliseconds.
+ *
+ * What is stored is a summary small enough to write on every change.
+ * `#utils/editor/mirror.js` is its only writer, and `revision` goes up by
+ * one with each write. A component that draws from the document depends on
+ * this model so that it re-renders when the summary is replaced — directly
+ * (`timeline: store(TimelineState)`) when the summary is all it shows, or
+ * through `doc: liveDoc()` (`#utils/editor/liveDoc.js`) when it needs the
+ * document.
+ *
  * @module store/TimelineState
  */
 
 import { store } from 'hybrids';
+import { createEdl } from '#utils/edl/factory.js';
+import { summarize } from '#utils/editor/summary.js';
 
-/** @type {import('hybrids').Model<object>} */
+/**
+ * @typedef {Object} TimelineStateShape
+ * @property {number} revision - Document changes written so far; never goes down
+ * @property {number} fps - Frame rate of the document
+ * @property {string} resolution - Output size, "WxH"
+ * @property {number} duration - End of the last clip, seconds
+ * @property {number} trackCount
+ * @property {number} clipCount - Clips on all tracks together
+ */
+
+/** @type {import('hybrids').Model<TimelineStateShape>} */
 const TimelineState = {
+  revision: 0,
   fps: 30,
   resolution: '1920x1080',
-  playheadPosition: 0,
-  cursorPosition: 0, // remembered position for stop-return behavior
-  zoom: 1,
-  scrollX: 0,
-  playing: false,
-  tracks: [{
-    trackId: '',
-    type: 'video',
-    name: '',
-    muted: false,
-    solo: false,
-    clips: [{
-      clipId: '',
-      sourceFile: '',       // empty = placeholder/unfulfilled
-      sourceIn: 0,
-      sourceOut: 0,
-      timelineStart: 0,
-      timelineEnd: 0,
-      fadeIn: 0,
-      fadeOut: 0,
-      linkedClipId: '',
-      // Placeholder/intent fields
-      placeholder: false,   // true = no media yet, just an idea
-      label: '',            // user-facing name/description
-      prompt: '',           // generation prompt or search query
-      intent: '',           // narration, broll, sfx, music, title, transition
-      color: '',            // visual color on timeline when placeholder
-      transform: {
-        x: 0,
-        y: 0,
-        scaleX: 1,
-        scaleY: 1,
-        rotation: 0,
-        opacity: 1,
-        cropTop: 0,
-        cropBottom: 0,
-        cropLeft: 0,
-        cropRight: 0,
-        anchorX: 0.5,
-        anchorY: 0.5,
-        kenBurns: {
-          startX: 0,
-          startY: 0,
-          startScale: 1,
-          endX: 0,
-          endY: 0,
-          endScale: 1,
-          startCropTop: 0,
-          startCropBottom: 0,
-          startCropLeft: 0,
-          startCropRight: 0,
-          endCropTop: 0,
-          endCropBottom: 0,
-          endCropLeft: 0,
-          endCropRight: 0,
-        },
-      },
-    }],
-  }],
+  duration: 0,
+  trackCount: 0,
+  clipCount: 0,
   [store.connect]: {
-    get: () => {
-      const raw = localStorage.getItem('nearedit_timeline');
-      if (raw) return JSON.parse(raw);
-      // Default: one video track + one audio track
-      return {
-        tracks: [
-          { trackId: 'v1', type: 'video', name: 'Video 1', muted: false, solo: false, clips: [] },
-          { trackId: 'a1', type: 'audio', name: 'Audio 1', muted: false, solo: false, clips: [] },
-        ],
-      };
-    },
-    set: (id, values) => {
-      localStorage.setItem('nearedit_timeline', JSON.stringify(values));
-      return values;
-    },
+    // Before the first change the summary must describe the empty document
+    // the session starts with (its default tracks), not the blanks above.
+    get: () => summarize(createEdl()),
+    set: (_id, values) => values,
   },
 };
 

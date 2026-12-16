@@ -1,0 +1,24 @@
+/* The loading veil over the editor: the logo, and under it what is
+   happening, on the page's own ground — a half-seen editor behind the
+   logo only made noise. The header stays in reach, so the way back
+   always works. */
+editor-view .editor-view-veil {
+  position: absolute;
+  inset: var(--header-h) 0 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+editor-view .editor-view-veil-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

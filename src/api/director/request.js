@@ -1,0 +1,121 @@
+/**
+ * Request preparation for the director routes — everything that can be
+ * checked before a job starts, so bad input is a 4xx answer and never a
+ * failed job. Body shape: docs/app-spec/API.md § Director.
+ * @module api/director/request
+ */
+
+import { getAction } from '#utils/director/actions.js';
+import { normalizeDirective } from '#utils/director/directive.js';
+import { clamp } from '#utils/director/snap.js';
+import { parseResolution } from '#utils/edl/factory.js';
+import { projectKit } from '../kits/index.js';
+import { getAdaptation, getProjectDir } from '../lib/registry.js';
+import { checkEdl } from './checkEdl.js';
+import { DirectorError } from './errors.js';
+import { checkBrief } from './motion/brief.js';
+import { scoreSpan } from './score/timeline.js';
+import { checkScriptSource } from './scripts/files.js';
+import { checkRecorder, checkSite } from './web/check.js';
+
+/**
+ * @typedef {Object} Prepared
+ * @property {string} projectId
+ * @property {string} projectDir
+ * @property {string} adaptationId
+ * @property {import('#utils/director/directive.js').Directive} directive
+ * @property {import('#utils/director/actions.js').ActionSchema} action
+ * @property {any} edl - The posted document with complete v2 clips, or null
+ * @property {import('./pipeline.js').ActionContext['format']} format
+ * @property {import('#utils/brand/types.js').Kit} kit - The effective brand
+ *   kit of the project (of the adaptation, when it chose one of its own)
+ */
+
+export { checkEdl };
+
+/**
+ * Validate a director request body.
+ * @param {any} body - `{ projectId, adaptationId, directive, edl }`
+ * @param {'director'|'script'} route
+ * @returns {Prepared}
+ * @throws {DirectorError} 400, 404 or 422
+ */
+export function prepareRequest(body, route) {
+  if (!body || typeof body !== 'object')
+    throw new DirectorError('A JSON body is required', { status: 400 });
+  const raw = body.directive;
+  const implied = route === 'script' && raw && typeof raw === 'object' && !raw.action;
+  const normal = normalizeDirective(implied ? { ...raw, action: 'generate_script' } : raw);
+  if (normal.ok === false)
+    throw new DirectorError(normal.error, { status: normal.status, fields: normal.fields });
+  const { directive } = normal;
+  const action = getAction(directive.action);
+  if (route === 'script' && action.jobType !== 'script')
+    throw new DirectorError('POST /director/script only runs generate_script', {
+      status: 400,
+      detail: `Send "${action.id}" to POST /director.`,
+    });
+
+  if (typeof body.projectId !== 'string' || !body.projectId)
+    throw new DirectorError('projectId required', { status: 400 });
+  const projectDir = getProjectDir(body.projectId);
+  if (!projectDir) throw new DirectorError('Project not found', { status: 404 });
+  const adaptation = getAdaptation(body.projectId, body.adaptationId || undefined);
+  if (body.adaptationId && !adaptation)
+    throw new DirectorError('Adaptation not found', { status: 404 });
+
+  const edl = checkEdl(body.edl);
+  const overlay = action.id === 'insert_broll' && directive.params.placement === 'overlay';
+  if ((action.inPlace || overlay) && !edl)
+    throw new DirectorError('This action works on the timeline', {
+      status: 422,
+      fields: { edl: 'Send the current timeline document as "edl"' },
+    });
+  if (action.id === 'execute_script') checkScriptSource(directive);
+  if (action.id === 'motion_piece') checkBrief(directive);
+  if (action.id === 'site_demo') checkSite(directive);
+  if (action.id === 'score')
+    scoreSpan(edl, directive, Number(edl?.fps) || Number(adaptation?.fps) || 30);
+
+  // A generated fragment that replaces a range should, by default, fill it.
+  const length = action.fields.find((f) => f.key === 'duration');
+  if (directive.mode === 'range' && length && !action.inPlace && action.id !== 'insert_broll') {
+    const span = directive.context.range.end - directive.context.range.start;
+    if (!directive.given.includes('duration'))
+      directive.params.duration = clamp(span, length.min, length.max);
+  }
+
+  const { width, height } = parseResolution(edl?.resolution || adaptation?.resolution);
+  // Always a usable kit: a choice that is gone falls back to the built-in one.
+  const { effective: kit } = projectKit(body.projectId, adaptation?.id || '');
+  return {
+    projectId: body.projectId,
+    projectDir,
+    adaptationId: adaptation?.id || '',
+    directive,
+    action,
+    edl,
+    kit,
+    format: {
+      fps: Number(edl?.fps) || Number(adaptation?.fps) || 30,
+      width,
+      height,
+      aspectRatio: adaptation?.aspectRatio || '',
+      name: adaptation?.name || 'Main Edit',
+    },
+  };
+}
+
+/**
+ * What can only be refused by asking, and so cannot be part of
+ * `prepareRequest`: for `site_demo`, whether there is a browser to record
+ * with. A route that awaits this after `prepareRequest` answers 422 before a
+ * job exists; the action asks the same question when its job starts.
+ * @param {Prepared} prepared
+ * @param {Parameters<typeof checkRecorder>[0]} [recorder] - Tests pass their own status
+ * @returns {Promise<void>}
+ * @throws {DirectorError} 422
+ */
+export async function precheck(prepared, recorder) {
+  if (prepared.action.id === 'site_demo') await checkRecorder(recorder);
+}

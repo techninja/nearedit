@@ -1,0 +1,65 @@
+/* Component styles aggregator — the Create tab and the preview overlay.
+   (The inspector's generator, effect, keyframe and caption groups are in
+   components-panels.css.) */
+@import '../components/atoms/create-thumb/create-thumb.css';
+
+/* Brand kits: the Create tab's section, the inspector group and the Brand
+   dialog with its parts. Listed before the panel itself, the order these
+   have always loaded in. */
+@import '../components/atoms/brand-frame/brand-frame.css';
+@import '../components/molecules/brand-create/brand-create.css';
+@import '../components/molecules/element-inspector/element-inspector.css';
+@import '../components/molecules/brand-kit-list/brand-kit-list.css';
+@import '../components/molecules/brand-token-editor/brand-token-editor.css';
+@import '../components/molecules/brand-preview/brand-preview.css';
+@import '../components/organisms/brand-dialog/brand-dialog.css';
+
+/* Captions: the entry under Text (the style editor and the inspector group
+   are in components-panels.css). */
+@import '../components/molecules/captions-create/captions-create.css';
+
+/* The panel and the preview overlay. */
+@import '../components/organisms/create-panel/create-panel.css';
+@import '../components/molecules/preview-overlay/preview-overlay.css';
+
+/* Web clips: the Create tab's section, the inspector group and the web editor. */
+@import '../components/molecules/web-create/web-create.css';
+@import '../components/molecules/web-inspector/web-inspector.css';
+@import '../components/molecules/web-topbar/web-topbar.css';
+@import '../components/molecules/web-page-map/web-page-map.css';
+@import '../components/molecules/web-element-list/web-element-list.css';
+@import '../components/molecules/web-step-list/web-step-list.css';
+@import '../components/molecules/web-step-form/web-step-form.css';
+@import '../components/molecules/web-score-strip/web-score-strip.css';
+@import '../components/molecules/web-record-bar/web-record-bar.css';
+@import '../components/molecules/web-playback/web-playback.css';
+@import '../components/organisms/web-editor/web-editor.css';
+
+/* Music clips: the Create tab's section, the inspector group and the music editor. */
+@import '../components/atoms/music-playhead/music-playhead.css';
+@import '../components/atoms/music-bar-strip/music-bar-strip.css';
+@import '../components/atoms/music-keys/music-keys.css';
+@import '../components/molecules/music-create/music-create.css';
+@import '../components/molecules/music-inspector/music-inspector.css';
+@import '../components/molecules/music-topbar/music-topbar.css';
+@import '../components/molecules/music-part-list/music-part-list.css';
+@import '../components/molecules/music-drum-grid/music-drum-grid.css';
+@import '../components/molecules/music-piano-roll/music-piano-roll.css';
+@import '../components/molecules/music-write/music-write.css';
+@import '../components/molecules/music-sound/music-sound.css';
+@import '../components/organisms/music-editor/music-editor.css';
+
+/* Person cutout: the inspector group, its placement buttons and the watcher. */
+@import '../components/atoms/cutout-place/cutout-place.css';
+@import '../components/molecules/cutout-inspector/cutout-inspector.css';
+@import '../components/organisms/cutout-watch/cutout-watch.css';
+
+/* Generated clips and narration: the Create tab's section, the inspector
+   group with its takes, the voice picker and the watcher. */
+@import '../components/molecules/speech-voice/speech-voice.css';
+@import '../components/molecules/generate-takes/generate-takes.css';
+@import '../components/molecules/generate-inspector/generate-inspector.css';
+@import '../components/molecules/generate-inspector/generate-inspector-status.css';
+@import '../components/molecules/generate-connected/generate-connected.css';
+@import '../components/molecules/generate-create/generate-create.css';
+@import '../components/organisms/generate-watch/generate-watch.css';

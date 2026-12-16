@@ -1,0 +1,70 @@
+generate-inspector {
+  display: block;
+
+  & .generate-inspector-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  & code {
+    padding: 0 0.25em;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-3);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+  }
+
+  & .generate-inspector-words {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px var(--space-sm);
+  }
+
+  & .generate-inspector-voice {
+    align-items: start;
+  }
+
+  & .generate-inspector-voice .field-label {
+    line-height: var(--control-h);
+  }
+
+  /* Buttons in the group are as small as its text. */
+  & .btn {
+    flex: none;
+    gap: var(--space-xs);
+    padding: 2px var(--space-sm);
+    font-size: var(--text-xs);
+  }
+
+  & .generate-inspector-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 2px var(--space-sm) var(--space-xs);
+  }
+
+  & .generate-inspector-more > summary {
+    padding: var(--space-xs) var(--space-sm);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  & .generate-inspector-more > summary:hover {
+    color: var(--color-text);
+  }
+
+  /* The seed's value box takes the row; the dice sits at its end. */
+  & .generate-inspector-seed {
+    grid-template-columns: 1fr auto;
+    padding: 0 var(--space-sm) 0 0;
+  }
+}
+
+@media (pointer: coarse) {
+  generate-inspector .btn {
+    min-height: var(--control-h);
+  }
+}
