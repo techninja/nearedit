@@ -93,7 +93,7 @@ describe('director-panel', () => {
       null,
       'the whole timeline: nothing to choose',
     );
-    const shown = [...el.querySelectorAll('director-form')][0].querySelectorAll(
+    const shown = [...el.querySelectorAll('param-form')][0].querySelectorAll(
       '.director-form-field',
     );
     expect([...shown].map((field) => field.querySelector('input').name)).to.deep.equal([
@@ -126,7 +126,7 @@ describe('director-panel', () => {
     expect(el.querySelector('.director-panel-head h3').textContent).to.equal('Base edit');
     const modes = [...el.querySelectorAll('director-modes input')].map((r) => [r.value, r.checked]);
     expect(modes[0]).to.deep.equal(['replace', true]);
-    expect(el.querySelector('director-form input[name="duration"]')).to.not.equal(null);
+    expect(el.querySelector('param-form input[name="duration"]')).to.not.equal(null);
     expect(el.querySelector('.director-panel-more summary').textContent).to.contain('More options');
     expect(el.querySelector('.director-panel-run .btn').textContent.trim()).to.equal(
       'Run base edit',

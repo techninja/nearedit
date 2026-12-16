@@ -81,9 +81,10 @@ export async function play() {
     await playGate(from, fps());
     console.log('[transport] play gate done');
   }
-  // Check before clearing intent — stop()/pause() may have fired during the gate
-  if (!store.get(ViewState).playing) {
-    playIntent = false;
+  // Check before clearing intent — stop()/pause() may have fired during the gate.
+  // playIntent is cleared synchronously by stop(); the store write is async so
+  // store.get(ViewState).playing may not have landed yet.
+  if (!playIntent) {
     console.log('[transport] play cancelled during gate (stop was called)');
     return true;
   }

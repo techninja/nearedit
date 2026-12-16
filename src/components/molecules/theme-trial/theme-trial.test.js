@@ -76,10 +76,10 @@ describe('theme-trial', () => {
   it('says which colours were moved to stay readable, from what to what', async () => {
     const el = await onTrial(SOLARIZED_LIGHT, 'solarized-light.yaml');
     expect(text(el, '.theme-trial-notes summary')).to.equal(
-      '11 colours were moved to stay readable',
+      '12 colours were moved to stay readable',
     );
     const rows = [...el.querySelectorAll('.theme-trial-moved li')];
-    expect(rows.length).to.equal(11);
+    expect(rows.length).to.equal(12);
     expect(rows[0].textContent.replace(/\s+/g, ' ').trim()).to.equal(
       'Text #586e75 →became #4d6167',
     );

@@ -136,10 +136,9 @@ describe('video-preview', () => {
 
   it('paints a bitmap on seek and increments the paint counter', async () => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
-    const box = Object.assign(document.createElement('div'), {
-      clientWidth: 320,
-      clientHeight: 180,
-    });
+    const box = document.createElement('div');
+    Object.defineProperty(box, 'clientWidth', { value: 320 });
+    Object.defineProperty(box, 'clientHeight', { value: 180 });
     document.body.append(box);
     box.append(canvas);
 
@@ -164,10 +163,9 @@ describe('video-preview', () => {
 
   it('resets play state and seeks on show() after play()', async () => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
-    const box = Object.assign(document.createElement('div'), {
-      clientWidth: 320,
-      clientHeight: 180,
-    });
+    const box = document.createElement('div');
+    Object.defineProperty(box, 'clientWidth', { value: 320 });
+    Object.defineProperty(box, 'clientHeight', { value: 180 });
     document.body.append(box);
     box.append(canvas);
 
